@@ -30,7 +30,7 @@ export function effectivePrescription(
 }
 
 function range(min: number, max: number): string {
-  return min === max || max < min ? `${min}` : `${min}–${max}`
+  return max <= min ? `${min}` : `${min}–${max}`
 }
 
 /** "4 × 4–6 @ RIR 2", "3 × 20–30 s" */

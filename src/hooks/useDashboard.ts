@@ -1,7 +1,6 @@
 import { useLiveQuery } from 'dexie-react-hooks'
-import { useEffect, useMemo, useState } from 'react'
+import { useMemo, useState } from 'react'
 import { db } from '../db/db'
-import { seedIfEmpty } from '../db/seed'
 import type { SessionTemplate } from '../db/types'
 import { nextTestWeek, resolveWeek } from '../lib/calendar'
 import { today as todayIso } from '../lib/dates'
@@ -12,13 +11,8 @@ function dateOverride(): string | undefined {
   return value && /^\d{4}-\d{2}-\d{2}$/.test(value) ? value : undefined
 }
 
-/** Loads the seeded plan and tracks which week the dashboard is showing. */
+/** Reads the seeded plan and tracks which week the dashboard is showing. */
 export function useDashboard() {
-  const [seedError, setSeedError] = useState<string>()
-  useEffect(() => {
-    seedIfEmpty(db).catch((e: unknown) => setSeedError(String(e)))
-  }, [])
-
   const today = dateOverride() ?? todayIso()
   const weeks = useLiveQuery(() => db.weekPlans.orderBy('startDate').toArray(), [])
   const templateList = useLiveQuery(() => db.sessionTemplates.toArray(), [])
@@ -54,7 +48,6 @@ export function useDashboard() {
 
   return {
     loading: !weeks || !templateList || !sessions,
-    seedError,
     today,
     block,
     week,

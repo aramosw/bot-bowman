@@ -6,7 +6,6 @@ import { useDashboard } from '../hooks/useDashboard'
 export function Dashboard() {
   const d = useDashboard()
 
-  if (d.seedError) return <p className="banner">Couldn't load the plan: {d.seedError}</p>
   if (d.loading || !d.week) return <p className="muted">Loading…</p>
 
   return (
