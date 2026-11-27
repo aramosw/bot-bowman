@@ -1,6 +1,7 @@
 // Inputs that keep their own text while typing and report parsed values on every change,
 // so values are saved immediately (a screen lock mid-entry loses nothing).
 import { useEffect, useRef, useState } from 'react'
+import { formatSwimTime, parseSwimTime } from '../lib/swimTime'
 
 interface NumberProps {
   value?: number
@@ -73,5 +74,56 @@ export function TextInput({ value, onChange, label, placeholder, className }: Te
         onChange(e.target.value.trim() === '' ? undefined : e.target.value)
       }}
     />
+  )
+}
+
+interface TimeProps {
+  value?: number
+  onChange: (seconds: number | undefined) => void
+  label: string
+  placeholder?: string
+  className?: string
+}
+
+/**
+ * Swim time on the numeric keypad: "38.4", "132" (= 1:32) or "1:32". Shows how it was read while
+ * typing, and the formatted time once the field loses focus.
+ */
+export function TimeInput({ value, onChange, label, placeholder, className }: TimeProps) {
+  // While focused, show what's typed; otherwise the stored value, formatted.
+  const [draft, setDraft] = useState<string | undefined>(undefined)
+  const focused = draft !== undefined
+  const text = draft ?? formatSwimTime(value)
+
+  const parsed = parseSwimTime(text)
+  const invalid = parsed === null
+  const hint = focused && typeof parsed === 'number' && formatSwimTime(parsed) !== text.trim() ? formatSwimTime(parsed) : ''
+
+  return (
+    <span className={`time-input ${className ?? ''}`}>
+      <input
+        className={`input input--number${invalid ? ' input--invalid' : ''}`}
+        type="text"
+        inputMode="decimal"
+        enterKeyHint="next"
+        aria-label={label}
+        aria-invalid={invalid}
+        placeholder={placeholder}
+        value={text}
+        onFocus={() => setDraft(formatSwimTime(value))}
+        onBlur={() => setDraft(undefined)}
+        onChange={(e) => {
+          const raw = e.target.value
+          setDraft(raw)
+          const next = parseSwimTime(raw)
+          if (next !== null) onChange(next)
+        }}
+      />
+      {hint && (
+        <span className="time-input__hint" aria-hidden="true">
+          {hint}
+        </span>
+      )}
+    </span>
   )
 }

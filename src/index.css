@@ -999,3 +999,59 @@ code {
 .sync-status p {
   margin: 0;
 }
+
+/* Swim */
+.card--swim {
+  border-left-color: var(--swim);
+}
+
+.input--invalid {
+  border-color: #c0392b;
+  outline-color: #c0392b;
+}
+
+.time-input {
+  position: relative;
+  display: block;
+  min-width: 0;
+}
+
+.time-input__hint {
+  position: absolute;
+  right: 6px;
+  top: 2px;
+  font-size: 0.7rem;
+  font-weight: 700;
+  color: var(--accent);
+  pointer-events: none;
+}
+
+.swim-editor__section-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+}
+
+.swim-editor__empty {
+  margin: 4px 0;
+}
+
+.swim-editor__grid {
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+}
+
+.swim-editor__set {
+  border-left: 5px solid var(--border);
+}
+
+.swim-editor__set--speed,
+.swim-editor__set--main {
+  border-left-color: var(--swim);
+}
+
+@media (min-width: 700px) {
+  .swim-editor__grid {
+    grid-template-columns: repeat(6, minmax(0, 1fr));
+  }
+}
