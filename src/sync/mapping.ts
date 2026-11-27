@@ -1,0 +1,83 @@
+// Local Dexie rows ↔ Supabase rows. Columns must match supabase/migrations (a test checks this).
+import type { Row } from '../db/types'
+import type { SyncedRows, SyncedTable } from '../db/repo'
+
+type ColumnType = 'text' | 'number' | 'boolean' | 'json'
+
+const t = 'text' as const
+const n = 'number' as const
+const b = 'boolean' as const
+
+/** Synced fields per table, besides `id` and `updatedAt`. */
+export const COLUMNS: { [K in SyncedTable]: Partial<Record<keyof SyncedRows[K], ColumnType>> } = {
+  blocks: { name: t, startDate: t, endDate: t },
+  weekPlans: { blockId: t, weekNo: n, startDate: t, type: t, notes: t },
+  sessionTemplates: { code: t, name: t, kind: t },
+  templateExercises: {
+    templateId: t, exerciseId: t, order: n, sets: n, repMin: n, repMax: n, targetRir: n, restS: n, notes: t,
+  },
+  templateSwimSets: { templateId: t, order: n, section: t, reps: n, distanceM: n, stroke: t, description: t },
+  plannedSessions: {
+    weekPlanId: t, templateId: t, date: t, slot: t, status: t, movedToDate: t, overrides: 'json',
+  },
+  exercises: { name: t, unit: t, category: t, fatigueMarker: b },
+  sessions: {
+    plannedSessionId: t, templateId: t, date: t, slot: t, kind: t, startedAt: n, finishedAt: n,
+    durationMin: n, sessionRpe: n, srpe: n, notes: t, origin: t,
+  },
+  exerciseLogs: {
+    sessionId: t, templateExerciseId: t, exerciseId: t, order: n, status: t, substitutedForExerciseId: t,
+  },
+  setLogs: {
+    sessionId: t, exerciseLogId: t, exerciseId: t, setNo: n, weight: n, reps: n, value: n, rir: n, note: t,
+    carryForward: b, source: t, precision: n, frames: n, fps: n,
+  },
+  readiness: { date: t, sleep: n, soreness: n, stress: n, motivation: n, note: t },
+}
+
+export const REMOTE_TABLE: Record<SyncedTable, string> = {
+  blocks: 'blocks',
+  weekPlans: 'week_plans',
+  sessionTemplates: 'session_templates',
+  templateExercises: 'template_exercises',
+  templateSwimSets: 'template_swim_sets',
+  plannedSessions: 'planned_sessions',
+  exercises: 'exercises',
+  sessions: 'sessions',
+  exerciseLogs: 'exercise_logs',
+  setLogs: 'set_logs',
+  readiness: 'readiness',
+}
+
+/** repMin → rep_min; `order` is a reserved word in SQL, so it's stored as `position`. */
+export function remoteColumn(field: string): string {
+  if (field === 'order') return 'position'
+  return field.replace(/[A-Z]/g, (c) => `_${c.toLowerCase()}`)
+}
+
+export type RemoteRow = Record<string, unknown> & { id: string; updated_at: number; deleted: boolean }
+
+export function toRemote(name: SyncedTable, row: Row, userId: string): RemoteRow {
+  const out: RemoteRow = { user_id: userId, id: row.id, updated_at: row.updatedAt ?? 0, deleted: false }
+  const source = row as unknown as Record<string, unknown>
+  for (const field of Object.keys(COLUMNS[name])) {
+    out[remoteColumn(field)] = source[field] ?? null
+  }
+  return out
+}
+
+export function tombstone(id: string, at: number, userId: string): RemoteRow {
+  return { user_id: userId, id, updated_at: at, deleted: true }
+}
+
+export function fromRemote<K extends SyncedTable>(name: K, rec: Record<string, unknown>): SyncedRows[K] {
+  const row: Record<string, unknown> = { id: rec.id, updatedAt: Number(rec.updated_at ?? 0) }
+  for (const [field, type] of Object.entries(COLUMNS[name]) as Array<[string, ColumnType]>) {
+    const value = rec[remoteColumn(field)]
+    if (value === null || value === undefined) continue
+    if (type === 'number') row[field] = Number(value)
+    else if (type === 'boolean') row[field] = value === true || value === 'true'
+    else row[field] = value
+  }
+  return row as unknown as SyncedRows[K]
+}
