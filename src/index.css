@@ -827,3 +827,58 @@ a.chip {
 .field-grid--4 {
   grid-template-columns: repeat(4, minmax(0, 1fr));
 }
+
+/* Readiness */
+.readiness {
+  max-width: 520px;
+  margin: 0 auto;
+  display: grid;
+  gap: 14px;
+}
+
+.readiness__label {
+  display: flex;
+  justify-content: space-between;
+  align-items: baseline;
+  gap: 8px;
+  margin-bottom: 6px;
+  font-size: 0.9rem;
+}
+
+.score {
+  display: grid;
+  grid-template-columns: repeat(5, minmax(0, 1fr));
+  gap: 6px;
+}
+
+.score__button {
+  min-height: 48px;
+  border-radius: 10px;
+  border: 1px solid var(--border);
+  background: var(--surface);
+  color: var(--text);
+  font-size: 1.1rem;
+  font-weight: 700;
+  cursor: pointer;
+}
+
+.score__button--on {
+  background: var(--accent);
+  border-color: var(--accent);
+  color: #fff;
+}
+
+.readiness-prompt {
+  display: block;
+  color: inherit;
+  text-decoration: none;
+}
+
+.readiness-summary {
+  display: block;
+  margin-top: 12px;
+  text-align: center;
+  font-size: 0.85rem;
+  color: var(--muted);
+  text-decoration: none;
+}

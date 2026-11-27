@@ -4,6 +4,7 @@ import { useRoute } from './routes'
 import { Dashboard } from './screens/Dashboard'
 import { GymLogger } from './screens/GymLogger'
 import { PlanScreen } from './screens/PlanScreen'
+import { ReadinessScreen } from './screens/ReadinessScreen'
 import { TemplateEditor } from './screens/TemplateEditor'
 
 export default function App() {
@@ -23,6 +24,9 @@ export default function App() {
       break
     case 'session':
       screen = <GymLogger key={route.sessionId} sessionId={route.sessionId} />
+      break
+    case 'readiness':
+      screen = <ReadinessScreen />
       break
     default:
       screen = <Dashboard />

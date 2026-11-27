@@ -3,17 +3,11 @@ import { useMemo, useState } from 'react'
 import { db } from '../db/db'
 import type { Exercise, Session, SessionTemplate } from '../db/types'
 import { nextTestWeek, resolveWeek, weekEnd } from '../lib/calendar'
-import { today as todayIso } from '../lib/dates'
-
-/** `?date=YYYY-MM-DD` previews the dashboard as if it were that day. */
-function dateOverride(): string | undefined {
-  const value = new URLSearchParams(window.location.search).get('date')
-  return value && /^\d{4}-\d{2}-\d{2}$/.test(value) ? value : undefined
-}
+import { appToday } from '../lib/clock'
 
 /** Reads the seeded plan and tracks which week the dashboard is showing. */
 export function useDashboard() {
-  const today = dateOverride() ?? todayIso()
+  const today = appToday()
   const weeks = useLiveQuery(() => db.weekPlans.orderBy('startDate').toArray(), [])
   const templateList = useLiveQuery(() => db.sessionTemplates.toArray(), [])
   const block = useLiveQuery(() => db.blocks.orderBy('startDate').first(), [])

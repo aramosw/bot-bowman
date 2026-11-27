@@ -1,3 +1,4 @@
+import { ReadinessPrompt } from '../components/ReadinessPrompt'
 import { TodaySection } from '../components/TodaySection'
 import { WeekHeader } from '../components/WeekHeader'
 import { WeekView } from '../components/WeekView'
@@ -22,6 +23,7 @@ export function Dashboard() {
         onNext={d.next}
         onThisWeek={d.goToCurrent}
       />
+      {d.isCurrentWeek && <ReadinessPrompt date={d.today} />}
       {d.isCurrentWeek && d.position === 'within' && (
         <TodaySection
           date={d.today}
