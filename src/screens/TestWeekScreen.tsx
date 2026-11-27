@@ -74,8 +74,6 @@ function SessionSummary(props: {
     readiness && `readiness ${readiness.sleep}/${readiness.soreness}/${readiness.stress}/${readiness.motivation}`,
     session?.meal && `meal ${session.meal}`,
     yn(session?.caffeine) && `caffeine ${yn(session?.caffeine)}`,
-    session?.filmedBy && `filmed by ${session.filmedBy}`,
-    yn(session?.cameraStill) && `camera still ${yn(session?.cameraStill)}`,
   ].filter(Boolean)
 
   return (

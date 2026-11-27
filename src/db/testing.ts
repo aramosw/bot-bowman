@@ -15,7 +15,7 @@ export const TEST_TABLES: SyncedTable[] = ['testSessions', 'testResults', 'plann
 
 /** Conditions block fields (and the date, for a postponed test). */
 export type TestConditions = Partial<
-  Pick<TestSession, 'date' | 'meal' | 'caffeine' | 'filmedBy' | 'cameraStill' | 'notes'>
+  Pick<TestSession, 'date' | 'meal' | 'caffeine' | 'notes'>
 >
 
 export type TestArrayField = 'splits' | 'strokeCounts' | 'breaths' | 'udkCounts'

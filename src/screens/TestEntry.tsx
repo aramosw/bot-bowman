@@ -74,7 +74,7 @@ export function TestEntry({ planned }: { planned: PlannedSession }) {
   )
 }
 
-/** Date, meal, caffeine, who filmed, camera still, notes. Readiness is the day's own check (S3). */
+/** Date, meal, caffeine, notes. Readiness is the day's own check (S3). */
 function Conditions({ planned, session, date }: { planned: PlannedSession; session?: TestSession; date: string }) {
   const save = (changes: Parameters<typeof saveTestSession>[1]) => saveTestSession(planned, changes)
 
@@ -100,18 +100,7 @@ function Conditions({ planned, session, date }: { planned: PlannedSession; sessi
           <span>Caffeine</span>
           <YesNo label="Caffeine" value={session?.caffeine} onChange={(caffeine) => save({ caffeine })} />
         </div>
-        <label className="field">
-          <span>Filmed by</span>
-          <TextInput label="Filmed by" value={session?.filmedBy} onChange={(filmedBy) => save({ filmedBy })} />
-        </label>
-        <div className="field">
-          <span>Camera still</span>
-          <YesNo label="Camera still" value={session?.cameraStill} onChange={(cameraStill) => save({ cameraStill })} />
-        </div>
       </div>
-      {session?.cameraStill === false && (
-        <p className="carry-note">Camera moved: mark the times you couldn&apos;t read off the video as pace clock (±1 s).</p>
-      )}
       <label className="field">
         <span>Notes (lane crowding, how it felt)</span>
         <TextInput label="Test notes" value={session?.notes} onChange={(notes) => save({ notes })} />

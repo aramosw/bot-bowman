@@ -40,11 +40,11 @@ async function enterAllT1() {
 describe('test entry', () => {
   it('creates one test session per planned session, with its code, week and readiness', async () => {
     await saveTestSession(t1, { meal: '11:30 pasta', caffeine: false })
-    await saveTestSession(t1, { filmedBy: 'Lifeguard', cameraStill: true })
+    await saveTestSession(t1, { notes: 'Lane to myself' })
     expect(await db.testSessions.toArray()).toEqual([
       expect.objectContaining({
         id: TS1, code: 'T1', weekPlanId: 'week-1-0', blockId: 'block-1', date: '2026-11-30',
-        readinessId: 'rdy-2026-11-30', meal: '11:30 pasta', caffeine: false, filmedBy: 'Lifeguard', cameraStill: true,
+        readinessId: 'rdy-2026-11-30', meal: '11:30 pasta', caffeine: false, notes: 'Lane to myself',
       }),
     ])
     expect(await db.outbox.get(`testSessions:${TS1}`)).toBeDefined()

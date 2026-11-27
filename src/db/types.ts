@@ -238,7 +238,9 @@ export interface TestSession extends Row {
   /** Time and what. */
   meal?: string
   caffeine?: boolean
+  /** No longer entered; kept so rows saved before still sync. */
   filmedBy?: string
+  /** No longer entered; kept so rows saved before still sync. */
   cameraStill?: boolean
   notes?: string
   /** Set when the results are saved; the planned session's status follows from then on. */
