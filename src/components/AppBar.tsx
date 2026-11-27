@@ -4,7 +4,6 @@ import { SyncDot } from './SyncStatus'
 const LINKS: Array<{ label: string; route: Route }> = [
   { label: 'Week', route: { name: 'home' } },
   { label: 'Plan', route: { name: 'plan' } },
-  { label: 'Import', route: { name: 'import' } },
   { label: 'Settings', route: { name: 'settings' } },
 ]
 
@@ -18,7 +17,6 @@ const SECTION: Record<Route['name'], Route['name']> = {
   niggles: 'home',
   plan: 'plan',
   template: 'plan',
-  import: 'import',
   settings: 'settings',
 }
 

@@ -9,7 +9,6 @@ export type Route =
   | { name: 'readiness' }
   | { name: 'plan' }
   | { name: 'template'; templateId: string }
-  | { name: 'import' }
   | { name: 'tests'; weekPlanId: string }
   | { name: 'settings' }
   | { name: 'niggles' }
@@ -27,8 +26,6 @@ export function parseHash(hash: string): Route {
       return { name: 'readiness' }
     case 'plan':
       return second ? { name: 'template', templateId: second } : { name: 'plan' }
-    case 'import':
-      return { name: 'import' }
     case 'tests':
       return second ? { name: 'tests', weekPlanId: second } : { name: 'home' }
     case 'settings':

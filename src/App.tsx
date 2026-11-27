@@ -5,7 +5,6 @@ import { useRoute } from './routes'
 import { useSyncRunner } from './sync/useSync'
 import { Dashboard } from './screens/Dashboard'
 import { GymLogger } from './screens/GymLogger'
-import { ImportScreen } from './screens/ImportScreen'
 import { NewLogScreen } from './screens/NewLogScreen'
 import { NigglesScreen } from './screens/NigglesScreen'
 import { PlanScreen } from './screens/PlanScreen'
@@ -36,9 +35,6 @@ export default function App() {
       break
     case 'readiness':
       screen = <ReadinessScreen />
-      break
-    case 'import':
-      screen = <ImportScreen />
       break
     case 'tests':
       screen = <TestWeekScreen key={route.weekPlanId} weekPlanId={route.weekPlanId} />
