@@ -62,7 +62,7 @@ export function SwimLogger({ sessionKey }: { sessionKey: SessionKey }) {
             <span key={s.id}>
               {i > 0 && ', '}
               {SECTION_LABEL[s.section]} {formatSwimSet(s)}{' '}
-              <button className="link-button" onClick={() => setSwimOverride(planned.id, s.id, { ...planned.swimOverrides?.[s.id], omit: undefined })}>
+              <button className="link-button" onClick={() => setSwimOverride(planned.id, s.id, { omit: undefined })}>
                 restore
               </button>
             </span>

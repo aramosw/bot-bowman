@@ -11,7 +11,7 @@ interface Props {
 
 /** This week's version of a swim set; blank fields fall back to the template. */
 export function SwimOverridePanel({ plannedSessionId, set, override, onClose }: Props) {
-  const change = (changes: SwimSetOverride) => setSwimOverride(plannedSessionId, set.id, { ...override, ...changes })
+  const change = (changes: SwimSetOverride) => setSwimOverride(plannedSessionId, set.id, changes)
 
   return (
     <div className="override">

@@ -130,6 +130,16 @@ describe('swim logging', () => {
     expect((await db.plannedSessions.get(PS))?.swimOverrides).toEqual({})
   })
 
+  it('merges this week’s changes field by field', async () => {
+    await setSwimOverride(PS, 'tss-main', { reps: 8 })
+    await setSwimOverride(PS, 'tss-main', { distanceM: 75 })
+    await setSwimOverride(PS, 'tss-main', { description: '2 × (4 × 75)' })
+    await setSwimOverride(PS, 'tss-main', { reps: undefined })
+    expect((await db.plannedSessions.get(PS))?.swimOverrides).toEqual({
+      'tss-main': { distanceM: 75, description: '2 × (4 × 75)' },
+    })
+  })
+
   it('adds and removes an unplanned set', async () => {
     const id = await addSwimSet(key, { section: 'main', reps: 4, distanceM: 100, stroke: 'free', description: 'extra' })
     await saveSwimRep(key, { logId: id }, 1, { timeS: 80 })

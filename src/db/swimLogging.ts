@@ -170,18 +170,23 @@ export async function removeSwimSet(key: SessionKey, logId: string): Promise<voi
   })
 }
 
-/** This week's change to one template swim set; `undefined` resets it to the template. */
+/**
+ * Merges `changes` into this week's change to one template swim set (an `undefined` field clears
+ * it); `undefined` resets the set to the template. Merging happens here, in the transaction, so
+ * quick successive edits of different fields can't overwrite each other.
+ */
 export async function setSwimOverride(
   plannedSessionId: string,
   templateSwimSetId: string,
-  override: SwimSetOverride | undefined,
+  changes: SwimSetOverride | undefined,
 ): Promise<void> {
   await transact(SWIM_TABLES, async () => {
     const planned = await db.plannedSessions.get(plannedSessionId)
     if (!planned) return
     const overrides = { ...planned.swimOverrides }
+    const merged = changes ? { ...overrides[templateSwimSetId], ...changes } : {}
     const clean = Object.fromEntries(
-      Object.entries(override ?? {}).filter(([, v]) => v !== undefined && v !== '' && v !== false),
+      Object.entries(merged).filter(([, v]) => v !== undefined && v !== '' && v !== false),
     )
     if (Object.keys(clean).length) overrides[templateSwimSetId] = clean
     else delete overrides[templateSwimSetId]
