@@ -1381,11 +1381,6 @@ code {
   gap: 8px;
 }
 
-.test-conditions__readiness {
-  display: grid;
-  gap: 10px;
-}
-
 .test-entry__blank {
   font-size: 0.85rem;
 }

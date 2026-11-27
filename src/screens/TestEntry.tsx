@@ -1,11 +1,9 @@
 import { useLiveQuery } from 'dexie-react-hooks'
 import { MovePanel } from '../components/MovePanel'
 import { TextInput } from '../components/inputs'
-import { ReadinessScores } from '../components/ReadinessScores'
 import { TestCard, YesNo } from '../components/TestCards'
 import { TestMetrics } from '../components/TestMetrics'
 import { db } from '../db/db'
-import { readinessId } from '../db/readiness'
 import { finishTest, saveTestSession, testSessionIdFor } from '../db/testing'
 import type { PlannedSession, TestResult, TestSession } from '../db/types'
 import { useTestWeek } from '../hooks/useTestWeek'
@@ -76,9 +74,8 @@ export function TestEntry({ planned }: { planned: PlannedSession }) {
   )
 }
 
-/** Date, readiness, meal, caffeine, who filmed, camera still, notes. */
+/** Date, meal, caffeine, who filmed, camera still, notes. Readiness is the day's own check (S3). */
 function Conditions({ planned, session, date }: { planned: PlannedSession; session?: TestSession; date: string }) {
-  const readiness = useLiveQuery(() => db.readiness.get(session?.readinessId ?? readinessId(date)), [session?.readinessId, date])
   const save = (changes: Parameters<typeof saveTestSession>[1]) => saveTestSession(planned, changes)
 
   return (
@@ -94,10 +91,6 @@ function Conditions({ planned, session, date }: { planned: PlannedSession; sessi
           onChange={(e) => e.target.value && save({ date: e.target.value })}
         />
       </label>
-      <div className="test-conditions__readiness">
-        <span className="field">Readiness that morning (1 = worst, 5 = best)</span>
-        <ReadinessScores date={date} check={readiness} />
-      </div>
       <div className="test-conditions__grid">
         <label className="field">
           <span>Meal (time, what)</span>
