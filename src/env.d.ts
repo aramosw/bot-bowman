@@ -1,0 +1,10 @@
+interface ImportMetaEnv {
+  /** https://<project-ref>.supabase.co */
+  readonly VITE_SUPABASE_URL?: string
+  /** Publishable key (sb_publishable_…). Never a secret key. */
+  readonly VITE_SUPABASE_PUBLISHABLE_KEY?: string
+}
+
+interface ImportMeta {
+  readonly env: ImportMetaEnv
+}
