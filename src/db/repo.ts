@@ -16,6 +16,8 @@ import type {
   SwimSetLog,
   TemplateExercise,
   TemplateSwimSet,
+  TestResult,
+  TestSession,
   WeekPlan,
 } from './types'
 
@@ -33,6 +35,8 @@ export interface SyncedRows {
   readiness: Readiness
   swimSetLogs: SwimSetLog
   swimReps: SwimRep
+  testSessions: TestSession
+  testResults: TestResult
 }
 
 export type SyncedTable = keyof SyncedRows
@@ -51,6 +55,8 @@ export const SYNCED_TABLES: SyncedTable[] = [
   'readiness',
   'swimSetLogs',
   'swimReps',
+  'testSessions',
+  'testResults',
 ]
 
 export function table<K extends SyncedTable>(name: K): Table<SyncedRows[K], string> {

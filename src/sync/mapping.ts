@@ -45,6 +45,15 @@ export const COLUMNS: { [K in SyncedTable]: Partial<Record<keyof SyncedRows[K], 
   swimReps: {
     sessionId: t, swimSetLogId: t, repNo: n, timeS: n, strokeCount: n, condition: t, source: t, precisionS: n,
   },
+  testSessions: {
+    plannedSessionId: t, weekPlanId: t, blockId: t, code: t, date: t, readinessId: t, meal: t, caffeine: b,
+    filmedBy: t, cameraStill: b, notes: t, finishedAt: n,
+  },
+  testResults: {
+    testSessionId: t, testKey: t, attempt: n, value: n, unit: t, splits: 'json', strokeCounts: 'json',
+    breaths: 'json', udkCounts: 'json', breakoutM: n, pulloutOk: b, stops: t, weight: n, reps: n, rir: n,
+    frames: n, fps: n, source: t, precision: n, note: t,
+  },
 }
 
 export const REMOTE_TABLE: Record<SyncedTable, string> = {
@@ -61,6 +70,8 @@ export const REMOTE_TABLE: Record<SyncedTable, string> = {
   readiness: 'readiness',
   swimSetLogs: 'swim_set_logs',
   swimReps: 'swim_reps',
+  testSessions: 'test_sessions',
+  testResults: 'test_results',
 }
 
 /** repMin → rep_min; `order` is a reserved word in SQL, so it's stored as `position`. */

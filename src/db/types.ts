@@ -212,3 +212,59 @@ export interface SwimRep extends Row {
   source: ValueSource
   precisionS: number
 }
+
+/** One test session's conditions (TRAINING_PLAN §7.5), id `ts-<planned id>`. */
+export interface TestSession extends Row {
+  plannedSessionId: string
+  weekPlanId: string
+  blockId?: string
+  /** T1..T4 */
+  code: string
+  /** When the test was done (the planned date unless postponed). */
+  date: IsoDate
+  /** The readiness check for `date`: `rdy-<date>`. */
+  readinessId: string
+  /** Time and what. */
+  meal?: string
+  caffeine?: boolean
+  filmedBy?: string
+  cameraStill?: boolean
+  notes?: string
+  /** Set when the results are saved; the planned session's status follows from then on. */
+  finishedAt?: number
+}
+
+/**
+ * One test (or one 15 m rep), id `<test session>-<test key>-<attempt>`. Array fields line up
+ * with the labels in the test battery (lib/testBattery.ts), `null` where left blank.
+ */
+export interface TestResult extends Row {
+  testSessionId: string
+  testKey: string
+  attempt: number
+  /** Time (s) for swims, height or distance (cm) for jumps. */
+  value?: number
+  unit: 's' | 'cm' | 'kg'
+  /** Cumulative split times (s). */
+  splits?: Array<number | null>
+  /** Strokes per length. */
+  strokeCounts?: Array<number | null>
+  breaths?: Array<number | null>
+  /** Underwater dolphin kicks per wall. */
+  udkCounts?: Array<number | null>
+  breakoutM?: number
+  pulloutOk?: boolean
+  /** 200 breast: where and how long. */
+  stops?: string
+  /** Lifts: load (kg; added kg for bodyweight), reps, RIR. */
+  weight?: number
+  reps?: number
+  rir?: number
+  /** Jumps: flight time counted in slow motion. */
+  frames?: number
+  fps?: number
+  source: ValueSource
+  /** Precision of `value` (and the splits), in its unit. */
+  precision?: number
+  note?: string
+}
