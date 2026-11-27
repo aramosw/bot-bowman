@@ -6,7 +6,7 @@ import type { SwimSetRow } from '../hooks/useSwimLog'
 import { formatDayMonth } from '../lib/dates'
 import { summariseSwimSet } from '../lib/swimHistory'
 import { formatSwimSet, SECTION_LABEL } from '../lib/swimPlan'
-import { DEFAULT_TIME_SOURCE } from '../lib/swimTime'
+import { DEFAULT_TIME_SOURCE, formatSwimTime } from '../lib/swimTime'
 import { NumberInput, TextInput, TimeInput } from './inputs'
 import { SwimOverridePanel } from './SwimOverridePanel'
 
@@ -229,16 +229,25 @@ function RepRows({
         return (
           <div key={n} className="rep-row">
             <span className="rep-row__no">{n}</span>
-            <TimeInput label={`${label} rep ${n} time`} placeholder={prev?.timeS !== undefined ? '' : 's'} value={rep?.timeS} onChange={(timeS) => save(n, { timeS })} />
+            <TimeInput
+              label={`${label} rep ${n} time`}
+              placeholder={prev?.timeS !== undefined ? formatSwimTime(prev.timeS) : 's'}
+              value={rep?.timeS}
+              onChange={(timeS) => save(n, { timeS })}
+            />
             <NumberInput label={`${label} rep ${n} stroke count`} placeholder="SC" value={rep?.strokeCount} onChange={(strokeCount) => save(n, { strokeCount })} />
-            <button
-              className="small-button rep-row__copy"
-              aria-label={`Rep ${n} same as rep ${n - 1}`}
-              disabled={!prev || (prev.timeS === undefined && prev.strokeCount === undefined)}
-              onClick={() => prev && save(n, { timeS: prev.timeS, strokeCount: prev.strokeCount })}
-            >
-              = prev
-            </button>
+            {n === 1 ? (
+              <span />
+            ) : (
+              <button
+                className="small-button rep-row__copy"
+                aria-label={`Rep ${n} same as rep ${n - 1}`}
+                disabled={!prev || (prev.timeS === undefined && prev.strokeCount === undefined)}
+                onClick={() => prev && save(n, { timeS: prev.timeS, strokeCount: prev.strokeCount })}
+              >
+                = prev
+              </button>
+            )}
           </div>
         )
       })}
