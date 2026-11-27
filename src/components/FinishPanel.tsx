@@ -12,14 +12,19 @@ interface Props {
   sessionKey: SessionKey
   session?: Session
   onDone: () => void
+  /** Guess the duration from the first entry (off for sessions logged afterwards, like swims). */
+  guessDuration?: boolean
+  /** One-tap durations (min). */
+  durationChips?: number[]
 }
 
 /** Session RPE + duration → sRPE (GYM-8), then finish. */
-export function FinishPanel({ sessionKey, session, onDone }: Props) {
+export function FinishPanel({ sessionKey, session, onDone, guessDuration = true, durationChips }: Props) {
   const finished = session?.finishedAt !== undefined
   const now = useNow(30_000)
   const elapsed = session ? Math.round((now - session.startedAt) / 60000) : undefined
-  const guess = elapsed !== undefined && elapsed > 0 && elapsed <= MAX_GUESS_MIN ? elapsed : undefined
+  const guess =
+    guessDuration && elapsed !== undefined && elapsed > 0 && elapsed <= MAX_GUESS_MIN ? elapsed : undefined
 
   const [rpe, setRpe] = useState(session?.sessionRpe)
   const [duration, setDuration] = useState(session?.durationMin)
@@ -74,6 +79,23 @@ export function FinishPanel({ sessionKey, session, onDone }: Props) {
         </label>
         <p className="finish__load">{load !== undefined ? `sRPE ${load}` : 'sRPE –'}</p>
       </div>
+      {durationChips && (
+        <div className="chips" role="group" aria-label="Duration presets">
+          {durationChips.map((min) => (
+            <button
+              key={min}
+              className={`rpe__button${duration === min ? ' rpe__button--on' : ''}`}
+              aria-pressed={duration === min}
+              onClick={() => {
+                setDuration(min)
+                update({ durationMin: min })
+              }}
+            >
+              {min} min
+            </button>
+          ))}
+        </div>
+      )}
       <label className="field">
         <span>Notes</span>
         <TextInput

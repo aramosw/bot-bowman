@@ -6,8 +6,12 @@ import { keyForPlanned, type SessionKey } from '../db/logging'
 import { useGymLog } from '../hooks/useGymLog'
 import { dayShort, formatDayMonth } from '../lib/dates'
 import { href, navigate } from '../routes'
+import { SwimLogger } from './SwimLogger'
 
-/** S2: opened from a planned session (#/log/<id>) or a logged one (#/session/<id>). */
+/**
+ * S2 / S4: opened from a planned session (#/log/<id>) or a logged one (#/session/<id>).
+ * Swim sessions go to the swim logger.
+ */
 export function GymLogger(props: { plannedSessionId: string } | { sessionId: string }) {
   const planned = useLiveQuery(
     () => ('plannedSessionId' in props ? db.plannedSessions.get(props.plannedSessionId) : undefined),
@@ -31,11 +35,32 @@ export function GymLogger(props: { plannedSessionId: string } | { sessionId: str
       templateId: session.templateId,
       date: session.date,
       slot: session.slot,
+      kind: session.kind,
     }
   }
   if (!key) return <p className="banner">Session not found.</p>
 
-  return <LoggerBody key={key.sessionId} sessionKey={key} />
+  return <LoggerSwitch key={key.sessionId} sessionKey={key} />
+}
+
+function LoggerSwitch({ sessionKey }: { sessionKey: SessionKey }) {
+  const { templateId } = sessionKey
+  const template = useLiveQuery(() => (templateId ? db.sessionTemplates.get(templateId) : undefined), [templateId], null)
+  if (template === null) return <p className="muted">Loading…</p>
+  const kind = template?.kind ?? sessionKey.kind ?? 'gym'
+  if (kind === 'swim') return <SwimLogger sessionKey={{ ...sessionKey, kind }} />
+  if (kind !== 'gym') {
+    return (
+      <section>
+        <a className="link-button" href={href({ name: 'home' })}>
+          ‹ Week
+        </a>
+        <h1 className="screen-title">{template?.name}</h1>
+        <p className="banner">Logging for {kind} sessions comes in a later slice.</p>
+      </section>
+    )
+  }
+  return <LoggerBody sessionKey={sessionKey} />
 }
 
 function LoggerBody({ sessionKey }: { sessionKey: SessionKey }) {
@@ -43,17 +68,6 @@ function LoggerBody({ sessionKey }: { sessionKey: SessionKey }) {
   if (log.loading) return <p className="muted">Loading…</p>
 
   const { template, planned, session, rows, exercises } = log
-  if (template && template.kind !== 'gym') {
-    return (
-      <section>
-        <a className="link-button" href={href({ name: 'home' })}>
-          ‹ Week
-        </a>
-        <h1 className="screen-title">{template.name}</h1>
-        <p className="banner">Logging for {template.kind} sessions comes in a later slice.</p>
-      </section>
-    )
-  }
 
   const status = planned?.status ?? (session?.finishedAt ? 'done' : 'planned')
 
