@@ -7,6 +7,7 @@ import { ImportScreen } from './screens/ImportScreen'
 import { NewLogScreen } from './screens/NewLogScreen'
 import { PlanScreen } from './screens/PlanScreen'
 import { ReadinessScreen } from './screens/ReadinessScreen'
+import { SettingsScreen } from './screens/SettingsScreen'
 import { TemplateEditor } from './screens/TemplateEditor'
 
 export default function App() {
@@ -35,6 +36,9 @@ export default function App() {
       break
     case 'newLog':
       screen = <NewLogScreen />
+      break
+    case 'settings':
+      screen = <SettingsScreen />
       break
     default:
       screen = <Dashboard />

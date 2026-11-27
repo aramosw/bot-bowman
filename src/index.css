@@ -925,3 +925,20 @@ code {
   gap: 10px;
   max-width: 480px;
 }
+
+.exercise-row {
+  display: grid;
+  grid-template-columns: 2fr 1.4fr auto;
+  gap: 8px;
+  align-items: center;
+}
+
+@media (max-width: 600px) {
+  .exercise-row {
+    grid-template-columns: 1fr 1fr;
+  }
+
+  .exercise-row > :first-child {
+    grid-column: 1 / -1;
+  }
+}
