@@ -1,8 +1,160 @@
 :root {
+  color-scheme: light dark;
   font-family: system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif;
   line-height: 1.4;
+
+  --bg: #f4f6f9;
+  --surface: #ffffff;
+  --text: #16202c;
+  --muted: #5b6878;
+  --border: #dde3ea;
+  --accent: #0b5fa5;
+
+  --gym: #7a4cc2;
+  --swim: #0b7fc4;
+  --test: #c27a00;
+  --deload: #2f8f5b;
+
+  --radius: 12px;
+}
+
+@media (prefers-color-scheme: dark) {
+  :root {
+    --bg: #0f151c;
+    --surface: #17202a;
+    --text: #e6edf3;
+    --muted: #93a1b1;
+    --border: #2a3744;
+    --accent: #5aa9e6;
+
+    --gym: #a98be0;
+    --swim: #4fb3ef;
+    --test: #e0a83d;
+    --deload: #5cc28b;
+  }
+}
+
+* {
+  box-sizing: border-box;
 }
 
 body {
   margin: 0;
+  background: var(--bg);
+  color: var(--text);
+}
+
+button {
+  font: inherit;
+  color: inherit;
+}
+
+.app {
+  max-width: 1200px;
+  margin: 0 auto;
+  padding: max(16px, env(safe-area-inset-top)) 16px 32px;
+}
+
+.muted {
+  color: var(--muted);
+}
+
+.banner {
+  margin: 12px 0 0;
+  padding: 10px 12px;
+  border-radius: var(--radius);
+  background: color-mix(in srgb, var(--accent) 12%, var(--surface));
+  border: 1px solid color-mix(in srgb, var(--accent) 35%, var(--border));
+  font-weight: 500;
+}
+
+.pill {
+  display: inline-block;
+  padding: 4px 10px;
+  border-radius: 999px;
+  background: var(--surface);
+  border: 1px solid var(--border);
+  font-size: 0.85rem;
+}
+
+.icon-button {
+  width: 44px;
+  height: 44px;
+  border-radius: 50%;
+  border: 1px solid var(--border);
+  background: var(--surface);
+  font-size: 1.6rem;
+  line-height: 1;
+  cursor: pointer;
+}
+
+.icon-button:disabled {
+  opacity: 0.35;
+  cursor: default;
+}
+
+.link-button {
+  border: none;
+  background: none;
+  padding: 4px 0;
+  color: var(--accent);
+  font-weight: 600;
+  cursor: pointer;
+}
+
+/* Week header */
+.week-header__top {
+  display: flex;
+  justify-content: space-between;
+  align-items: baseline;
+}
+
+.app-name {
+  font-weight: 700;
+  letter-spacing: 0.02em;
+}
+
+.block-name {
+  color: var(--muted);
+  font-size: 0.9rem;
+}
+
+.week-nav {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  margin-top: 16px;
+}
+
+.week-nav__title {
+  flex: 1;
+  text-align: center;
+}
+
+.week-title {
+  margin: 0;
+  font-size: 1.35rem;
+}
+
+.week-title--deload {
+  color: var(--deload);
+}
+
+.week-title--test {
+  color: var(--test);
+}
+
+.week-range {
+  margin: 2px 0 0;
+  color: var(--muted);
+  font-size: 0.9rem;
+}
+
+.week-header__meta {
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  gap: 12px;
+  flex-wrap: wrap;
+  margin-top: 12px;
 }
