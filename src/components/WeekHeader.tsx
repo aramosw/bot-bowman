@@ -26,10 +26,7 @@ export function WeekHeader(props: Props) {
 
   return (
     <header className="week-header">
-      <div className="week-header__top">
-        <span className="app-name">Bot Bowman</span>
-        {block && <span className="block-name">{block.name}</span>}
-      </div>
+      {block && <p className="block-name">{block.name}</p>}
 
       {position === 'before' && block && (
         <p className="banner">
