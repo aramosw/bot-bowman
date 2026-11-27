@@ -1,4 +1,5 @@
 import { FatiguePanel } from '../components/FatiguePanel'
+import { LoadPanel } from '../components/LoadPanel'
 import { ReadinessPrompt } from '../components/ReadinessPrompt'
 import { TodaySection } from '../components/TodaySection'
 import { WeekHeader } from '../components/WeekHeader'
@@ -54,9 +55,10 @@ export function Dashboard() {
           + Unplanned or past session
         </a>
       </div>
-      {started && fatigue && (
+      {started && (
         <div className="dashboard-panels">
-          <FatiguePanel view={fatigue} />
+          {fatigue && <FatiguePanel view={fatigue} />}
+          <LoadPanel weekStart={d.week.startDate} today={d.today} isCurrentWeek={d.isCurrentWeek} />
         </div>
       )}
     </>

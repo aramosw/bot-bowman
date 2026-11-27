@@ -1648,3 +1648,92 @@ code {
   color: var(--muted);
   margin-right: 4px;
 }
+
+.load__card {
+  display: grid;
+  gap: 12px;
+}
+
+.load__table {
+  width: 100%;
+  border-collapse: collapse;
+  font-variant-numeric: tabular-nums;
+}
+
+.load__table th,
+.load__table td {
+  padding: 4px 6px;
+  text-align: right;
+  border-bottom: 1px solid var(--border);
+}
+
+.load__table th[scope='row'],
+.load__table thead th:first-child {
+  text-align: left;
+  font-weight: 500;
+}
+
+.load__table thead th {
+  font-size: 0.8rem;
+  color: var(--muted);
+}
+
+.load__bars {
+  display: grid;
+  grid-template-columns: repeat(7, 1fr);
+  gap: 6px;
+  height: 96px;
+}
+
+.load__day {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 4px;
+}
+
+.load__day--future {
+  opacity: 0.4;
+}
+
+.load__stack {
+  flex: 1;
+  width: 100%;
+  max-width: 28px;
+  display: flex;
+  flex-direction: column-reverse;
+  border-bottom: 1px solid var(--border);
+}
+
+.load__bar--gym,
+.load__key--gym {
+  background: var(--gym);
+}
+
+.load__bar--swim,
+.load__key--swim {
+  background: var(--swim);
+}
+
+.load__bar {
+  display: block;
+  width: 100%;
+}
+
+.load__label {
+  font-size: 0.75rem;
+  color: var(--muted);
+}
+
+.load__legend {
+  margin: 0;
+  font-size: 0.85rem;
+}
+
+.load__key {
+  display: inline-block;
+  width: 10px;
+  height: 10px;
+  border-radius: 2px;
+  vertical-align: middle;
+}
