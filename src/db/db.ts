@@ -3,11 +3,13 @@ import type {
   Block,
   Exercise,
   ExerciseLog,
+  Niggle,
   PlannedSession,
   Readiness,
   Session,
   SessionTemplate,
   SetLog,
+  Settings,
   SwimRep,
   SwimSetLog,
   TemplateExercise,
@@ -49,6 +51,8 @@ export class BotBowmanDb extends Dexie {
   swimReps!: EntityTable<SwimRep, 'id'>
   testSessions!: EntityTable<TestSession, 'id'>
   testResults!: EntityTable<TestResult, 'id'>
+  niggles!: EntityTable<Niggle, 'id'>
+  settings!: EntityTable<Settings, 'id'>
   outbox!: EntityTable<OutboxEntry, 'key'>
   meta!: EntityTable<Meta, 'key'>
 
@@ -81,6 +85,10 @@ export class BotBowmanDb extends Dexie {
     this.version(5).stores({
       testSessions: 'id, plannedSessionId, weekPlanId, date',
       testResults: 'id, testSessionId',
+    })
+    this.version(6).stores({
+      niggles: 'id, startDate',
+      settings: 'id',
     })
   }
 }

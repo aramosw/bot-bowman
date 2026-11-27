@@ -22,9 +22,9 @@ export const COLUMNS: { [K in SyncedTable]: Partial<Record<keyof SyncedRows[K], 
   },
   plannedSessions: {
     weekPlanId: t, templateId: t, date: t, slot: t, status: t, movedToDate: t, overrides: 'json',
-    swimOverrides: 'json',
+    swimOverrides: 'json', movedFromDate: t, movedFromSlot: t,
   },
-  exercises: { name: t, unit: t, category: t, fatigueMarker: b },
+  exercises: { name: t, unit: t, category: t, fatigueMarker: b, mainLift: b },
   sessions: {
     plannedSessionId: t, templateId: t, date: t, slot: t, kind: t, startedAt: n, finishedAt: n,
     durationMin: n, sessionRpe: n, srpe: n, notes: t, origin: t,
@@ -54,6 +54,8 @@ export const COLUMNS: { [K in SyncedTable]: Partial<Record<keyof SyncedRows[K], 
     breaths: 'json', udkCounts: 'json', breakoutM: n, pulloutOk: b, stops: t, weight: n, reps: n, rir: n,
     frames: n, fps: n, source: t, precision: n, note: t,
   },
+  niggles: { bodyArea: t, severity: n, startDate: t, endDate: t, note: t },
+  settings: { thresholds: 'json' },
 }
 
 export const REMOTE_TABLE: Record<SyncedTable, string> = {
@@ -72,6 +74,8 @@ export const REMOTE_TABLE: Record<SyncedTable, string> = {
   swimReps: 'swim_reps',
   testSessions: 'test_sessions',
   testResults: 'test_results',
+  niggles: 'niggles',
+  settings: 'settings',
 }
 
 /** repMin → rep_min; `order` is a reserved word in SQL, so it's stored as `position`. */

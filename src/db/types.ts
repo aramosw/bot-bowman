@@ -88,7 +88,11 @@ export interface PlannedSession extends Row {
   date: IsoDate
   slot: Slot
   status: SessionStatus
+  /** Unused: a moved session's `date` is its new day (DASH-9, see `movedFromDate`). */
   movedToDate?: IsoDate
+  /** Set when the session is moved to another day: where it was first planned (DASH-9). */
+  movedFromDate?: IsoDate
+  movedFromSlot?: Slot
   /** Keyed by template exercise id. */
   overrides?: Record<string, PrescriptionOverride>
   /** Keyed by template swim set id. */
@@ -104,6 +108,8 @@ export interface Exercise extends Row {
   category?: string
   /** Jumps used as fatigue markers (SPEC §7). */
   fatigueMarker?: boolean
+  /** Main lifts are checked by the `gym_harder` fatigue signal. */
+  mainLift?: boolean
 }
 
 /** What the dashboard needs from a logged session or test: whether it's been started and finished. */
@@ -272,4 +278,21 @@ export interface TestResult extends Row {
   /** Precision of `value` (and the splits), in its unit. */
   precision?: number
   note?: string
+}
+
+export type NiggleSeverity = 1 | 2 | 3
+
+/** A niggle (MOB-1): open from `startDate` until `endDate` (the last day it was present), or until resolved. */
+export interface Niggle extends Row {
+  /** e.g. knee, shoulder, "left hip" */
+  bodyArea: string
+  severity: NiggleSeverity
+  startDate: IsoDate
+  endDate?: IsoDate
+  note?: string
+}
+
+/** App settings, one row with id `settings`. Only changed thresholds are stored. */
+export interface Settings extends Row {
+  thresholds?: Record<string, number>
 }
