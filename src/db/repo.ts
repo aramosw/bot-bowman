@@ -12,6 +12,8 @@ import type {
   Session,
   SessionTemplate,
   SetLog,
+  SwimRep,
+  SwimSetLog,
   TemplateExercise,
   TemplateSwimSet,
   WeekPlan,
@@ -29,6 +31,8 @@ export interface SyncedRows {
   exerciseLogs: ExerciseLog
   setLogs: SetLog
   readiness: Readiness
+  swimSetLogs: SwimSetLog
+  swimReps: SwimRep
 }
 
 export type SyncedTable = keyof SyncedRows
@@ -45,6 +49,8 @@ export const SYNCED_TABLES: SyncedTable[] = [
   'exerciseLogs',
   'setLogs',
   'readiness',
+  'swimSetLogs',
+  'swimReps',
 ]
 
 export function table<K extends SyncedTable>(name: K): Table<SyncedRows[K], string> {

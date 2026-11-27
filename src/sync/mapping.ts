@@ -16,9 +16,13 @@ export const COLUMNS: { [K in SyncedTable]: Partial<Record<keyof SyncedRows[K], 
   templateExercises: {
     templateId: t, exerciseId: t, order: n, sets: n, repMin: n, repMax: n, targetRir: n, restS: n, notes: t,
   },
-  templateSwimSets: { templateId: t, order: n, section: t, reps: n, distanceM: n, stroke: t, description: t },
+  templateSwimSets: {
+    templateId: t, order: n, section: t, reps: n, distanceM: n, stroke: t, description: t, restS: n, intervalS: n,
+    target: t,
+  },
   plannedSessions: {
     weekPlanId: t, templateId: t, date: t, slot: t, status: t, movedToDate: t, overrides: 'json',
+    swimOverrides: 'json',
   },
   exercises: { name: t, unit: t, category: t, fatigueMarker: b },
   sessions: {
@@ -33,6 +37,14 @@ export const COLUMNS: { [K in SyncedTable]: Partial<Record<keyof SyncedRows[K], 
     carryForward: b, source: t, precision: n, frames: n, fps: n,
   },
   readiness: { date: t, sleep: n, soreness: n, stress: n, motivation: n, note: t },
+  swimSetLogs: {
+    sessionId: t, templateSwimSetId: t, order: n, section: t, description: t, detailLevel: t, status: t, reps: n,
+    distanceM: n, setRpe: n, note: t, firstS: n, lastS: n, minS: n, maxS: n, scFirst: n, scLast: n, source: t,
+    precisionS: n,
+  },
+  swimReps: {
+    sessionId: t, swimSetLogId: t, repNo: n, timeS: n, strokeCount: n, condition: t, source: t, precisionS: n,
+  },
 }
 
 export const REMOTE_TABLE: Record<SyncedTable, string> = {
@@ -47,6 +59,8 @@ export const REMOTE_TABLE: Record<SyncedTable, string> = {
   exerciseLogs: 'exercise_logs',
   setLogs: 'set_logs',
   readiness: 'readiness',
+  swimSetLogs: 'swim_set_logs',
+  swimReps: 'swim_reps',
 }
 
 /** repMin → rep_min; `order` is a reserved word in SQL, so it's stored as `position`. */

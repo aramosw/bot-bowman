@@ -8,6 +8,8 @@ import type {
   Session,
   SessionTemplate,
   SetLog,
+  SwimRep,
+  SwimSetLog,
   TemplateExercise,
   TemplateSwimSet,
   WeekPlan,
@@ -41,6 +43,8 @@ export class BotBowmanDb extends Dexie {
   exerciseLogs!: EntityTable<ExerciseLog, 'id'>
   setLogs!: EntityTable<SetLog, 'id'>
   readiness!: EntityTable<Readiness, 'id'>
+  swimSetLogs!: EntityTable<SwimSetLog, 'id'>
+  swimReps!: EntityTable<SwimRep, 'id'>
   outbox!: EntityTable<OutboxEntry, 'key'>
   meta!: EntityTable<Meta, 'key'>
 
@@ -65,6 +69,10 @@ export class BotBowmanDb extends Dexie {
     })
     this.version(3).stores({
       outbox: 'key, table',
+    })
+    this.version(4).stores({
+      swimSetLogs: 'id, sessionId, templateSwimSetId',
+      swimReps: 'id, sessionId, swimSetLogId',
     })
   }
 }

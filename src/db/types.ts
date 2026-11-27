@@ -46,14 +46,31 @@ export interface TemplateExercise extends Row {
   notes?: string
 }
 
+export type SwimSection = 'warmup' | 'technique' | 'speed' | 'main' | 'kick' | 'cooldown'
+
 export interface TemplateSwimSet extends Row {
   templateId: string
   order: number
-  section: 'warmup' | 'technique' | 'speed' | 'main' | 'kick' | 'cooldown'
+  section: SwimSection
   reps: number
   distanceM: number
   stroke: string
   description: string
+  restS?: number
+  /** Send-off, e.g. 120 = every 2:00. */
+  intervalS?: number
+  /** e.g. "RPE 6–7, hold SC ±1" */
+  target?: string
+}
+
+/** Week-specific changes to one template swim set, for one planned session. */
+export interface SwimSetOverride {
+  reps?: number
+  distanceM?: number
+  description?: string
+  target?: string
+  /** Not done this week. */
+  omit?: boolean
 }
 
 /** Week-specific changes to one template exercise, for one planned session. */
@@ -74,6 +91,8 @@ export interface PlannedSession extends Row {
   movedToDate?: IsoDate
   /** Keyed by template exercise id. */
   overrides?: Record<string, PrescriptionOverride>
+  /** Keyed by template swim set id. */
+  swimOverrides?: Record<string, SwimSetOverride>
 }
 
 /** kg = loaded · bw = bodyweight (optional added kg) · cm = jumps · s = holds */
@@ -147,4 +166,47 @@ export interface Readiness extends Row {
   stress: number
   motivation: number
   note?: string
+}
+
+export type SwimDetailLevel = 'as_planned' | 'summary' | 'per_rep'
+
+/**
+ * One logged swim set (SPEC §10 SwimSetLog, with SwimSetSummary folded in). Non-main sections
+ * (warm-up, technique, kick, cool-down) are logged as one row per section, without a template set.
+ */
+export interface SwimSetLog extends Row {
+  sessionId: string
+  templateSwimSetId?: string
+  order: number
+  section: SwimSection
+  /** What was planned (or done, for an added set), for history. */
+  description: string
+  detailLevel: SwimDetailLevel
+  status: 'done' | 'skipped'
+  reps?: number
+  distanceM?: number
+  setRpe?: number
+  note?: string
+  firstS?: number
+  lastS?: number
+  minS?: number
+  maxS?: number
+  scFirst?: number
+  scLast?: number
+  /** Source and precision (s) of the times (SWIM-6). */
+  source: ValueSource
+  precisionS: number
+}
+
+export interface SwimRep extends Row {
+  sessionId: string
+  swimSetLogId: string
+  repNo: number
+  timeS?: number
+  /** Strokes per length. */
+  strokeCount?: number
+  /** Experiment condition (SWIM-8, later). */
+  condition?: 'A' | 'B'
+  source: ValueSource
+  precisionS: number
 }

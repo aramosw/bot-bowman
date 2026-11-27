@@ -13,10 +13,15 @@ const sql = Object.values(migrations).join('\n')
 function sqlColumns(remoteTable: string): string[] {
   const m = sql.match(new RegExp(`create table public\\.${remoteTable} \\(([\\s\\S]*?)\\n\\);`))
   if (!m) return []
-  return m[1]
+  const created = m[1]
     .split('\n')
     .map((l) => l.trim().split(/\s+/)[0])
     .filter(Boolean)
+  // Columns added by later migrations (the sync columns added in a loop aren't app fields).
+  const added = [...sql.matchAll(new RegExp(`alter table public\\.${remoteTable} add column (\\w+)`, 'g'))].map(
+    (a) => a[1],
+  )
+  return [...created, ...added]
 }
 
 describe('mapping', () => {
