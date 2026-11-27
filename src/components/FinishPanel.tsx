@@ -1,0 +1,111 @@
+import { useEffect, useState } from 'react'
+import { finishSession, updateSessionDetails, type SessionKey } from '../db/logging'
+import type { Session } from '../db/types'
+import { srpe } from '../lib/status'
+import { NumberInput, TextInput } from './inputs'
+
+const RPE = [1, 2, 3, 4, 5, 6, 7, 8, 9, 10]
+/** Longer than this since the first entry means it was logged later: don't guess the duration. */
+const MAX_GUESS_MIN = 180
+
+interface Props {
+  sessionKey: SessionKey
+  session?: Session
+  onDone: () => void
+}
+
+/** Session RPE + duration → sRPE (GYM-8), then finish. */
+export function FinishPanel({ sessionKey, session, onDone }: Props) {
+  const finished = session?.finishedAt !== undefined
+  const now = useNow(30_000)
+  const elapsed = session ? Math.round((now - session.startedAt) / 60000) : undefined
+  const guess = elapsed !== undefined && elapsed > 0 && elapsed <= MAX_GUESS_MIN ? elapsed : undefined
+
+  const [rpe, setRpe] = useState(session?.sessionRpe)
+  const [duration, setDuration] = useState(session?.durationMin)
+  const [notes, setNotes] = useState(session?.notes)
+
+  function update(values: { sessionRpe?: number; durationMin?: number; notes?: string }) {
+    if (finished) updateSessionDetails(sessionKey, { sessionRpe: rpe, durationMin: duration, notes, ...values })
+  }
+
+  async function finish() {
+    await finishSession(sessionKey, { sessionRpe: rpe, durationMin: duration ?? guess, notes })
+    onDone()
+  }
+
+  const load = srpe(rpe, duration ?? (finished ? undefined : guess))
+
+  return (
+    <section className="card finish" aria-labelledby="finish-heading">
+      <h2 id="finish-heading" className="finish__title">
+        {finished ? 'Session finished' : 'Finish session'}
+      </h2>
+      <div className="field">
+        <span>Session RPE</span>
+        <div className="rpe" role="group" aria-label="Session RPE">
+          {RPE.map((n) => (
+            <button
+              key={n}
+              className={`rpe__button${rpe === n ? ' rpe__button--on' : ''}`}
+              aria-pressed={rpe === n}
+              onClick={() => {
+                setRpe(n)
+                update({ sessionRpe: n })
+              }}
+            >
+              {n}
+            </button>
+          ))}
+        </div>
+      </div>
+      <div className="finish__row">
+        <label className="field">
+          <span>Duration (min)</span>
+          <NumberInput
+            label="Duration in minutes"
+            placeholder={guess !== undefined && !finished ? String(guess) : 'min'}
+            value={duration}
+            onChange={(v) => {
+              setDuration(v)
+              update({ durationMin: v })
+            }}
+          />
+        </label>
+        <p className="finish__load">{load !== undefined ? `sRPE ${load}` : 'sRPE –'}</p>
+      </div>
+      <label className="field">
+        <span>Notes</span>
+        <TextInput
+          label="Session notes"
+          value={notes}
+          onChange={(v) => {
+            setNotes(v)
+            update({ notes: v })
+          }}
+        />
+      </label>
+      <div className="button-row">
+        {finished ? (
+          <button className="button button--primary" onClick={onDone}>
+            Done
+          </button>
+        ) : (
+          <button className="button button--primary" onClick={finish}>
+            Finish session
+          </button>
+        )}
+      </div>
+    </section>
+  )
+}
+
+/** The current time, refreshed every `intervalMs`. */
+function useNow(intervalMs: number): number {
+  const [now, setNow] = useState(() => Date.now())
+  useEffect(() => {
+    const id = window.setInterval(() => setNow(Date.now()), intervalMs)
+    return () => window.clearInterval(id)
+  }, [intervalMs])
+  return now
+}

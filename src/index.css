@@ -634,3 +634,145 @@ textarea.input {
   padding-left: 18px;
   font-size: 0.9rem;
 }
+
+/* Gym logger */
+.logger {
+  max-width: 720px;
+  margin: 0 auto;
+}
+
+.logger__head {
+  display: flex;
+  justify-content: space-between;
+  align-items: flex-start;
+  gap: 12px;
+}
+
+.logger__head p {
+  margin: 0;
+}
+
+.log-card {
+  display: grid;
+  gap: 6px;
+  border-left: 5px solid var(--gym);
+}
+
+.log-card--skipped {
+  opacity: 0.7;
+}
+
+.log-card__name {
+  margin: 0;
+  font-size: 1.05rem;
+}
+
+.log-card__target,
+.log-card__notes,
+.log-card__last,
+.log-card__skipped {
+  margin: 0;
+  font-size: 0.9rem;
+}
+
+.log-card__target {
+  display: flex;
+  gap: 8px;
+  align-items: center;
+  flex-wrap: wrap;
+  font-weight: 600;
+}
+
+.carry-note {
+  margin: 0;
+  padding: 6px 10px;
+  border-radius: 8px;
+  background: color-mix(in srgb, var(--test) 15%, var(--surface));
+  border: 1px solid color-mix(in srgb, var(--test) 40%, var(--border));
+  font-weight: 600;
+  font-size: 0.9rem;
+}
+
+.pill--small {
+  padding: 0 8px;
+  font-size: 0.75rem;
+  font-weight: 500;
+}
+
+.set-rows {
+  display: grid;
+  gap: 6px;
+}
+
+.set-row__main {
+  display: grid;
+  grid-template-columns: 1.5em repeat(var(--fields, 3), minmax(0, 1fr)) 40px;
+  gap: 6px;
+  align-items: center;
+}
+
+.set-row__no {
+  font-weight: 700;
+  color: var(--muted);
+  text-align: center;
+}
+
+.set-row__note {
+  display: grid;
+  grid-template-columns: 1fr auto;
+  gap: 8px;
+  align-items: center;
+  margin: 6px 0 0 calc(1.5em + 6px);
+  font-size: 0.85rem;
+}
+
+.small-button--on {
+  border-color: var(--accent);
+  color: var(--accent);
+}
+
+.finish {
+  display: grid;
+  gap: 10px;
+  margin-top: 16px;
+  border-left: 5px solid var(--accent);
+}
+
+.finish__title {
+  margin: 0;
+  font-size: 1.05rem;
+}
+
+.finish__row {
+  display: grid;
+  grid-template-columns: minmax(0, 140px) 1fr;
+  gap: 12px;
+  align-items: end;
+}
+
+.finish__load {
+  margin: 0 0 10px;
+  font-weight: 600;
+}
+
+.rpe {
+  display: grid;
+  grid-template-columns: repeat(10, minmax(0, 1fr));
+  gap: 4px;
+}
+
+.rpe__button {
+  min-height: 40px;
+  border-radius: 8px;
+  border: 1px solid var(--border);
+  background: var(--bg);
+  color: var(--text);
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.rpe__button--on {
+  background: var(--accent);
+  border-color: var(--accent);
+  color: #fff;
+}

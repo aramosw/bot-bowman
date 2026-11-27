@@ -2,6 +2,7 @@ import { AppBar } from './components/AppBar'
 import { useSeed } from './hooks/useSeed'
 import { useRoute } from './routes'
 import { Dashboard } from './screens/Dashboard'
+import { GymLogger } from './screens/GymLogger'
 import { PlanScreen } from './screens/PlanScreen'
 import { TemplateEditor } from './screens/TemplateEditor'
 
@@ -16,6 +17,12 @@ export default function App() {
       break
     case 'template':
       screen = <TemplateEditor key={route.templateId} templateId={route.templateId} />
+      break
+    case 'log':
+      screen = <GymLogger key={route.plannedSessionId} plannedSessionId={route.plannedSessionId} />
+      break
+    case 'session':
+      screen = <GymLogger key={route.sessionId} sessionId={route.sessionId} />
       break
     default:
       screen = <Dashboard />
