@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest'
 import type { TemplateExercise } from '../db/types'
-import { effectivePrescription, formatRest, formatTarget } from './prescription'
+import { effectivePrescription, formatRest, formatTarget, prescriptionLines } from './prescription'
 
 const te: TemplateExercise = {
   id: 'te-1', templateId: 'tpl-LB', exerciseId: 'ex-squat', order: 0,
@@ -37,4 +37,23 @@ describe('formatRest', () => {
   it.each([[45, '45 s rest'], [120, '2 min rest'], [150, '2:30 min rest'], [undefined, undefined]])(
     '%s', (s, label) => expect(formatRest(s)).toBe(label),
   )
+})
+
+describe('prescriptionLines', () => {
+  it('lists the template exercises in order with overrides applied', () => {
+    const items: TemplateExercise[] = [
+      { ...te, id: 'te-2', exerciseId: 'ex-calf', order: 2, sets: 3, repMin: 8, repMax: 12, targetRir: undefined },
+      te,
+      { ...te, id: 'te-x', templateId: 'tpl-LA', order: 0 },
+    ]
+    const exercises = {
+      'ex-squat': { name: 'Back squat', unit: 'kg' as const },
+      'ex-calf': { name: 'Calf raise', unit: 'kg' as const },
+    }
+    const planned = { templateId: 'tpl-LB', overrides: { 'te-1': { targetRir: 2 } } }
+    expect(prescriptionLines(planned, items, exercises)).toEqual([
+      'Back squat 4 × 4–6 @ RIR 2',
+      'Calf raise 3 × 8–12',
+    ])
+  })
 })

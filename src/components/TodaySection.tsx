@@ -1,4 +1,5 @@
-import type { PlannedSession, SessionTemplate } from '../db/types'
+import type { Exercise, PlannedSession, SessionTemplate, TemplateExercise } from '../db/types'
+import { prescriptionLines } from '../lib/prescription'
 import { dayShort, formatDayMonth, type IsoDate } from '../lib/dates'
 import { SessionCard } from './SessionCard'
 
@@ -6,9 +7,11 @@ interface Props {
   date: IsoDate
   sessions: PlannedSession[]
   templates: Record<string, SessionTemplate>
+  templateExercises: TemplateExercise[]
+  exercises: Record<string, Exercise>
 }
 
-export function TodaySection({ date, sessions, templates }: Props) {
+export function TodaySection({ date, sessions, templates, templateExercises, exercises }: Props) {
   const todays = sessions
     .filter((s) => s.date === date)
     .sort((a, b) => a.slot.localeCompare(b.slot))
@@ -23,7 +26,12 @@ export function TodaySection({ date, sessions, templates }: Props) {
       ) : (
         <div className="today__cards">
           {todays.map((s) => (
-            <SessionCard key={s.id} session={s} template={templates[s.templateId]} />
+            <SessionCard
+              key={s.id}
+              session={s}
+              template={templates[s.templateId]}
+              lines={prescriptionLines(s, templateExercises, exercises)}
+            />
           ))}
         </div>
       )}

@@ -23,7 +23,13 @@ export function Dashboard() {
         onThisWeek={d.goToCurrent}
       />
       {d.isCurrentWeek && d.position === 'within' && (
-        <TodaySection date={d.today} sessions={d.sessions} templates={d.templates} />
+        <TodaySection
+          date={d.today}
+          sessions={d.sessions}
+          templates={d.templates}
+          templateExercises={d.templateExercises}
+          exercises={d.exercises}
+        />
       )}
       <WeekView week={d.week} sessions={d.sessions} templates={d.templates} today={d.today} />
     </>

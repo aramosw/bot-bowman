@@ -628,3 +628,9 @@ textarea.input {
     grid-template-columns: repeat(3, minmax(0, 1fr));
   }
 }
+
+.session-card__lines {
+  margin: 8px 0 0;
+  padding-left: 18px;
+  font-size: 0.9rem;
+}

@@ -1,5 +1,11 @@
 // Targets for one exercise: the template, with any week-specific override applied.
-import type { ExerciseUnit, PlannedSession, PrescriptionOverride, TemplateExercise } from '../db/types'
+import type {
+  Exercise,
+  ExerciseUnit,
+  PlannedSession,
+  PrescriptionOverride,
+  TemplateExercise,
+} from '../db/types'
 
 export interface Prescription {
   sets: number
@@ -46,4 +52,27 @@ export function formatRest(restS?: number): string | undefined {
   const m = Math.floor(restS / 60)
   const s = restS % 60
   return `${m}${s ? `:${String(s).padStart(2, '0')}` : ''} min rest`
+}
+
+/** The template's exercises, in order, with this session's targets applied. */
+export function plannedExercises(
+  planned: Pick<PlannedSession, 'templateId' | 'overrides'>,
+  items: TemplateExercise[],
+): Array<{ item: TemplateExercise; target: Prescription }> {
+  return items
+    .filter((i) => i.templateId === planned.templateId)
+    .sort((a, b) => a.order - b.order)
+    .map((item) => ({ item, target: effectivePrescription(item, planned) }))
+}
+
+/** "Back squat 4 × 4–6 @ RIR 2" per exercise, for session cards (DASH-3). */
+export function prescriptionLines(
+  planned: Pick<PlannedSession, 'templateId' | 'overrides'>,
+  items: TemplateExercise[],
+  exercises: Record<string, Pick<Exercise, 'name' | 'unit'>>,
+): string[] {
+  return plannedExercises(planned, items).map(({ item, target }) => {
+    const ex = exercises[item.exerciseId]
+    return `${ex?.name ?? 'Unknown'} ${formatTarget(target, ex?.unit ?? 'kg')}`
+  })
 }

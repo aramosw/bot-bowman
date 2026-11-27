@@ -1,7 +1,7 @@
 import { useLiveQuery } from 'dexie-react-hooks'
 import { useMemo, useState } from 'react'
 import { db } from '../db/db'
-import type { SessionTemplate } from '../db/types'
+import type { Exercise, SessionTemplate } from '../db/types'
 import { nextTestWeek, resolveWeek } from '../lib/calendar'
 import { today as todayIso } from '../lib/dates'
 
@@ -17,6 +17,8 @@ export function useDashboard() {
   const weeks = useLiveQuery(() => db.weekPlans.orderBy('startDate').toArray(), [])
   const templateList = useLiveQuery(() => db.sessionTemplates.toArray(), [])
   const block = useLiveQuery(() => db.blocks.orderBy('startDate').first(), [])
+  const templateExercises = useLiveQuery(() => db.templateExercises.toArray(), [])
+  const exerciseList = useLiveQuery(() => db.exercises.toArray(), [])
 
   // null = follow the week containing today.
   const [selectedWeekNo, setSelectedWeekNo] = useState<number | null>(null)
@@ -36,6 +38,12 @@ export function useDashboard() {
     return map
   }, [templateList])
 
+  const exercises = useMemo(() => {
+    const map: Record<string, Exercise> = {}
+    for (const e of exerciseList ?? []) map[e.id] = e
+    return map
+  }, [exerciseList])
+
   const weekNos = weeks?.map((w) => w.weekNo) ?? []
   const minWeek = Math.min(...weekNos)
   const maxWeek = Math.max(...weekNos)
@@ -47,13 +55,15 @@ export function useDashboard() {
   }
 
   return {
-    loading: !weeks || !templateList || !sessions,
+    loading: !weeks || !templateList || !sessions || !templateExercises || !exerciseList,
     today,
     block,
     week,
     weeks: weeks ?? [],
     sessions: sessions ?? [],
     templates,
+    templateExercises: templateExercises ?? [],
+    exercises,
     position: current?.position,
     isCurrentWeek: !!week && week.id === current?.week.id,
     countdown: weeks ? nextTestWeek(weeks, today) : undefined,
