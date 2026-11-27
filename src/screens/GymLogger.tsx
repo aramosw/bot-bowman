@@ -3,14 +3,16 @@ import { AddExerciseButton, ExerciseLogCard } from '../components/ExerciseLogCar
 import { FinishPanel } from '../components/FinishPanel'
 import { db } from '../db/db'
 import { keyForPlanned, type SessionKey } from '../db/logging'
+import type { PlannedSession } from '../db/types'
 import { useGymLog } from '../hooks/useGymLog'
 import { dayShort, formatDayMonth } from '../lib/dates'
 import { href, navigate } from '../routes'
 import { SwimLogger } from './SwimLogger'
+import { TestEntry } from './TestEntry'
 
 /**
  * S2 / S4: opened from a planned session (#/log/<id>) or a logged one (#/session/<id>).
- * Swim sessions go to the swim logger.
+ * Swim sessions go to the swim logger, test sessions to test results entry (S5).
  */
 export function GymLogger(props: { plannedSessionId: string } | { sessionId: string }) {
   const planned = useLiveQuery(
@@ -40,15 +42,16 @@ export function GymLogger(props: { plannedSessionId: string } | { sessionId: str
   }
   if (!key) return <p className="banner">Session not found.</p>
 
-  return <LoggerSwitch key={key.sessionId} sessionKey={key} />
+  return <LoggerSwitch key={key.sessionId} sessionKey={key} planned={planned} />
 }
 
-function LoggerSwitch({ sessionKey }: { sessionKey: SessionKey }) {
+function LoggerSwitch({ sessionKey, planned }: { sessionKey: SessionKey; planned?: PlannedSession }) {
   const { templateId } = sessionKey
   const template = useLiveQuery(() => (templateId ? db.sessionTemplates.get(templateId) : undefined), [templateId], null)
   if (template === null) return <p className="muted">Loading…</p>
   const kind = template?.kind ?? sessionKey.kind ?? 'gym'
   if (kind === 'swim') return <SwimLogger sessionKey={{ ...sessionKey, kind }} />
+  if (kind === 'test' && planned) return <TestEntry planned={planned} />
   if (kind !== 'gym') {
     return (
       <section>
