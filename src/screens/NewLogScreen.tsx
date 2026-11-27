@@ -9,13 +9,15 @@ import { newId } from '../lib/exercises'
 import { href, navigate } from '../routes'
 
 const GYM_CODES = ['LA', 'UA', 'LB', 'UB']
+const SWIM_CODES = ['S1', 'S2', 'S3']
+const CODES = [...GYM_CODES, ...SWIM_CODES]
 
-/** Log a gym session that isn't on the plan (another day, an extra session, or a past one). */
+/** Log a gym or swim session that isn't on the plan (another day, an extra session, or a past one). */
 export function NewLogScreen() {
   const [date, setDate] = useState(appToday())
   const [slot, setSlot] = useState<Slot>('am')
   const [templateId, setTemplateId] = useState('')
-  const templates = useLiveQuery(() => db.sessionTemplates.where('code').anyOf(GYM_CODES).toArray(), [])
+  const templates = useLiveQuery(() => db.sessionTemplates.where('code').anyOf(CODES).toArray(), [])
   const planned = useLiveQuery(
     () => db.plannedSessions.where('date').equals(date).toArray(),
     [date],
@@ -23,13 +25,14 @@ export function NewLogScreen() {
   const recent = useLiveQuery(() => db.sessions.orderBy('date').reverse().limit(15).toArray(), [])
   if (!templates || !planned || !recent) return <p className="muted">Loading…</p>
 
-  const sorted = [...templates].sort((a, b) => GYM_CODES.indexOf(a.code) - GYM_CODES.indexOf(b.code))
+  const sorted = [...templates].sort((a, b) => CODES.indexOf(a.code) - CODES.indexOf(b.code))
   const name = (id?: string) => templates.find((t) => t.id === id)?.name
-  const plannedGym = planned.filter((p) => GYM_CODES.some((c) => p.templateId === `tpl-${c}`))
+  const plannedHere = planned.filter((p) => CODES.some((c) => p.templateId === `tpl-${c}`))
 
   async function start() {
     const sessionId = newId('s')
-    await ensureSession({ sessionId, date, slot, templateId: templateId || undefined })
+    const kind = templates?.find((t) => t.id === templateId)?.kind === 'swim' ? 'swim' : 'gym'
+    await ensureSession({ sessionId, date, slot, templateId: templateId || undefined, kind })
     navigate({ name: 'session', sessionId })
   }
 
@@ -62,10 +65,10 @@ export function NewLogScreen() {
             ))}
           </select>
         </label>
-        {plannedGym.length > 0 && (
+        {plannedHere.length > 0 && (
           <p className="banner">
             Planned that day:{' '}
-            {plannedGym.map((p, i) => (
+            {plannedHere.map((p, i) => (
               <span key={p.id}>
                 {i > 0 && ', '}
                 <a href={href({ name: 'log', plannedSessionId: p.id })}>{name(p.templateId)}</a>
@@ -93,7 +96,7 @@ export function NewLogScreen() {
                 href={href(s.plannedSessionId ? { name: 'log', plannedSessionId: s.plannedSessionId } : { name: 'session', sessionId: s.id })}
               >
                 <strong>
-                  {dayShort(s.date)} {formatDayMonth(s.date)} · {name(s.templateId) ?? 'Gym session'}
+                  {dayShort(s.date)} {formatDayMonth(s.date)} · {name(s.templateId) ?? (s.kind === 'swim' ? 'Swim session' : 'Gym session')}
                 </strong>
                 <span className="muted">
                   {s.origin === 'import' ? 'Imported' : s.finishedAt ? 'Finished' : 'In progress'}

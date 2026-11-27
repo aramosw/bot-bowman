@@ -14,7 +14,6 @@ const PLACEHOLDER = {
 } as const
 
 const LATER = {
-  swim: 'Swim logging comes in slice 3',
   test: 'Test entry comes in slice 4',
   mobility: 'Mobility logging comes later',
 } as const
@@ -59,7 +58,7 @@ export function SessionCard({ session, template, lines = [], notes = [], logged 
           ))}
         </ul>
       )}
-      {kind === 'gym' ? (
+      {kind === 'gym' || kind === 'swim' ? (
         <div className="button-row">
           <a className="button button--primary" href={href({ name: 'log', plannedSessionId: session.id })}>
             {logLabel}

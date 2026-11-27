@@ -12,6 +12,7 @@ export function useDashboard() {
   const templateList = useLiveQuery(() => db.sessionTemplates.toArray(), [])
   const block = useLiveQuery(() => db.blocks.orderBy('startDate').first(), [])
   const templateExercises = useLiveQuery(() => db.templateExercises.toArray(), [])
+  const templateSwimSets = useLiveQuery(() => db.templateSwimSets.toArray(), [])
   const exerciseList = useLiveQuery(() => db.exercises.toArray(), [])
 
   // null = follow the week containing today.
@@ -60,7 +61,8 @@ export function useDashboard() {
   }
 
   return {
-    loading: !weeks || !templateList || !sessions || !templateExercises || !exerciseList || !loggedList,
+    loading:
+      !weeks || !templateList || !sessions || !templateExercises || !templateSwimSets || !exerciseList || !loggedList,
     today,
     block,
     week,
@@ -68,6 +70,7 @@ export function useDashboard() {
     sessions: sessions ?? [],
     templates,
     templateExercises: templateExercises ?? [],
+    templateSwimSets: templateSwimSets ?? [],
     exercises,
     logged,
     position: current?.position,

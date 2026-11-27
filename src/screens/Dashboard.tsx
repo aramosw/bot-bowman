@@ -31,6 +31,7 @@ export function Dashboard() {
           sessions={d.sessions}
           templates={d.templates}
           templateExercises={d.templateExercises}
+          templateSwimSets={d.templateSwimSets}
           exercises={d.exercises}
           logged={d.logged}
         />

@@ -45,7 +45,7 @@ export function WeekView({ week, sessions, templates, today, logged }: Props) {
                       <span className="chip__name">{t?.name ?? 'Unknown'}</span>
                     </>
                   )
-                  return t?.kind === 'gym' ? (
+                  return t?.kind === 'gym' || t?.kind === 'swim' ? (
                     <a key={s.id} {...props} href={href({ name: 'log', plannedSessionId: s.id })}>
                       {content}
                     </a>

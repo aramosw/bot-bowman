@@ -1,7 +1,8 @@
-import type { Exercise, PlannedSession, Session, SessionTemplate, TemplateExercise } from '../db/types'
+import type { Exercise, PlannedSession, Session, SessionTemplate, TemplateExercise, TemplateSwimSet } from '../db/types'
 import { useCarryForward } from '../hooks/useCarryForward'
 import { dayShort, formatDayMonth, type IsoDate } from '../lib/dates'
 import { prescriptionLines } from '../lib/prescription'
+import { swimLines } from '../lib/swimPlan'
 import { SessionCard } from './SessionCard'
 
 interface Props {
@@ -9,11 +10,12 @@ interface Props {
   sessions: PlannedSession[]
   templates: Record<string, SessionTemplate>
   templateExercises: TemplateExercise[]
+  templateSwimSets: TemplateSwimSet[]
   exercises: Record<string, Exercise>
   logged: Record<string, Session>
 }
 
-export function TodaySection({ date, sessions, templates, templateExercises, exercises, logged }: Props) {
+export function TodaySection({ date, sessions, templates, templateExercises, templateSwimSets, exercises, logged }: Props) {
   const todays = sessions
     .filter((s) => s.date === date)
     .sort((a, b) => a.slot.localeCompare(b.slot))
@@ -43,7 +45,11 @@ export function TodaySection({ date, sessions, templates, templateExercises, exe
                 key={s.id}
                 session={s}
                 template={templates[s.templateId]}
-                lines={prescriptionLines(s, templateExercises, exercises)}
+                lines={
+                  templates[s.templateId]?.kind === 'swim'
+                    ? swimLines(s, templateSwimSets)
+                    : prescriptionLines(s, templateExercises, exercises)
+                }
                 notes={notes}
                 logged={logged[s.id]}
               />
