@@ -928,7 +928,7 @@ code {
 
 .exercise-row {
   display: grid;
-  grid-template-columns: 2fr 1.4fr auto;
+  grid-template-columns: 2fr 1.4fr auto auto;
   gap: 8px;
   align-items: center;
 }
@@ -1423,5 +1423,52 @@ code {
   .test-week__sessions {
     grid-template-columns: repeat(2, minmax(0, 1fr));
     align-items: start;
+  }
+}
+
+.thresholds {
+  display: grid;
+  gap: 12px;
+}
+
+.thresholds__group {
+  border: 1px solid var(--border);
+  border-radius: 10px;
+  padding: 8px 12px 12px;
+  margin: 0;
+  display: grid;
+  gap: 8px;
+}
+
+.thresholds__group legend {
+  font-weight: 600;
+  padding: 0 4px;
+}
+
+.thresholds__field {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 12px;
+}
+
+.thresholds__input {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+}
+
+.thresholds__input .input {
+  width: 5.5em;
+}
+
+@media (min-width: 900px) {
+  .thresholds {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+
+  .thresholds > p,
+  .thresholds > .button-row {
+    grid-column: 1 / -1;
   }
 }
