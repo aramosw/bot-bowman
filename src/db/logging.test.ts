@@ -100,6 +100,17 @@ describe('week overrides', () => {
     expect((await db.plannedSessions.get(PS))?.overrides).toEqual({ 'te-squat': { sets: 3, targetRir: 2 } })
     expect((await db.plannedSessions.get('ps-2026-12-17-am'))?.overrides).toBeUndefined()
     await setOverride(PS, 'te-squat', { sets: undefined })
+    expect((await db.plannedSessions.get(PS))?.overrides).toEqual({ 'te-squat': { targetRir: 2 } })
+    await setOverride(PS, 'te-squat', { targetRir: undefined })
+    expect((await db.plannedSessions.get(PS))?.overrides).toEqual({})
+  })
+
+  it('merges field by field, so quick edits of two fields both stick', async () => {
+    await setOverride(PS, 'te-squat', { sets: 3 })
+    await setOverride(PS, 'te-squat', { repMin: 4 })
+    await setOverride(PS, 'te-squat', { note: 'Pause reps' })
+    expect((await db.plannedSessions.get(PS))?.overrides).toEqual({ 'te-squat': { sets: 3, repMin: 4, note: 'Pause reps' } })
+    await setOverride(PS, 'te-squat', undefined)
     expect((await db.plannedSessions.get(PS))?.overrides).toEqual({})
   })
 

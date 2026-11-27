@@ -12,7 +12,7 @@ interface Props {
 /** Targets for this week only; blank fields fall back to the template. */
 export function OverridePanel({ plannedSessionId, item, override, onClose }: Props) {
   const set = (changes: PrescriptionOverride) =>
-    setOverride(plannedSessionId, item.id, { ...override, ...changes })
+    setOverride(plannedSessionId, item.id, changes)
 
   return (
     <div className="override">

@@ -255,17 +255,23 @@ export async function refreshStatus(sessionId: string): Promise<void> {
   if (status !== planned.status) await patch('plannedSessions', planned.id, { status })
 }
 
-/** Changes one exercise's targets for this planned session only (PLAN-2 week prescriptions). */
+/**
+ * Changes one exercise's targets for this planned session only (PLAN-2 week prescriptions).
+ * `changes` are merged into the stored override (an `undefined` field clears it) inside the
+ * transaction, so quick edits of different fields can't overwrite each other; `undefined`
+ * resets the exercise to the template.
+ */
 export async function setOverride(
   plannedSessionId: string,
   templateExerciseId: string,
-  override: PrescriptionOverride | undefined,
+  changes: PrescriptionOverride | undefined,
 ): Promise<void> {
   await transact([...LOG_TABLES], async () => {
     const planned = await db.plannedSessions.get(plannedSessionId)
     if (!planned) return
     const overrides = { ...planned.overrides }
-    const clean = Object.fromEntries(Object.entries(override ?? {}).filter(([, v]) => v !== undefined && v !== ''))
+    const merged = changes ? { ...overrides[templateExerciseId], ...changes } : {}
+    const clean = Object.fromEntries(Object.entries(merged).filter(([, v]) => v !== undefined && v !== ''))
     if (Object.keys(clean).length) overrides[templateExerciseId] = clean
     else delete overrides[templateExerciseId]
     await save('plannedSessions', { ...planned, overrides })
