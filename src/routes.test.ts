@@ -11,6 +11,8 @@ describe('routes', () => {
     ['#/plan', { name: 'plan' }],
     ['#/plan/tpl-LA', { name: 'template', templateId: 'tpl-LA' }],
     ['#/readiness', { name: 'readiness' }],
+    ['#/tests/week-1-0', { name: 'tests', weekPlanId: 'week-1-0' }],
+    ['#/tests', { name: 'home' }],
     ['#/nowhere', { name: 'home' }],
   ])('%s', (hash, route) => {
     expect(parseHash(hash)).toEqual(route)

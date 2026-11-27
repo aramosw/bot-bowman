@@ -10,6 +10,7 @@ export type Route =
   | { name: 'plan' }
   | { name: 'template'; templateId: string }
   | { name: 'import' }
+  | { name: 'tests'; weekPlanId: string }
   | { name: 'settings' }
 
 export function parseHash(hash: string): Route {
@@ -27,6 +28,8 @@ export function parseHash(hash: string): Route {
       return second ? { name: 'template', templateId: second } : { name: 'plan' }
     case 'import':
       return { name: 'import' }
+    case 'tests':
+      return second ? { name: 'tests', weekPlanId: second } : { name: 'home' }
     case 'settings':
       return { name: 'settings' }
     default:
@@ -46,6 +49,8 @@ export function href(route: Route): string {
       return `#/session/${encodeURIComponent(route.sessionId)}`
     case 'template':
       return `#/plan/${encodeURIComponent(route.templateId)}`
+    case 'tests':
+      return `#/tests/${encodeURIComponent(route.weekPlanId)}`
     default:
       return `#/${route.name}`
   }

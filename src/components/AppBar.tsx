@@ -14,6 +14,7 @@ const SECTION: Record<Route['name'], Route['name']> = {
   newLog: 'home',
   session: 'home',
   readiness: 'home',
+  tests: 'home',
   plan: 'plan',
   template: 'plan',
   import: 'import',

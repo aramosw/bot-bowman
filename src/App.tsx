@@ -11,6 +11,7 @@ import { PlanScreen } from './screens/PlanScreen'
 import { ReadinessScreen } from './screens/ReadinessScreen'
 import { SettingsScreen } from './screens/SettingsScreen'
 import { TemplateEditor } from './screens/TemplateEditor'
+import { TestWeekScreen } from './screens/TestWeekScreen'
 
 export default function App() {
   const route = useRoute()
@@ -37,6 +38,9 @@ export default function App() {
       break
     case 'import':
       screen = <ImportScreen />
+      break
+    case 'tests':
+      screen = <TestWeekScreen key={route.weekPlanId} weekPlanId={route.weekPlanId} />
       break
     case 'newLog':
       screen = <NewLogScreen />

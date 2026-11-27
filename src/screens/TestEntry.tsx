@@ -45,7 +45,10 @@ export function TestEntry({ planned }: { planned: PlannedSession }) {
         <div>
           <h1 className="screen-title">{template?.name ?? 'Test session'}</h1>
           <p className="muted">
-            {dayShort(date)} {formatDayMonth(date)} · {planned.slot.toUpperCase()}
+            {dayShort(date)} {formatDayMonth(date)} · {planned.slot.toUpperCase()} ·{' '}
+            <a className="link-button" href={href({ name: 'tests', weekPlanId: planned.weekPlanId })}>
+              Week results
+            </a>
           </p>
         </div>
         <span className={`status-chip status-chip--${planned.status}`}>{planned.status}</span>

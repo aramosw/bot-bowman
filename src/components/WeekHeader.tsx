@@ -7,6 +7,7 @@ import {
   type WeekPosition,
 } from '../lib/calendar'
 import { dayShort, formatDayMonth, formatRange } from '../lib/dates'
+import { href } from '../routes'
 
 interface Props {
   block?: Block
@@ -63,6 +64,11 @@ export function WeekHeader(props: Props) {
 
       <div className="week-header__meta">
         {countdown && <span className="pill">{countdownLabel(countdown)}</span>}
+        {week.type === 'test' && (
+          <a className="link-button" href={href({ name: 'tests', weekPlanId: week.id })}>
+            Test results
+          </a>
+        )}
         {!isCurrentWeek && (
           <button className="link-button" onClick={props.onThisWeek}>
             Back to this week
