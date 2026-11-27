@@ -1,6 +1,7 @@
 import { useState, type FormEvent } from 'react'
 import type { AuthState } from '../hooks/useAuth'
 import { supabase } from '../sync/supabase'
+import { SyncStatus } from './SyncStatus'
 
 /** Single-user sign-in (email + password). The account is created in the Supabase dashboard. */
 export function AccountPanel({ auth }: { auth: AuthState }) {
@@ -25,6 +26,7 @@ export function AccountPanel({ auth }: { auth: AuthState }) {
         <p>
           Signed in as <strong>{auth.session.user.email}</strong>
         </p>
+        <SyncStatus />
         <button className="button" onClick={() => supabase!.auth.signOut()}>
           Sign out
         </button>

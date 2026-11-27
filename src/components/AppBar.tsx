@@ -1,4 +1,5 @@
 import { href, type Route } from '../routes'
+import { SyncDot } from './SyncStatus'
 
 const LINKS: Array<{ label: string; route: Route }> = [
   { label: 'Week', route: { name: 'home' } },
@@ -23,9 +24,12 @@ export function AppBar({ route }: { route: Route }) {
   const active = SECTION[route.name]
   return (
     <header className="app-bar">
-      <a className="app-name" href={href({ name: 'home' })}>
-        Bot Bowman
-      </a>
+      <span className="app-bar__brand">
+        <a className="app-name" href={href({ name: 'home' })}>
+          Bot Bowman
+        </a>
+        <SyncDot />
+      </span>
       <nav className="app-nav" aria-label="Main">
         {LINKS.map((l) => (
           <a

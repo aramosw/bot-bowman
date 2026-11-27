@@ -1,0 +1,54 @@
+import { useLiveQuery } from 'dexie-react-hooks'
+import { db } from '../db/db'
+import { href } from '../routes'
+import { requestSync, useSyncState, type SyncState } from '../sync/useSync'
+
+function describe(state: SyncState, pending: number): string {
+  switch (state.phase) {
+    case 'off':
+      return 'Not syncing (signed out)'
+    case 'syncing':
+      return 'Syncing…'
+    case 'offline':
+      return `Offline · ${pending} change${pending === 1 ? '' : 's'} waiting`
+    case 'error':
+      return 'Sync failed'
+    default:
+      return pending > 0 ? `${pending} change${pending === 1 ? '' : 's'} waiting` : 'Synced'
+  }
+}
+
+/** Full status for Settings. */
+export function SyncStatus() {
+  const state = useSyncState()
+  const pending = useLiveQuery(() => db.outbox.count(), []) ?? 0
+  const last = state.lastSyncedAt
+    ? new Date(state.lastSyncedAt).toLocaleTimeString('en-GB', { hour: '2-digit', minute: '2-digit' })
+    : undefined
+
+  return (
+    <div className="sync-status">
+      <p>
+        <span className={`sync-dot sync-dot--${state.phase}`} aria-hidden="true" /> {describe(state, pending)}
+        {last && <span className="muted"> · last synced {last}</span>}
+      </p>
+      {state.error && <p className="banner banner--error">{state.error}</p>}
+      <button className="button" onClick={requestSync} disabled={state.phase === 'syncing'}>
+        Sync now
+      </button>
+    </div>
+  )
+}
+
+/** Small dot in the app bar, linking to Settings. */
+export function SyncDot() {
+  const state = useSyncState()
+  const pending = useLiveQuery(() => db.outbox.count(), []) ?? 0
+  if (state.phase === 'off') return null
+  const phase = state.phase === 'idle' && pending > 0 ? 'pending' : state.phase
+  return (
+    <a className="sync-link" href={href({ name: 'settings' })} title={describe(state, pending)} aria-label={describe(state, pending)}>
+      <span className={`sync-dot sync-dot--${phase}`} />
+    </a>
+  )
+}

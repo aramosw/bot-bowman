@@ -952,3 +952,50 @@ code {
 .account p {
   margin: 0;
 }
+
+/* Sync */
+.app-bar__brand {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.sync-link {
+  display: inline-flex;
+  padding: 6px;
+}
+
+.sync-dot {
+  display: inline-block;
+  width: 9px;
+  height: 9px;
+  border-radius: 50%;
+  background: var(--muted);
+}
+
+.sync-dot--idle {
+  background: var(--deload);
+}
+
+.sync-dot--syncing,
+.sync-dot--pending {
+  background: var(--accent);
+}
+
+.sync-dot--offline {
+  background: var(--test);
+}
+
+.sync-dot--error {
+  background: #c0392b;
+}
+
+.sync-status {
+  display: grid;
+  gap: 8px;
+  justify-items: start;
+}
+
+.sync-status p {
+  margin: 0;
+}

@@ -2,6 +2,7 @@ import { AppBar } from './components/AppBar'
 import { useAuth } from './hooks/useAuth'
 import { useSeed } from './hooks/useSeed'
 import { useRoute } from './routes'
+import { useSyncRunner } from './sync/useSync'
 import { Dashboard } from './screens/Dashboard'
 import { GymLogger } from './screens/GymLogger'
 import { ImportScreen } from './screens/ImportScreen'
@@ -15,6 +16,7 @@ export default function App() {
   const route = useRoute()
   const seedError = useSeed()
   const auth = useAuth()
+  useSyncRunner(auth)
 
   let screen
   switch (route.name) {
