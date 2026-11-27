@@ -36,10 +36,16 @@ describe('sessionsByDay', () => {
     const week = weekPlans[1]
     const days = sessionsByDay(week, plannedSessions)
     expect(Object.keys(days)).toEqual(weekDays(week))
-    expect(days['2026-12-07'].am?.templateId).toBe('tpl-LA')
-    expect(days['2026-12-07'].pm?.templateId).toBe('tpl-S1')
+    expect(days['2026-12-07'].am?.map((s) => s.templateId)).toEqual(['tpl-LA'])
+    expect(days['2026-12-07'].pm?.map((s) => s.templateId)).toEqual(['tpl-S1'])
     expect(days['2026-12-08']).toEqual({}) // Tuesday rest
     expect(days['2026-12-10'].pm).toBeUndefined()
+  })
+
+  it('keeps two sessions that share a slot after a move', () => {
+    const week = weekPlans[1]
+    const moved = plannedSessions.map((s) => (s.id === 'ps-2026-12-07-pm' ? { ...s, date: '2026-12-09' } : s))
+    expect(sessionsByDay(week, moved)['2026-12-09'].pm?.map((s) => s.templateId)).toEqual(['tpl-S1', 'tpl-S2'])
   })
 })
 

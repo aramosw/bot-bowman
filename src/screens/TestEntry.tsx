@@ -1,4 +1,5 @@
 import { useLiveQuery } from 'dexie-react-hooks'
+import { MovePanel } from '../components/MovePanel'
 import { TextInput } from '../components/inputs'
 import { ReadinessScores } from '../components/ReadinessScores'
 import { TestCard, YesNo } from '../components/TestCards'
@@ -53,6 +54,7 @@ export function TestEntry({ planned }: { planned: PlannedSession }) {
         </div>
         <span className={`status-chip status-chip--${planned.status}`}>{planned.status}</span>
       </div>
+      <MovePanel planned={planned} />
 
       <Conditions planned={planned} session={session} date={date} />
 

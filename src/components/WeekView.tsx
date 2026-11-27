@@ -30,6 +30,7 @@ export function WeekView({ week, sessions, templates, today, logged, fatigue = [
       <ol className="week-view">
         {Object.entries(days).map(([date, slots]) => {
           const planned = (['am', 'pm'] as const).flatMap((slot) => slots[slot] ?? [])
+          const movedAway = sessions.filter((s) => s.movedFromDate === date && s.date !== date)
           return (
             <li key={date} className={`day${date === today ? ' day--today' : ''}`}>
               <div className="day__label">
@@ -44,7 +45,7 @@ export function WeekView({ week, sessions, templates, today, logged, fatigue = [
                 )}
               </div>
               <div className="day__sessions">
-                {planned.length === 0 && <span className="day__rest">Rest</span>}
+                {planned.length === 0 && movedAway.length === 0 && <span className="day__rest">Rest</span>}
                 {planned.map((s) => {
                   const t = templates[s.templateId]
                   const inProgress = logged[s.id] && logged[s.id].finishedAt === undefined
@@ -74,6 +75,14 @@ export function WeekView({ week, sessions, templates, today, logged, fatigue = [
                     </div>
                   )
                 })}
+                {movedAway.map((s) => (
+                  <span key={`ghost-${s.id}`} className="chip chip--ghost" title={`Moved to ${dayShort(s.date)} ${formatDayMonth(s.date)}`}>
+                    <span className="chip__slot">{(s.movedFromSlot ?? s.slot).toUpperCase()}</span>
+                    <span className="chip__name">
+                      {templates[s.templateId]?.name ?? 'Session'} → {dayShort(s.date)}
+                    </span>
+                  </span>
+                ))}
               </div>
             </li>
           )

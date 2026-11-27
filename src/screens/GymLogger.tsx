@@ -1,6 +1,7 @@
 import { useLiveQuery } from 'dexie-react-hooks'
 import { AddExerciseButton, ExerciseLogCard } from '../components/ExerciseLogCard'
 import { FinishPanel } from '../components/FinishPanel'
+import { MovePanel } from '../components/MovePanel'
 import { db } from '../db/db'
 import { keyForPlanned, type SessionKey } from '../db/logging'
 import type { PlannedSession } from '../db/types'
@@ -88,6 +89,7 @@ function LoggerBody({ sessionKey }: { sessionKey: SessionKey }) {
         </div>
         <span className={`status-chip status-chip--${status}`}>{status}</span>
       </div>
+      {planned && <MovePanel planned={planned} />}
 
       {rows.length === 0 && (
         <p className="muted">

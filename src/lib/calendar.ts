@@ -38,7 +38,8 @@ export function containsDate(week: WeekPlan, date: IsoDate): boolean {
   return date >= week.startDate && date <= weekEnd(week)
 }
 
-export type DaySessions = Partial<Record<Slot, PlannedSession>>
+/** A moved session can share a slot with another, so each slot holds a list. */
+export type DaySessions = Partial<Record<Slot, PlannedSession[]>>
 
 /** Planned sessions for each day of the week, keyed by date then slot. */
 export function sessionsByDay(
@@ -48,7 +49,7 @@ export function sessionsByDay(
   const days: Record<IsoDate, DaySessions> = {}
   for (const date of weekDays(week)) days[date] = {}
   for (const s of sessions) {
-    if (s.weekPlanId === week.id && days[s.date]) days[s.date][s.slot] = s
+    if (s.weekPlanId === week.id && days[s.date]) days[s.date][s.slot] = [...(days[s.date][s.slot] ?? []), s]
   }
   return days
 }

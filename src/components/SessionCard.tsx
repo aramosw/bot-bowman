@@ -1,6 +1,7 @@
 import { setPlannedSkipped } from '../db/logging'
 import type { LoggedState, PlannedSession, SessionTemplate } from '../db/types'
 import { href } from '../routes'
+import { MovePanel } from './MovePanel'
 
 const SLOT_LABEL = { am: 'AM · 08:00', pm: 'PM · 14:00' } as const
 
@@ -63,6 +64,7 @@ export function SessionCard({ session, template, lines = [], notes = [], logged 
           ))}
         </ul>
       )}
+      {kind !== 'mobility' && <MovePanel planned={session} />}
       {kind !== 'mobility' ? (
         <div className="button-row">
           <a className="button button--primary" href={href({ name: 'log', plannedSessionId: session.id })}>

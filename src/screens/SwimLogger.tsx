@@ -1,5 +1,6 @@
 import { useState } from 'react'
 import { FinishPanel } from '../components/FinishPanel'
+import { MovePanel } from '../components/MovePanel'
 import { NumberInput, TextInput } from '../components/inputs'
 import { SwimSectionCard } from '../components/SwimSectionCard'
 import { SwimSetCard } from '../components/SwimSetCard'
@@ -35,6 +36,7 @@ export function SwimLogger({ sessionKey }: { sessionKey: SessionKey }) {
         </div>
         <span className={`status-chip status-chip--${status}`}>{status}</span>
       </div>
+      {planned && <MovePanel planned={planned} />}
 
       {templateEmpty && (
         <p className="muted">

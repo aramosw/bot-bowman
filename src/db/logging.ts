@@ -5,10 +5,10 @@ import { newId } from '../lib/exercises'
 import { plannedExercises } from '../lib/prescription'
 import { deriveStatus, deriveSwimStatus, srpe } from '../lib/status'
 import { isDetailedSection, plannedSwimSets } from '../lib/swimPlan'
-import type { IsoDate } from '../lib/dates'
+import { addDays, type IsoDate } from '../lib/dates'
 import { db } from './db'
 import { patch, save, transact } from './repo'
-import { refreshTestStatus, TEST_TABLES } from './testing'
+import { refreshTestStatus, TEST_TABLES, testSessionIdFor } from './testing'
 import type {
   ExerciseLog,
   PlannedSession,
@@ -215,7 +215,8 @@ export async function setPlannedSkipped(plannedSessionId: string, skipped: boole
     if (skipped) {
       await patch('plannedSessions', plannedSessionId, { status: 'skipped' })
     } else {
-      await patch('plannedSessions', plannedSessionId, { status: 'planned' })
+      const planned = await db.plannedSessions.get(plannedSessionId)
+      await patch('plannedSessions', plannedSessionId, { status: planned?.movedFromDate ? 'moved' : 'planned' })
       await refreshStatus(sessionIdFor(plannedSessionId))
       await refreshTestStatus(plannedSessionId)
     }
@@ -278,5 +279,50 @@ export async function setOverride(
     else delete overrides[templateExerciseId]
     await save('plannedSessions', { ...planned, overrides })
     await refreshStatus(sessionIdFor(plannedSessionId))
+  })
+}
+
+/** Why a planned session can't be moved, or undefined if it can (DASH-9). */
+export async function moveBlocker(planned: PlannedSession): Promise<string | undefined> {
+  if (planned.status !== 'planned' && planned.status !== 'moved') return `It's ${planned.status}`
+  const started = (await db.sessions.get(sessionIdFor(planned.id))) ?? (await db.testSessions.get(testSessionIdFor(planned.id)))
+  return started ? 'It has been started' : undefined
+}
+
+/**
+ * Moves a planned session to another day (and slot) of its week (DASH-9). `date` becomes the new
+ * day, so the dashboard and loggers follow; the first planned day and slot are kept in
+ * `movedFromDate` / `movedFromSlot`. Moving it back to where it was planned is a move back.
+ * Returns false (and changes nothing) if it can't be moved.
+ */
+export async function moveSession(plannedSessionId: string, date: IsoDate, slot: Slot): Promise<boolean> {
+  return transact([...LOG_TABLES, ...TEST_TABLES], async () => {
+    const planned = await db.plannedSessions.get(plannedSessionId)
+    const week = planned && (await db.weekPlans.get(planned.weekPlanId))
+    if (!planned || !week || (await moveBlocker(planned))) return false
+    if (date < week.startDate || date > addDays(week.startDate, 6)) return false
+    const fromDate = planned.movedFromDate ?? planned.date
+    const fromSlot = planned.movedFromSlot ?? planned.slot
+    if (date === fromDate && slot === fromSlot) return moveBack(plannedSessionId)
+    if (date === planned.date && slot === planned.slot) return true
+    await save('plannedSessions', { ...planned, date, slot, movedFromDate: fromDate, movedFromSlot: fromSlot, status: 'moved' })
+    return true
+  })
+}
+
+/** Puts a moved session back on the day and slot it was planned for. */
+export async function moveBack(plannedSessionId: string): Promise<boolean> {
+  return transact([...LOG_TABLES, ...TEST_TABLES], async () => {
+    const planned = await db.plannedSessions.get(plannedSessionId)
+    if (!planned?.movedFromDate || (await moveBlocker(planned))) return false
+    await save('plannedSessions', {
+      ...planned,
+      date: planned.movedFromDate,
+      slot: planned.movedFromSlot ?? planned.slot,
+      movedFromDate: undefined,
+      movedFromSlot: undefined,
+      status: 'planned',
+    })
+    return true
   })
 }
