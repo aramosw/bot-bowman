@@ -266,3 +266,132 @@ button {
 .status-chip--skipped {
   text-decoration: line-through;
 }
+
+/* Week view: list on the phone, grid on the laptop */
+.week-view {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: grid;
+  gap: 6px;
+}
+
+.day {
+  display: flex;
+  gap: 12px;
+  align-items: center;
+  padding: 8px 10px;
+  border-radius: var(--radius);
+  background: var(--surface);
+  border: 1px solid var(--border);
+}
+
+.day--today {
+  border-color: var(--accent);
+  box-shadow: 0 0 0 1px var(--accent);
+}
+
+.day__label {
+  display: flex;
+  flex-direction: column;
+  width: 52px;
+  flex-shrink: 0;
+}
+
+.day__name {
+  font-weight: 700;
+}
+
+.day__date {
+  font-size: 0.8rem;
+  color: var(--muted);
+}
+
+.day__sessions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  flex: 1;
+  min-width: 0;
+}
+
+.day__rest {
+  color: var(--muted);
+  font-size: 0.9rem;
+}
+
+.chip {
+  --kind: var(--gym);
+  display: inline-flex;
+  gap: 6px;
+  align-items: baseline;
+  max-width: 100%;
+  padding: 4px 10px;
+  border-radius: 8px;
+  border: 1px solid var(--border);
+  border-left: 4px solid var(--kind);
+  font-size: 0.85rem;
+}
+
+.chip--swim {
+  --kind: var(--swim);
+}
+
+.chip--test {
+  --kind: var(--test);
+}
+
+.chip--done {
+  background: color-mix(in srgb, var(--deload) 18%, var(--surface));
+}
+
+.chip--skipped .chip__name {
+  text-decoration: line-through;
+  color: var(--muted);
+}
+
+.chip__slot {
+  font-size: 0.7rem;
+  font-weight: 700;
+  color: var(--muted);
+}
+
+.chip__name {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+@media (min-width: 900px) {
+  .week-view {
+    grid-template-columns: repeat(7, minmax(0, 1fr));
+    gap: 8px;
+  }
+
+  .day {
+    flex-direction: column;
+    align-items: stretch;
+    min-height: 160px;
+  }
+
+  .day__label {
+    width: auto;
+    flex-direction: row;
+    justify-content: space-between;
+    align-items: baseline;
+  }
+
+  .day__sessions {
+    flex-direction: column;
+    flex-wrap: nowrap;
+  }
+
+  .chip {
+    flex-direction: column;
+    gap: 0;
+  }
+
+  .chip__name {
+    white-space: normal;
+  }
+}
