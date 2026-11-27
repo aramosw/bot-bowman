@@ -79,7 +79,12 @@ export function SwimSetCard({ sessionKey, row }: { sessionKey: SessionKey; row: 
                 key={value}
                 className={`segmented__button${mode === value ? ' segmented__button--on' : ''}`}
                 aria-pressed={mode === value}
-                onClick={() => save({ detailLevel: value, status: 'done' })}
+                onClick={() =>
+                  // Tapping "As planned" again takes the set back to not done.
+                  value === 'as_planned' && mode === 'as_planned'
+                    ? save({ detailLevel: 'summary', status: 'open' })
+                    : save({ detailLevel: value, status: 'done' })
+                }
               >
                 {text}
               </button>

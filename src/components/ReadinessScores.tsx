@@ -4,7 +4,7 @@ import type { IsoDate } from '../lib/dates'
 
 const SCORES = [1, 2, 3, 4, 5]
 
-/** The four 1–5 readiness items for one day, saved on tap (RDY-1). */
+/** The four 1–5 readiness items for one day, saved on tap (RDY-1). Tapping the chosen score again clears it. */
 export function ReadinessScores({ date, check }: { date: IsoDate; check?: Readiness }) {
   return (
     <>
@@ -23,7 +23,7 @@ export function ReadinessScores({ date, check }: { date: IsoDate; check?: Readin
                 className={`score__button${check?.[item.key] === n ? ' score__button--on' : ''}`}
                 aria-pressed={check?.[item.key] === n}
                 aria-label={`${item.label} ${n}`}
-                onClick={() => saveReadiness(date, { [item.key]: n })}
+                onClick={() => saveReadiness(date, { [item.key]: check?.[item.key] === n ? 0 : n })}
               >
                 {n}
               </button>

@@ -82,7 +82,7 @@ function NiggleForm({ today }: { today: IsoDate }) {
               key={a}
               className={`rpe__button${!other && area === a ? ' rpe__button--on' : ''}`}
               aria-pressed={!other && area === a}
-              onClick={() => pick(a, false)}
+              onClick={() => pick(!other && area === a ? '' : a, false)}
             >
               {a}
             </button>
@@ -90,7 +90,7 @@ function NiggleForm({ today }: { today: IsoDate }) {
           <button
             className={`rpe__button${other ? ' rpe__button--on' : ''}`}
             aria-pressed={other}
-            onClick={() => pick('', true)}
+            onClick={() => pick('', !other)}
           >
             Other
           </button>

@@ -56,8 +56,9 @@ export function FinishPanel({ sessionKey, session, onDone, guessDuration = true,
               className={`rpe__button${rpe === n ? ' rpe__button--on' : ''}`}
               aria-pressed={rpe === n}
               onClick={() => {
-                setRpe(n)
-                update({ sessionRpe: n })
+                const next = rpe === n ? undefined : n
+                setRpe(next)
+                update({ sessionRpe: next })
               }}
             >
               {n}
@@ -88,8 +89,9 @@ export function FinishPanel({ sessionKey, session, onDone, guessDuration = true,
               className={`rpe__button${duration === min ? ' rpe__button--on' : ''}`}
               aria-pressed={duration === min}
               onClick={() => {
-                setDuration(min)
-                update({ durationMin: min })
+                const next = duration === min ? undefined : min
+                setDuration(next)
+                update({ durationMin: next })
               }}
             >
               {min} min
