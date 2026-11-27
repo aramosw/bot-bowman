@@ -1,9 +1,27 @@
 import { useState, type CSSProperties } from 'react'
 import type { ExerciseUnit, SetLog } from '../db/types'
+import { jumpHeightCm, jumpPrecisionCm } from '../lib/jump'
 import { NumberInput, TextInput } from './inputs'
 
 /** Number of inputs per unit, for the row grid. */
-const FIELDS: Record<ExerciseUnit, number> = { kg: 3, bw: 3, s: 2, cm: 1 }
+const FIELDS: Record<ExerciseUnit, number> = { kg: 3, bw: 3, s: 2, cm: 2 }
+
+const FPS_KEY = 'bot-bowman.jumpFps'
+
+function defaultFps(): number {
+  return Number(localStorage.getItem(FPS_KEY)) || 240
+}
+
+/** Flight-time entry (GYM-6): frames counted in slow motion at `fps` → height in cm. */
+function fromFrames(frames: number | undefined, fps: number): Partial<SetLog> {
+  return {
+    frames,
+    fps,
+    value: jumpHeightCm(frames, fps),
+    precision: jumpPrecisionCm(frames, fps),
+    source: 'video',
+  }
+}
 
 interface Props {
   unit: ExerciseUnit
@@ -17,11 +35,14 @@ interface Props {
 /** One set: weight / reps / RIR (or cm, or seconds), plus an optional note for next time. */
 export function SetRow({ unit, setNo, set, previous, onChange }: Props) {
   const [noteOpen, setNoteOpen] = useState(!!set?.note)
+  const [frameMode, setFrameMode] = useState(set?.frames !== undefined)
+  const fps = set?.fps ?? defaultFps()
+  const fields = unit === 'cm' && frameMode ? 4 : FIELDS[unit]
   const ph = (v?: number) => (v === undefined ? undefined : String(v))
 
   return (
     <div className="set-row">
-      <div className="set-row__main" style={{ '--fields': FIELDS[unit] } as CSSProperties}>
+      <div className="set-row__main" style={{ '--fields': fields } as CSSProperties}>
         <span className="set-row__no">{setNo}</span>
         {(unit === 'kg' || unit === 'bw') && (
           <>
@@ -48,7 +69,7 @@ export function SetRow({ unit, setNo, set, previous, onChange }: Props) {
             onChange={(value) => onChange({ value })}
           />
         )}
-        {unit === 'cm' && (
+        {unit === 'cm' && !frameMode && (
           <NumberInput
             decimal
             label={`Set ${setNo} cm`}
@@ -56,6 +77,38 @@ export function SetRow({ unit, setNo, set, previous, onChange }: Props) {
             value={set?.value}
             onChange={(value) => onChange({ value, source: 'manual', frames: undefined, fps: undefined, precision: 1 })}
           />
+        )}
+        {unit === 'cm' && frameMode && (
+          <>
+            <NumberInput
+              label={`Set ${setNo} frames`}
+              placeholder="frames"
+              value={set?.frames}
+              onChange={(frames) => onChange(fromFrames(frames, fps))}
+            />
+            <NumberInput
+              label={`Set ${setNo} fps`}
+              placeholder="fps"
+              value={fps}
+              onChange={(next) => {
+                if (!next) return
+                localStorage.setItem(FPS_KEY, String(next))
+                onChange(fromFrames(set?.frames, next))
+              }}
+            />
+            <output className="set-row__result" aria-label={`Set ${setNo} height`}>
+              {set?.value !== undefined ? `${set.value} cm` : '– cm'}
+            </output>
+          </>
+        )}
+        {unit === 'cm' && (
+          <button
+            className="small-button"
+            aria-label={frameMode ? 'Enter centimetres' : 'Enter frames and fps'}
+            onClick={() => setFrameMode(!frameMode)}
+          >
+            {frameMode ? 'cm' : 'frames'}
+          </button>
         )}
         {unit !== 'cm' && (
           <NumberInput

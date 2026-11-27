@@ -776,3 +776,9 @@ textarea.input {
   border-color: var(--accent);
   color: #fff;
 }
+
+.set-row__result {
+  text-align: center;
+  font-weight: 700;
+  white-space: nowrap;
+}
