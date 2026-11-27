@@ -24,3 +24,6 @@ dev-dist
 # Logs
 *.log
 npm-debug.log*
+
+# Supabase CLI local state (linked project, versions)
+supabase/.temp/
