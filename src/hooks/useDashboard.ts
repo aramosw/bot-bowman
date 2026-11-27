@@ -1,7 +1,7 @@
 import { useLiveQuery } from 'dexie-react-hooks'
 import { useMemo, useState } from 'react'
 import { db } from '../db/db'
-import type { Exercise, Session, SessionTemplate } from '../db/types'
+import type { Exercise, LoggedState, SessionTemplate } from '../db/types'
 import { nextTestWeek, resolveWeek, weekEnd } from '../lib/calendar'
 import { appToday } from '../lib/clock'
 
@@ -31,12 +31,17 @@ export function useDashboard() {
     () => (week ? db.sessions.where('date').between(week.startDate, weekEnd(week), true, true).toArray() : []),
     [week?.id],
   )
-  /** Logged sessions keyed by planned session id. */
+  const testList = useLiveQuery(
+    () => (week ? db.testSessions.where('weekPlanId').equals(week.id).toArray() : []),
+    [week?.id],
+  )
+  /** Logged sessions and test results, keyed by planned session id. */
   const logged = useMemo(() => {
-    const map: Record<string, Session> = {}
+    const map: Record<string, LoggedState> = {}
     for (const s of loggedList ?? []) if (s.plannedSessionId) map[s.plannedSessionId] = s
+    for (const t of testList ?? []) map[t.plannedSessionId] = t
     return map
-  }, [loggedList])
+  }, [loggedList, testList])
 
   const templates = useMemo(() => {
     const map: Record<string, SessionTemplate> = {}
@@ -62,7 +67,7 @@ export function useDashboard() {
 
   return {
     loading:
-      !weeks || !templateList || !sessions || !templateExercises || !templateSwimSets || !exerciseList || !loggedList,
+      !weeks || !templateList || !sessions || !templateExercises || !templateSwimSets || !exerciseList || !loggedList || !testList,
     today,
     block,
     week,

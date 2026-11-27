@@ -1,4 +1,4 @@
-import type { PlannedSession, Session, SessionTemplate, WeekPlan } from '../db/types'
+import type { LoggedState, PlannedSession, SessionTemplate, WeekPlan } from '../db/types'
 import { sessionsByDay } from '../lib/calendar'
 import { dayShort, formatDayMonth, type IsoDate } from '../lib/dates'
 import { href } from '../routes'
@@ -8,7 +8,7 @@ interface Props {
   sessions: PlannedSession[]
   templates: Record<string, SessionTemplate>
   today: IsoDate
-  logged: Record<string, Session>
+  logged: Record<string, LoggedState>
 }
 
 /** Mon–Sun list on the phone; 7-column grid on the laptop (CSS switches at 900 px). */
@@ -45,7 +45,7 @@ export function WeekView({ week, sessions, templates, today, logged }: Props) {
                       <span className="chip__name">{t?.name ?? 'Unknown'}</span>
                     </>
                   )
-                  return t?.kind === 'gym' || t?.kind === 'swim' ? (
+                  return t?.kind === 'gym' || t?.kind === 'swim' || t?.kind === 'test' ? (
                     <a key={s.id} {...props} href={href({ name: 'log', plannedSessionId: s.id })}>
                       {content}
                     </a>

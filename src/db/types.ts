@@ -106,6 +106,11 @@ export interface Exercise extends Row {
   fatigueMarker?: boolean
 }
 
+/** What the dashboard needs from a logged session or test: whether it's been started and finished. */
+export interface LoggedState {
+  finishedAt?: number
+}
+
 export interface Session extends Row {
   plannedSessionId?: string
   templateId?: string

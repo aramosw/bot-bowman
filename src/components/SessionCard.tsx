@@ -1,5 +1,5 @@
 import { setPlannedSkipped } from '../db/logging'
-import type { PlannedSession, Session, SessionTemplate } from '../db/types'
+import type { LoggedState, PlannedSession, SessionTemplate } from '../db/types'
 import { href } from '../routes'
 
 const SLOT_LABEL = { am: 'AM · 08:00', pm: 'PM · 14:00' } as const
@@ -13,10 +13,7 @@ const PLACEHOLDER = {
   mobility: 'Routine not set yet',
 } as const
 
-const LATER = {
-  test: 'Test entry comes in slice 4',
-  mobility: 'Mobility logging comes later',
-} as const
+const LATER = 'Mobility logging comes later'
 
 interface Props {
   session: PlannedSession
@@ -25,15 +22,23 @@ interface Props {
   lines?: string[]
   /** Carry-forward notes from last time, "Exercise: note". */
   notes?: string[]
-  /** The logged session, once started. */
-  logged?: Session
+  /** The logged session (or test results), once started. */
+  logged?: LoggedState
 }
 
 export function SessionCard({ session, template, lines = [], notes = [], logged }: Props) {
   const kind = template?.kind ?? 'gym'
   const inProgress = !!logged && logged.finishedAt === undefined
   const status = inProgress && session.status === 'planned' ? 'in progress' : session.status
-  const logLabel = logged ? (inProgress ? 'Resume' : 'View log') : 'Log'
+  const logLabel = logged
+    ? inProgress
+      ? 'Resume'
+      : kind === 'test'
+        ? 'View results'
+        : 'View log'
+    : kind === 'test'
+      ? 'Enter results'
+      : 'Log'
 
   return (
     <article className={`session-card session-card--${kind}`}>
@@ -58,7 +63,7 @@ export function SessionCard({ session, template, lines = [], notes = [], logged 
           ))}
         </ul>
       )}
-      {kind === 'gym' || kind === 'swim' ? (
+      {kind !== 'mobility' ? (
         <div className="button-row">
           <a className="button button--primary" href={href({ name: 'log', plannedSessionId: session.id })}>
             {logLabel}
@@ -75,7 +80,7 @@ export function SessionCard({ session, template, lines = [], notes = [], logged 
           )}
         </div>
       ) : (
-        <p className="muted session-card__later">{LATER[kind]}</p>
+        <p className="muted session-card__later">{LATER}</p>
       )}
     </article>
   )
