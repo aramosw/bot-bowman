@@ -532,6 +532,15 @@ textarea.input {
   color: #fff;
 }
 
+.button--danger {
+  color: #c0392b;
+  border-color: #c0392b;
+}
+
+.logger__delete {
+  margin-top: 24px;
+}
+
 .button:disabled {
   opacity: 0.5;
   cursor: default;

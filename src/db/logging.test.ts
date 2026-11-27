@@ -3,6 +3,7 @@ import { beforeEach, describe, expect, it } from 'vitest'
 import { db } from './db'
 import {
   addExercise,
+  deleteSession,
   finishSession,
   keyForPlanned,
   saveSet,
@@ -91,6 +92,38 @@ describe('gym logging', () => {
     expect(await status()).toBe('skipped')
     await setPlannedSkipped(PS, false)
     expect(await status()).toBe('planned')
+  })
+
+  it('deletes a session with its logs and sets, queues tombstones and resets the status', async () => {
+    await saveSet(key, squat, 1, { weight: 80, reps: 5 })
+    await saveSet(key, squat, 2, { weight: 80, reps: 5 })
+    await saveSet(key, calf, 1, { weight: 100, reps: 10 })
+    await addExercise(key, 'ex-press')
+    await finishSession(key, { sessionRpe: 7, durationMin: 55 })
+    expect(await status()).toBe('done')
+
+    await deleteSession(key.sessionId)
+    expect(await db.sessions.count()).toBe(0)
+    expect(await db.exerciseLogs.count()).toBe(0)
+    expect(await db.setLogs.count()).toBe(0)
+    expect(await status()).toBe('planned')
+    const tombstones = await db.outbox.filter((e) => e.deleted).toArray()
+    expect(tombstones.map((e) => e.table).sort()).toEqual([
+      'exerciseLogs',
+      'exerciseLogs',
+      'exerciseLogs',
+      'sessions',
+      'setLogs',
+      'setLogs',
+      'setLogs',
+    ])
+  })
+
+  it('keeps a manual skip when the log is deleted', async () => {
+    await saveSet(key, squat, 1, { weight: 80 })
+    await setPlannedSkipped(PS, true)
+    await deleteSession(key.sessionId)
+    expect(await status()).toBe('skipped')
   })
 })
 
