@@ -782,3 +782,32 @@ textarea.input {
   font-weight: 700;
   white-space: nowrap;
 }
+
+/* Logging state on cards and chips */
+a.chip {
+  color: inherit;
+  text-decoration: none;
+}
+
+.chip--partial {
+  background: color-mix(in srgb, var(--test) 15%, var(--surface));
+}
+
+.chip--in-progress {
+  border-style: dashed;
+}
+
+.status-chip--in-progress {
+  border-style: dashed;
+  border-color: var(--accent);
+  color: var(--accent);
+}
+
+.session-card__note {
+  margin-top: 8px;
+}
+
+.session-card__later {
+  margin: 8px 0 0;
+  font-size: 0.85rem;
+}

@@ -1,8 +1,8 @@
 import { useLiveQuery } from 'dexie-react-hooks'
 import { useMemo, useState } from 'react'
 import { db } from '../db/db'
-import type { Exercise, SessionTemplate } from '../db/types'
-import { nextTestWeek, resolveWeek } from '../lib/calendar'
+import type { Exercise, Session, SessionTemplate } from '../db/types'
+import { nextTestWeek, resolveWeek, weekEnd } from '../lib/calendar'
 import { today as todayIso } from '../lib/dates'
 
 /** `?date=YYYY-MM-DD` previews the dashboard as if it were that day. */
@@ -32,6 +32,17 @@ export function useDashboard() {
     [week?.id],
   )
 
+  const loggedList = useLiveQuery(
+    () => (week ? db.sessions.where('date').between(week.startDate, weekEnd(week), true, true).toArray() : []),
+    [week?.id],
+  )
+  /** Logged sessions keyed by planned session id. */
+  const logged = useMemo(() => {
+    const map: Record<string, Session> = {}
+    for (const s of loggedList ?? []) if (s.plannedSessionId) map[s.plannedSessionId] = s
+    return map
+  }, [loggedList])
+
   const templates = useMemo(() => {
     const map: Record<string, SessionTemplate> = {}
     for (const t of templateList ?? []) map[t.id] = t
@@ -55,7 +66,7 @@ export function useDashboard() {
   }
 
   return {
-    loading: !weeks || !templateList || !sessions || !templateExercises || !exerciseList,
+    loading: !weeks || !templateList || !sessions || !templateExercises || !exerciseList || !loggedList,
     today,
     block,
     week,
@@ -64,6 +75,7 @@ export function useDashboard() {
     templates,
     templateExercises: templateExercises ?? [],
     exercises,
+    logged,
     position: current?.position,
     isCurrentWeek: !!week && week.id === current?.week.id,
     countdown: weeks ? nextTestWeek(weeks, today) : undefined,

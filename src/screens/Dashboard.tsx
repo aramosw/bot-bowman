@@ -29,9 +29,10 @@ export function Dashboard() {
           templates={d.templates}
           templateExercises={d.templateExercises}
           exercises={d.exercises}
+          logged={d.logged}
         />
       )}
-      <WeekView week={d.week} sessions={d.sessions} templates={d.templates} today={d.today} />
+      <WeekView week={d.week} sessions={d.sessions} templates={d.templates} today={d.today} logged={d.logged} />
     </>
   )
 }

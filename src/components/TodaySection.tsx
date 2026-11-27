@@ -1,6 +1,7 @@
-import type { Exercise, PlannedSession, SessionTemplate, TemplateExercise } from '../db/types'
-import { prescriptionLines } from '../lib/prescription'
+import type { Exercise, PlannedSession, Session, SessionTemplate, TemplateExercise } from '../db/types'
+import { useCarryForward } from '../hooks/useCarryForward'
 import { dayShort, formatDayMonth, type IsoDate } from '../lib/dates'
+import { prescriptionLines } from '../lib/prescription'
 import { SessionCard } from './SessionCard'
 
 interface Props {
@@ -9,12 +10,19 @@ interface Props {
   templates: Record<string, SessionTemplate>
   templateExercises: TemplateExercise[]
   exercises: Record<string, Exercise>
+  logged: Record<string, Session>
 }
 
-export function TodaySection({ date, sessions, templates, templateExercises, exercises }: Props) {
+export function TodaySection({ date, sessions, templates, templateExercises, exercises, logged }: Props) {
   const todays = sessions
     .filter((s) => s.date === date)
     .sort((a, b) => a.slot.localeCompare(b.slot))
+
+  const todaysItems = templateExercises.filter((i) => todays.some((s) => s.templateId === i.templateId))
+  const carry = useCarryForward(
+    todaysItems.map((i) => i.exerciseId),
+    date,
+  )
 
   return (
     <section className="today" aria-labelledby="today-heading">
@@ -25,14 +33,22 @@ export function TodaySection({ date, sessions, templates, templateExercises, exe
         <p className="rest-card">Rest day</p>
       ) : (
         <div className="today__cards">
-          {todays.map((s) => (
-            <SessionCard
-              key={s.id}
-              session={s}
-              template={templates[s.templateId]}
-              lines={prescriptionLines(s, templateExercises, exercises)}
-            />
-          ))}
+          {todays.map((s) => {
+            const notes = todaysItems
+              .filter((i) => i.templateId === s.templateId)
+              .sort((a, b) => a.order - b.order)
+              .flatMap((i) => (carry[i.exerciseId] ?? []).map((n) => `${exercises[i.exerciseId]?.name}: ${n}`))
+            return (
+              <SessionCard
+                key={s.id}
+                session={s}
+                template={templates[s.templateId]}
+                lines={prescriptionLines(s, templateExercises, exercises)}
+                notes={notes}
+                logged={logged[s.id]}
+              />
+            )
+          })}
         </div>
       )}
     </section>

@@ -1,16 +1,18 @@
-import type { PlannedSession, SessionTemplate, WeekPlan } from '../db/types'
+import type { PlannedSession, Session, SessionTemplate, WeekPlan } from '../db/types'
 import { sessionsByDay } from '../lib/calendar'
 import { dayShort, formatDayMonth, type IsoDate } from '../lib/dates'
+import { href } from '../routes'
 
 interface Props {
   week: WeekPlan
   sessions: PlannedSession[]
   templates: Record<string, SessionTemplate>
   today: IsoDate
+  logged: Record<string, Session>
 }
 
 /** Mon–Sun list on the phone; 7-column grid on the laptop (CSS switches at 900 px). */
-export function WeekView({ week, sessions, templates, today }: Props) {
+export function WeekView({ week, sessions, templates, today, logged }: Props) {
   const days = sessionsByDay(week, sessions)
 
   return (
@@ -31,14 +33,25 @@ export function WeekView({ week, sessions, templates, today }: Props) {
                 {planned.length === 0 && <span className="day__rest">Rest</span>}
                 {planned.map((s) => {
                   const t = templates[s.templateId]
-                  return (
-                    <div
-                      key={s.id}
-                      className={`chip chip--${t?.kind ?? 'gym'} chip--${s.status}`}
-                      title={`${s.slot.toUpperCase()} · ${t?.name} · ${s.status}`}
-                    >
+                  const inProgress = logged[s.id] && logged[s.id].finishedAt === undefined
+                  const status = inProgress && s.status === 'planned' ? 'in-progress' : s.status
+                  const props = {
+                    className: `chip chip--${t?.kind ?? 'gym'} chip--${status}`,
+                    title: `${s.slot.toUpperCase()} · ${t?.name} · ${status.replace('-', ' ')}`,
+                  }
+                  const content = (
+                    <>
                       <span className="chip__slot">{s.slot.toUpperCase()}</span>
                       <span className="chip__name">{t?.name ?? 'Unknown'}</span>
+                    </>
+                  )
+                  return t?.kind === 'gym' ? (
+                    <a key={s.id} {...props} href={href({ name: 'log', plannedSessionId: s.id })}>
+                      {content}
+                    </a>
+                  ) : (
+                    <div key={s.id} {...props}>
+                      {content}
                     </div>
                   )
                 })}
