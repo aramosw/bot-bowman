@@ -13,6 +13,17 @@ import type {
   WeekPlan,
 } from './types'
 
+/** A local change waiting to be pushed: one entry per row, the latest write wins. */
+export interface OutboxEntry {
+  /** `<table>:<id>` */
+  key: string
+  table: string
+  id: string
+  /** The write's updatedAt (ms). */
+  at: number
+  deleted: boolean
+}
+
 export interface Meta {
   key: string
   value: string
@@ -30,6 +41,7 @@ export class BotBowmanDb extends Dexie {
   exerciseLogs!: EntityTable<ExerciseLog, 'id'>
   setLogs!: EntityTable<SetLog, 'id'>
   readiness!: EntityTable<Readiness, 'id'>
+  outbox!: EntityTable<OutboxEntry, 'key'>
   meta!: EntityTable<Meta, 'key'>
 
   constructor(name = 'bot-bowman') {
@@ -50,6 +62,9 @@ export class BotBowmanDb extends Dexie {
       exerciseLogs: 'id, sessionId, exerciseId',
       setLogs: 'id, sessionId, exerciseLogId, exerciseId',
       readiness: 'id, date',
+    })
+    this.version(3).stores({
+      outbox: 'key, table',
     })
   }
 }

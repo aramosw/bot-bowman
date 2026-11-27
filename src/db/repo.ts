@@ -1,4 +1,5 @@
-// All writes to synced tables go through here, so every row carries `updatedAt`.
+// All writes to synced tables go through here, so every row carries `updatedAt` and every change
+// is queued in the outbox (in the same transaction) for the next sync push.
 import type { Table } from 'dexie'
 import { db } from './db'
 import type {
@@ -50,9 +51,15 @@ export function table<K extends SyncedTable>(name: K): Table<SyncedRows[K], stri
   return db[name] as unknown as Table<SyncedRows[K], string>
 }
 
-/** Runs `fn` in one read-write transaction over the named tables. */
+/** Runs `fn` in one read-write transaction over the named tables (and the outbox). */
 export function transact<T>(names: SyncedTable[], fn: () => Promise<T>): Promise<T> {
-  return db.transaction('rw', names.map((n) => db[n]), fn)
+  return db.transaction('rw', [...names.map((n) => db[n]), db.outbox], fn)
+}
+
+export const outboxKey = (name: SyncedTable, id: string) => `${name}:${id}`
+
+function queue(name: SyncedTable, ids: string[], at: number, deleted = false) {
+  return db.outbox.bulkPut(ids.map((id) => ({ key: outboxKey(name, id), table: name, id, at, deleted })))
 }
 
 function stamp<T extends Row>(row: T, now: number): T {
@@ -71,6 +78,7 @@ export async function saveMany<K extends SyncedTable>(
   const now = Date.now()
   await transact([name], async () => {
     await table(name).bulkPut(rows.map((r) => stamp(r, now)))
+    await queue(name, rows.map((r) => r.id), now)
   })
 }
 
@@ -83,14 +91,18 @@ export async function patch<K extends SyncedTable>(
   return transact([name], async () => {
     const current = await table(name).get(id)
     if (!current) return false
-    await table(name).put(stamp({ ...current, ...changes }, Date.now()))
+    const now = Date.now()
+    await table(name).put(stamp({ ...current, ...changes }, now))
+    await queue(name, [id], now)
     return true
   })
 }
 
+/** Deletes rows; the deletion syncs as a tombstone. */
 export async function remove(name: SyncedTable, ids: string[]): Promise<void> {
   if (ids.length === 0) return
   await transact([name], async () => {
     await table(name).bulkDelete(ids)
+    await queue(name, ids, Date.now(), true)
   })
 }

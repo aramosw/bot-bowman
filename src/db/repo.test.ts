@@ -28,3 +28,23 @@ describe('repository', () => {
     expect(await db.exercises.count()).toBe(0)
   })
 })
+
+describe('outbox', () => {
+  it('queues one entry per changed row, latest write wins', async () => {
+    await save('exercises', { id: 'ex-1', name: 'Squat', unit: 'kg' })
+    await patch('exercises', 'ex-1', { name: 'Back squat' })
+    await saveMany('exercises', [{ id: 'ex-2', name: 'Dip', unit: 'bw' }])
+    const entries = await db.outbox.orderBy('key').toArray()
+    expect(entries.map((e) => [e.key, e.deleted])).toEqual([
+      ['exercises:ex-1', false],
+      ['exercises:ex-2', false],
+    ])
+    expect(entries[0].at).toBe((await db.exercises.get('ex-1'))?.updatedAt)
+  })
+
+  it('queues deletions as tombstones', async () => {
+    await save('exercises', { id: 'ex-1', name: 'Squat', unit: 'kg' })
+    await remove('exercises', ['ex-1'])
+    expect(await db.outbox.get('exercises:ex-1')).toMatchObject({ table: 'exercises', id: 'ex-1', deleted: true })
+  })
+})
