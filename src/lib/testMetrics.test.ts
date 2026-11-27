@@ -1,6 +1,7 @@
 import { describe, expect, it } from 'vitest'
 import { batteryLine, testsFor } from './testBattery'
-import { breastAerobicIndex, css, lapTimes, repStats } from './testMetrics'
+import type { TestResult } from '../db/types'
+import { breastAerobicIndex, css, lapTimes, repStats, weekMetrics } from './testMetrics'
 
 describe('css', () => {
   it('is 200 / (T400 − T200) with pace per 100 m', () => {
@@ -63,5 +64,31 @@ describe('test battery', () => {
     expect(testsFor('T3').map((t) => t.key)).toEqual(['free400', 'free200', 'breast200'])
     expect(testsFor('T4')).toHaveLength(6)
     expect(batteryLine('T1')).toBe('15 m free ×3 · 15 m breast ×3 · 50 free · 50 breast')
+  })
+})
+
+describe('weekMetrics', () => {
+  const r = (testKey: string, value: number, extra: Partial<TestResult> = {}, attempt = 1): TestResult => ({
+    id: `${testKey}-${attempt}`, testSessionId: 'ts', testKey, attempt, value, unit: 's', source: 'video', ...extra,
+  })
+
+  it('combines T1 and T3 into CSS and the breaststroke aerobic index', () => {
+    const m = weekMetrics([
+      r('breast50', 36), r('free400', 320), r('free200', 150, { source: 'pace_clock' }), r('breast200', 180),
+      r('free15', 8, {}, 1), r('free15', 7.8, {}, 2),
+      r('ncm', 30.7, { unit: 'cm', frames: 120, fps: 240, precision: 0.5 }),
+    ])
+    expect(m.css?.pace100S).toBe(85)
+    expect(m.css?.paceClock).toBe(true)
+    expect(m.breastAerobic?.index).toBe(1.25)
+    expect(m.free15?.best).toBe(7.8)
+    expect(m.jumps.ncm).toEqual({ cm: 30.7, precision: 0.5, fromFrames: true })
+    expect(m.missing).toEqual({ css: [], breastAerobic: [] })
+  })
+
+  it('says what is missing', () => {
+    const m = weekMetrics([r('free400', 320)])
+    expect(m.css).toBeUndefined()
+    expect(m.missing).toEqual({ css: ['200 free'], breastAerobic: ['200 breast', '50 breast (T1)'] })
   })
 })
