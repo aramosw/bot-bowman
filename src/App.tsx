@@ -1,4 +1,5 @@
 import { AppBar } from './components/AppBar'
+import { useAuth } from './hooks/useAuth'
 import { useSeed } from './hooks/useSeed'
 import { useRoute } from './routes'
 import { Dashboard } from './screens/Dashboard'
@@ -13,6 +14,7 @@ import { TemplateEditor } from './screens/TemplateEditor'
 export default function App() {
   const route = useRoute()
   const seedError = useSeed()
+  const auth = useAuth()
 
   let screen
   switch (route.name) {
@@ -38,7 +40,7 @@ export default function App() {
       screen = <NewLogScreen />
       break
     case 'settings':
-      screen = <SettingsScreen />
+      screen = <SettingsScreen auth={auth} />
       break
     default:
       screen = <Dashboard />

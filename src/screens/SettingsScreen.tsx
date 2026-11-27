@@ -1,16 +1,18 @@
 import { useLiveQuery } from 'dexie-react-hooks'
 import { useMemo } from 'react'
+import { AccountPanel } from '../components/AccountPanel'
 import { TextInput } from '../components/inputs'
 import { db } from '../db/db'
 import { patch } from '../db/repo'
 import type { ExerciseUnit } from '../db/types'
+import type { AuthState } from '../hooks/useAuth'
 import { sortByName } from '../lib/exercises'
 import { UNIT_LABEL } from '../lib/units'
 
 const UNITS = Object.keys(UNIT_LABEL) as ExerciseUnit[]
 
-/** S9 (part): the exercise catalogue. Exercises are created from the template editor, logger or import. */
-export function SettingsScreen() {
+/** S9 (part): account and sync, and the exercise catalogue. Exercises are created from the template editor, logger or import. */
+export function SettingsScreen({ auth }: { auth: AuthState }) {
   const exercises = useLiveQuery(() => db.exercises.toArray(), [])
   // Alphabetical, re-sorted only when exercises are added, so a row being renamed stays put.
   const membership = exercises?.map((e) => e.id).sort().join('|')
@@ -22,6 +24,10 @@ export function SettingsScreen() {
   return (
     <section className="settings">
       <h1 className="screen-title">Settings</h1>
+      <h2 className="section-title">Account and sync</h2>
+      <div className="card">
+        <AccountPanel auth={auth} />
+      </div>
       <h2 className="section-title">Exercises</h2>
       {exercises.length === 0 ? (
         <p className="muted">No exercises yet. Add them while filling a template on the Plan tab.</p>

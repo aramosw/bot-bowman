@@ -942,3 +942,13 @@ code {
     grid-column: 1 / -1;
   }
 }
+
+.account {
+  display: grid;
+  gap: 10px;
+  max-width: 420px;
+}
+
+.account p {
+  margin: 0;
+}
