@@ -3,6 +3,7 @@ import { useSeed } from './hooks/useSeed'
 import { useRoute } from './routes'
 import { Dashboard } from './screens/Dashboard'
 import { GymLogger } from './screens/GymLogger'
+import { ImportScreen } from './screens/ImportScreen'
 import { PlanScreen } from './screens/PlanScreen'
 import { ReadinessScreen } from './screens/ReadinessScreen'
 import { TemplateEditor } from './screens/TemplateEditor'
@@ -27,6 +28,9 @@ export default function App() {
       break
     case 'readiness':
       screen = <ReadinessScreen />
+      break
+    case 'import':
+      screen = <ImportScreen />
       break
     default:
       screen = <Dashboard />

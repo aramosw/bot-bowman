@@ -882,3 +882,40 @@ a.chip {
   color: var(--muted);
   text-decoration: none;
 }
+
+/* Import */
+.import {
+  display: grid;
+  gap: 12px;
+  max-width: 820px;
+}
+
+.import p,
+.import h1 {
+  margin: 0;
+}
+
+.import__errors {
+  margin: 0;
+  color: #c0392b;
+  font-size: 0.9rem;
+}
+
+.import__unknown {
+  display: grid;
+  gap: 8px;
+}
+
+.import__exercises {
+  margin: 6px 0 0;
+  padding-left: 18px;
+  font-size: 0.9rem;
+}
+
+.banner--error {
+  border-color: #c0392b;
+}
+
+code {
+  font-size: 0.85em;
+}
