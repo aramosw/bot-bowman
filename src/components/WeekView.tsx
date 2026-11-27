@@ -1,4 +1,5 @@
 import type { LoggedState, PlannedSession, SessionTemplate, WeekPlan } from '../db/types'
+import type { DayFatigue } from '../lib/fatigue'
 import { sessionsByDay } from '../lib/calendar'
 import { dayShort, formatDayMonth, type IsoDate } from '../lib/dates'
 import { href } from '../routes'
@@ -9,11 +10,14 @@ interface Props {
   templates: Record<string, SessionTemplate>
   today: IsoDate
   logged: Record<string, LoggedState>
+  /** Fatigue status per day, for the days up to today. */
+  fatigue?: DayFatigue[]
 }
 
 /** Mon–Sun list on the phone; 7-column grid on the laptop (CSS switches at 900 px). */
-export function WeekView({ week, sessions, templates, today, logged }: Props) {
+export function WeekView({ week, sessions, templates, today, logged, fatigue = [] }: Props) {
   const days = sessionsByDay(week, sessions)
+  const levels = new Map(fatigue.map((f) => [f.date, f]))
 
   return (
     <section aria-labelledby="week-heading">
@@ -28,6 +32,13 @@ export function WeekView({ week, sessions, templates, today, logged }: Props) {
               <div className="day__label">
                 <span className="day__name">{dayShort(date)}</span>
                 <span className="day__date">{formatDayMonth(date)}</span>
+                {levels.get(date) && levels.get(date)!.signals.length > 0 && (
+                  <span
+                    className={`level-dot level-dot--${levels.get(date)!.level}`}
+                    title={`Fatigue ${levels.get(date)!.level}: ${levels.get(date)!.signals.length} signal(s)`}
+                    aria-label={`Fatigue ${levels.get(date)!.level}`}
+                  />
+                )}
               </div>
               <div className="day__sessions">
                 {planned.length === 0 && <span className="day__rest">Rest</span>}

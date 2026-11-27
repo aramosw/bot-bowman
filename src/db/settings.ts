@@ -1,5 +1,6 @@
 // App settings (S9): one synced row, id `settings`. Fatigue thresholds store only changed values (FAT-3).
 import { useLiveQuery } from 'dexie-react-hooks'
+import { useMemo } from 'react'
 import { resolveThresholds, type FatigueThresholds, type ThresholdKey } from '../lib/fatigueThresholds'
 import { db } from './db'
 import { save, transact } from './repo'
@@ -27,7 +28,9 @@ export async function resetThresholds(): Promise<void> {
 /** The thresholds in force (defaults merged in); undefined while loading. */
 export function useThresholds(): { thresholds: FatigueThresholds; stored: Record<string, number> } | undefined {
   const row = useLiveQuery(async () => (await db.settings.get(SETTINGS_ID)) ?? null, [])
-  if (row === undefined) return undefined
-  const stored = row?.thresholds ?? {}
-  return { thresholds: resolveThresholds(stored), stored }
+  return useMemo(() => {
+    if (row === undefined) return undefined
+    const stored = row?.thresholds ?? {}
+    return { thresholds: resolveThresholds(stored), stored }
+  }, [row])
 }

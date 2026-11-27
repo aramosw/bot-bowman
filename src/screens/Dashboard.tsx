@@ -1,14 +1,19 @@
+import { FatiguePanel } from '../components/FatiguePanel'
 import { ReadinessPrompt } from '../components/ReadinessPrompt'
 import { TodaySection } from '../components/TodaySection'
 import { WeekHeader } from '../components/WeekHeader'
 import { WeekView } from '../components/WeekView'
 import { useDashboard } from '../hooks/useDashboard'
+import { useFatigue } from '../hooks/useFatigue'
+import { weekDays } from '../lib/calendar'
 import { href } from '../routes'
 
 export function Dashboard() {
   const d = useDashboard()
+  const fatigue = useFatigue(d.week ? weekDays(d.week) : [], d.today)
 
   if (d.loading || !d.week) return <p className="muted">Loading…</p>
+  const started = d.week.startDate <= d.today
 
   return (
     <>
@@ -36,12 +41,24 @@ export function Dashboard() {
           logged={d.logged}
         />
       )}
-      <WeekView week={d.week} sessions={d.sessions} templates={d.templates} today={d.today} logged={d.logged} />
+      <WeekView
+        week={d.week}
+        sessions={d.sessions}
+        templates={d.templates}
+        today={d.today}
+        logged={d.logged}
+        fatigue={fatigue?.days}
+      />
       <div className="button-row">
         <a className="button" href={href({ name: 'newLog' })}>
           + Unplanned or past session
         </a>
       </div>
+      {started && fatigue && (
+        <div className="dashboard-panels">
+          <FatiguePanel view={fatigue} />
+        </div>
+      )}
     </>
   )
 }
