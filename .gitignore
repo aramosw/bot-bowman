@@ -1,0 +1,26 @@
+# Planning docs (kept local on purpose)
+SPEC.md
+TRAINING_PLAN.md
+CLAUDE.md
+
+# Dependencies and build output
+node_modules
+dist
+dist-ssr
+dev-dist
+
+# Local env files (Supabase keys etc.)
+.env
+.env.*
+*.local
+
+# Tool and editor files
+.claude/
+.vscode/*
+!.vscode/extensions.json
+.idea
+.DS_Store
+
+# Logs
+*.log
+npm-debug.log*
