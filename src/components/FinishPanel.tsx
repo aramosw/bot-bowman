@@ -2,6 +2,7 @@ import { useEffect, useState } from 'react'
 import { finishSession, updateSessionDetails, type SessionKey } from '../db/logging'
 import type { Session } from '../db/types'
 import { srpe } from '../lib/status'
+import { href } from '../routes'
 import { NumberInput, TextInput } from './inputs'
 
 const RPE = [1, 2, 3, 4, 5, 6, 7, 8, 9, 10]
@@ -117,6 +118,9 @@ export function FinishPanel({ sessionKey, session, onDone, guessDuration = true,
             Finish session
           </button>
         )}
+        <a className="button" href={href({ name: 'niggles' })}>
+          Flag a niggle
+        </a>
       </div>
     </section>
   )

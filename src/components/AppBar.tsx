@@ -15,6 +15,7 @@ const SECTION: Record<Route['name'], Route['name']> = {
   session: 'home',
   readiness: 'home',
   tests: 'home',
+  niggles: 'home',
   plan: 'plan',
   template: 'plan',
   import: 'import',

@@ -7,6 +7,7 @@ import { Dashboard } from './screens/Dashboard'
 import { GymLogger } from './screens/GymLogger'
 import { ImportScreen } from './screens/ImportScreen'
 import { NewLogScreen } from './screens/NewLogScreen'
+import { NigglesScreen } from './screens/NigglesScreen'
 import { PlanScreen } from './screens/PlanScreen'
 import { ReadinessScreen } from './screens/ReadinessScreen'
 import { SettingsScreen } from './screens/SettingsScreen'
@@ -47,6 +48,9 @@ export default function App() {
       break
     case 'settings':
       screen = <SettingsScreen auth={auth} />
+      break
+    case 'niggles':
+      screen = <NigglesScreen />
       break
     default:
       screen = <Dashboard />

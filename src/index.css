@@ -15,6 +15,13 @@
   --test: #c27a00;
   --deload: #2f8f5b;
 
+  --green-bg: #dff3e7;
+  --green-fg: #1d6b40;
+  --amber-bg: #fff1d1;
+  --amber-fg: #7a4b00;
+  --red-bg: #fde2e1;
+  --red-fg: #8a1c17;
+
   --radius: 12px;
 }
 
@@ -31,6 +38,13 @@
     --swim: #4fb3ef;
     --test: #e0a83d;
     --deload: #5cc28b;
+
+    --green-bg: #173826;
+    --green-fg: #8fe0b2;
+    --amber-bg: #3d2e0d;
+    --amber-fg: #f3c56a;
+    --red-bg: #42191a;
+    --red-fg: #f4a19c;
   }
 }
 
@@ -1471,4 +1485,53 @@ code {
   .thresholds > .button-row {
     grid-column: 1 / -1;
   }
+}
+
+.niggle-form,
+.severity {
+  display: grid;
+  gap: 10px;
+}
+
+.niggle-row {
+  display: grid;
+  gap: 6px;
+}
+
+.niggle-row__top {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: 8px;
+}
+
+.niggle-row__note {
+  margin: 0;
+}
+
+.niggle-row__actions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+}
+
+.niggle-row__end {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+}
+
+.severity-tag {
+  font-size: 0.8rem;
+  font-weight: 600;
+  padding: 1px 8px;
+  border-radius: 999px;
+  background: var(--amber-bg);
+  color: var(--amber-fg);
+}
+
+.severity-tag--3 {
+  background: var(--red-bg);
+  color: var(--red-fg);
 }
