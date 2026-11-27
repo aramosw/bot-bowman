@@ -7,7 +7,7 @@ import { deriveStatus, srpe } from '../lib/status'
 import type { IsoDate } from '../lib/dates'
 import { db } from './db'
 import { patch, save, transact } from './repo'
-import type { ExerciseLog, PlannedSession, Session, SetLog, Slot } from './types'
+import type { ExerciseLog, PlannedSession, PrescriptionOverride, Session, SetLog, Slot } from './types'
 
 export const sessionIdFor = (plannedSessionId: string) => `s-${plannedSessionId}`
 export const exerciseLogIdFor = (sessionId: string, templateExerciseId: string) =>
@@ -213,4 +213,22 @@ export async function refreshStatus(sessionId: string): Promise<void> {
     sets,
   })
   if (status !== planned.status) await patch('plannedSessions', planned.id, { status })
+}
+
+/** Changes one exercise's targets for this planned session only (PLAN-2 week prescriptions). */
+export async function setOverride(
+  plannedSessionId: string,
+  templateExerciseId: string,
+  override: PrescriptionOverride | undefined,
+): Promise<void> {
+  await transact([...LOG_TABLES], async () => {
+    const planned = await db.plannedSessions.get(plannedSessionId)
+    if (!planned) return
+    const overrides = { ...planned.overrides }
+    const clean = Object.fromEntries(Object.entries(override ?? {}).filter(([, v]) => v !== undefined && v !== ''))
+    if (Object.keys(clean).length) overrides[templateExerciseId] = clean
+    else delete overrides[templateExerciseId]
+    await save('plannedSessions', { ...planned, overrides })
+    await refreshStatus(sessionIdFor(plannedSessionId))
+  })
 }

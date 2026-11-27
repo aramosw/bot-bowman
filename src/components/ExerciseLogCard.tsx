@@ -6,6 +6,7 @@ import { carryForwardNotes, hasValues, summariseSets } from '../lib/history'
 import { formatRest, formatTarget } from '../lib/prescription'
 import type { LoggerRow } from '../hooks/useGymLog'
 import { ExercisePicker } from './ExercisePicker'
+import { OverridePanel } from './OverridePanel'
 import { SetRow } from './SetRow'
 
 interface Props {
@@ -17,6 +18,7 @@ interface Props {
 export function ExerciseLogCard({ sessionKey, row, exercises }: Props) {
   const [extraSets, setExtraSets] = useState(0)
   const [picking, setPicking] = useState(false)
+  const [editing, setEditing] = useState(false)
   const { exercise, target, log, last } = row
   const unit = exercise?.unit ?? 'kg'
   const skipped = log?.status === 'skipped'
@@ -71,9 +73,22 @@ export function ExerciseLogCard({ sessionKey, row, exercises }: Props) {
             {formatTarget(target, unit)}
             {rest && ` · ${rest}`}
             {target.overridden && <span className="pill pill--small">this week</span>}
+            {row.item && sessionKey.plannedSessionId && !editing && (
+              <button className="link-button" onClick={() => setEditing(true)}>
+                Edit
+              </button>
+            )}
           </p>
         )}
       </div>
+      {editing && row.item && sessionKey.plannedSessionId && (
+        <OverridePanel
+          plannedSessionId={sessionKey.plannedSessionId}
+          item={row.item}
+          override={row.override}
+          onClose={() => setEditing(false)}
+        />
+      )}
       {notes.map((n, i) => (
         <p key={i} className="carry-note">
           ↻ {n}

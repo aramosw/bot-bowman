@@ -1,7 +1,7 @@
 import { useLiveQuery } from 'dexie-react-hooks'
 import { db } from '../db/db'
 import type { ExerciseRef, SessionKey } from '../db/logging'
-import type { Exercise, ExerciseLog, Session, SetLog, TemplateExercise } from '../db/types'
+import type { Exercise, ExerciseLog, PrescriptionOverride, Session, SetLog, TemplateExercise } from '../db/types'
 import { lastPerformance, type PastPerformance } from '../lib/history'
 import { plannedExercises, type Prescription } from '../lib/prescription'
 
@@ -11,6 +11,8 @@ export interface LoggerRow {
   /** The planned template exercise, if this row comes from the plan. */
   item?: TemplateExercise
   target?: Prescription
+  /** This planned session's change to the template targets. */
+  override?: PrescriptionOverride
   log?: ExerciseLog
   /** The exercise being done (the substitute when substituted). */
   exercise?: Exercise
@@ -71,6 +73,7 @@ export function useGymLog(key: SessionKey) {
       ref: { templateExerciseId: item.id, exerciseId: item.exerciseId, order: item.order },
       item,
       target,
+      override: planned?.overrides?.[item.id],
       log,
       exercise: byId[exerciseId],
       replaced: log?.substitutedForExerciseId ? byId[log.substitutedForExerciseId] : undefined,

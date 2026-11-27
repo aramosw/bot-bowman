@@ -7,6 +7,7 @@ import {
   keyForPlanned,
   saveSet,
   setPlannedSkipped,
+  setOverride,
   setSkipped,
   substitute,
   type SessionKey,
@@ -90,5 +91,23 @@ describe('gym logging', () => {
     expect(await status()).toBe('skipped')
     await setPlannedSkipped(PS, false)
     expect(await status()).toBe('planned')
+  })
+})
+
+describe('week overrides', () => {
+  it('changes targets for one planned session and drops empty overrides', async () => {
+    await setOverride(PS, 'te-squat', { sets: 3, targetRir: 2 })
+    expect((await db.plannedSessions.get(PS))?.overrides).toEqual({ 'te-squat': { sets: 3, targetRir: 2 } })
+    expect((await db.plannedSessions.get('ps-2026-12-17-am'))?.overrides).toBeUndefined()
+    await setOverride(PS, 'te-squat', { sets: undefined })
+    expect((await db.plannedSessions.get(PS))?.overrides).toEqual({})
+  })
+
+  it('uses the overridden set count for the status', async () => {
+    await setOverride(PS, 'te-squat', { sets: 1 })
+    await saveSet(key, squat, 1, { weight: 80, reps: 5 })
+    await saveSet(key, calf, 1, { weight: 100, reps: 10 })
+    await finishSession(key, {})
+    expect(await status()).toBe('done')
   })
 })
