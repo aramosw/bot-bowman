@@ -8,6 +8,7 @@ import { isDetailedSection, plannedSwimSets } from '../lib/swimPlan'
 import type { IsoDate } from '../lib/dates'
 import { db } from './db'
 import { patch, save, transact } from './repo'
+import { refreshTestStatus, TEST_TABLES } from './testing'
 import type {
   ExerciseLog,
   PlannedSession,
@@ -210,12 +211,13 @@ export async function updateSessionDetails(
 
 /** Marks a whole planned session skipped, or back to planned. */
 export async function setPlannedSkipped(plannedSessionId: string, skipped: boolean): Promise<void> {
-  await transact([...LOG_TABLES], async () => {
+  await transact([...LOG_TABLES, ...TEST_TABLES], async () => {
     if (skipped) {
       await patch('plannedSessions', plannedSessionId, { status: 'skipped' })
     } else {
       await patch('plannedSessions', plannedSessionId, { status: 'planned' })
       await refreshStatus(sessionIdFor(plannedSessionId))
+      await refreshTestStatus(plannedSessionId)
     }
   })
 }
