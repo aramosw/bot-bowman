@@ -6,6 +6,12 @@ import type { SessionTemplate } from '../db/types'
 import { nextTestWeek, resolveWeek } from '../lib/calendar'
 import { today as todayIso } from '../lib/dates'
 
+/** `?date=YYYY-MM-DD` previews the dashboard as if it were that day. */
+function dateOverride(): string | undefined {
+  const value = new URLSearchParams(window.location.search).get('date')
+  return value && /^\d{4}-\d{2}-\d{2}$/.test(value) ? value : undefined
+}
+
 /** Loads the seeded plan and tracks which week the dashboard is showing. */
 export function useDashboard() {
   const [seedError, setSeedError] = useState<string>()
@@ -13,7 +19,7 @@ export function useDashboard() {
     seedIfEmpty(db).catch((e: unknown) => setSeedError(String(e)))
   }, [])
 
-  const today = todayIso()
+  const today = dateOverride() ?? todayIso()
   const weeks = useLiveQuery(() => db.weekPlans.orderBy('startDate').toArray(), [])
   const templateList = useLiveQuery(() => db.sessionTemplates.toArray(), [])
   const block = useLiveQuery(() => db.blocks.orderBy('startDate').first(), [])

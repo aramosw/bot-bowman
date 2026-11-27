@@ -1,3 +1,4 @@
+import { TodaySection } from './components/TodaySection'
 import { WeekHeader } from './components/WeekHeader'
 import { useDashboard } from './hooks/useDashboard'
 
@@ -21,6 +22,9 @@ export default function App() {
         onNext={d.next}
         onThisWeek={d.goToCurrent}
       />
+      {d.isCurrentWeek && d.position === 'within' && (
+        <TodaySection date={d.today} sessions={d.sessions} templates={d.templates} />
+      )}
     </main>
   )
 }
