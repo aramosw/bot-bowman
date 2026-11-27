@@ -3,16 +3,31 @@
 // per set number), so sync merges them instead of duplicating.
 import { newId } from '../lib/exercises'
 import { plannedExercises } from '../lib/prescription'
-import { deriveStatus, srpe } from '../lib/status'
+import { deriveStatus, deriveSwimStatus, srpe } from '../lib/status'
+import { isDetailedSection, plannedSwimSets } from '../lib/swimPlan'
 import type { IsoDate } from '../lib/dates'
 import { db } from './db'
 import { patch, save, transact } from './repo'
-import type { ExerciseLog, PlannedSession, PrescriptionOverride, Session, SetLog, Slot } from './types'
+import type {
+  ExerciseLog,
+  PlannedSession,
+  PrescriptionOverride,
+  Session,
+  SessionKind,
+  SetLog,
+  Slot,
+  SwimSection,
+} from './types'
 
 export const sessionIdFor = (plannedSessionId: string) => `s-${plannedSessionId}`
 export const exerciseLogIdFor = (sessionId: string, templateExerciseId: string) =>
   `${sessionId}-${templateExerciseId}`
 export const setLogIdFor = (exerciseLogId: string, setNo: number) => `${exerciseLogId}-${setNo}`
+/** A whole non-main swim section (warm-up, technique, kick, cool-down). */
+export const sectionLogIdFor = (sessionId: string, section: SwimSection) => `${sessionId}-${section}`
+/** A planned speed / main swim set. */
+export const swimSetLogIdFor = (sessionId: string, templateSwimSetId: string) => `${sessionId}-${templateSwimSetId}`
+export const swimRepIdFor = (swimSetLogId: string, repNo: number) => `${swimSetLogId}-${repNo}`
 
 /** What a logger screen is logging: a planned session, or an unplanned one. */
 export interface SessionKey {
@@ -21,6 +36,8 @@ export interface SessionKey {
   templateId?: string
   date: IsoDate
   slot: Slot
+  /** Recorded on the session when it's first written; gym if not given. */
+  kind?: SessionKind
 }
 
 export function keyForPlanned(planned: PlannedSession): SessionKey {
@@ -33,7 +50,16 @@ export function keyForPlanned(planned: PlannedSession): SessionKey {
   }
 }
 
-const LOG_TABLES = ['sessions', 'exerciseLogs', 'setLogs', 'plannedSessions', 'templateExercises'] as const
+export const LOG_TABLES = [
+  'sessions',
+  'exerciseLogs',
+  'setLogs',
+  'plannedSessions',
+  'templateExercises',
+  'templateSwimSets',
+  'swimSetLogs',
+  'swimReps',
+] as const
 
 /** Creates the session row on first write. */
 export async function ensureSession(key: SessionKey): Promise<Session> {
@@ -44,7 +70,7 @@ export async function ensureSession(key: SessionKey): Promise<Session> {
       id: key.sessionId,
       date: key.date,
       slot: key.slot,
-      kind: 'gym',
+      kind: key.kind ?? 'gym',
       startedAt: Date.now(),
       origin: 'logger',
     }
@@ -200,6 +226,20 @@ export async function refreshStatus(sessionId: string): Promise<void> {
   if (!session?.plannedSessionId || session.finishedAt === undefined) return
   const planned = await db.plannedSessions.get(session.plannedSessionId)
   if (!planned) return
+  if (session.kind === 'swim') {
+    const sets = plannedSwimSets(planned, await db.templateSwimSets.where('templateId').equals(planned.templateId).toArray())
+    const logs = await db.swimSetLogs.where('sessionId').equals(sessionId).toArray()
+    const byId = new Map(logs.map((l) => [l.id, l]))
+    const status = deriveSwimStatus({
+      finished: true,
+      planned: sets,
+      logFor: (p) =>
+        byId.get(isDetailedSection(p.section) ? swimSetLogIdFor(sessionId, p.id) : sectionLogIdFor(sessionId, p.section)),
+      reps: await db.swimReps.where('sessionId').equals(sessionId).toArray(),
+    })
+    if (status !== planned.status) await patch('plannedSessions', planned.id, { status })
+    return
+  }
   const items = await db.templateExercises.where('templateId').equals(planned.templateId).toArray()
   const logs = await db.exerciseLogs.where('sessionId').equals(sessionId).toArray()
   const sets = await db.setLogs.where('sessionId').equals(sessionId).toArray()

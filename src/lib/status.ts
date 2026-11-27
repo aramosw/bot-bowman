@@ -1,6 +1,7 @@
 // Planned-session status from what was logged (DASH-2).
-import type { ExerciseLog, SessionStatus, SetLog } from '../db/types'
+import type { ExerciseLog, SessionStatus, SetLog, SwimRep, SwimSection, SwimSetLog } from '../db/types'
 import { hasValues } from './history'
+import { isDetailedSection } from './swimPlan'
 
 export interface StatusInput {
   finished: boolean
@@ -33,4 +34,37 @@ export function deriveStatus({ finished, planned, logs, sets }: StatusInput): Se
 export function srpe(sessionRpe?: number, durationMin?: number): number | undefined {
   if (!sessionRpe || !durationMin) return undefined
   return Math.round(sessionRpe * durationMin)
+}
+
+/** Any time, stroke count or RPE entered for a swim set. */
+export function hasSwimValues(
+  log: Pick<SwimSetLog, 'firstS' | 'lastS' | 'minS' | 'maxS' | 'scFirst' | 'scLast' | 'setRpe'>,
+  reps: Array<Pick<SwimRep, 'timeS' | 'strokeCount'>> = [],
+): boolean {
+  const fields = [log.firstS, log.lastS, log.minS, log.maxS, log.scFirst, log.scLast, log.setRpe]
+  return fields.some((v) => v !== undefined) || reps.some((r) => r.timeS !== undefined || r.strokeCount !== undefined)
+}
+
+export interface SwimStatusInput {
+  finished: boolean
+  /** Planned sets this week: speed / main sets by template set id; the other sections by section. */
+  planned: Array<{ id: string; section: SwimSection }>
+  /** Log for a planned speed / main set, or for a whole section. */
+  logFor: (set: { id: string; section: SwimSection }) => SwimSetLog | undefined
+  reps: SwimRep[]
+}
+
+/**
+ * done = finished with every planned section and speed / main set logged and none skipped;
+ * partial = finished with something skipped or not logged.
+ */
+export function deriveSwimStatus({ finished, planned, logFor, reps }: SwimStatusInput): SessionStatus {
+  if (!finished) return 'planned'
+  const short = planned.some((p) => {
+    const log = logFor(p)
+    if (!log || log.status !== 'done') return true
+    if (!isDetailedSection(p.section) || log.detailLevel === 'as_planned') return false
+    return !hasSwimValues(log, reps.filter((r) => r.swimSetLogId === log.id))
+  })
+  return short ? 'partial' : 'done'
 }

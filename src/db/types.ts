@@ -169,6 +169,7 @@ export interface Readiness extends Row {
 }
 
 export type SwimDetailLevel = 'as_planned' | 'summary' | 'per_rep'
+export type SwimSetStatus = 'done' | 'skipped' | 'open'
 
 /**
  * One logged swim set (SPEC §10 SwimSetLog, with SwimSetSummary folded in). Non-main sections
@@ -182,7 +183,8 @@ export interface SwimSetLog extends Row {
   /** What was planned (or done, for an added set), for history. */
   description: string
   detailLevel: SwimDetailLevel
-  status: 'done' | 'skipped'
+  /** open = started (a note, a mode) but not marked done or skipped. */
+  status: SwimSetStatus
   reps?: number
   distanceM?: number
   setRpe?: number
