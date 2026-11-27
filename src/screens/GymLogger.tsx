@@ -2,7 +2,7 @@ import { useLiveQuery } from 'dexie-react-hooks'
 import { AddExerciseButton, ExerciseLogCard } from '../components/ExerciseLogCard'
 import { FinishPanel } from '../components/FinishPanel'
 import { db } from '../db/db'
-import { deleteSession, keyForPlanned, type SessionKey } from '../db/logging'
+import { keyForPlanned, type SessionKey } from '../db/logging'
 import { useGymLog } from '../hooks/useGymLog'
 import { dayShort, formatDayMonth } from '../lib/dates'
 import { href, navigate } from '../routes'
@@ -94,21 +94,6 @@ function LoggerBody({ sessionKey }: { sessionKey: SessionKey }) {
         session={session}
         onDone={() => navigate({ name: 'home' })}
       />
-      {session && (
-        <div className="button-row logger__delete">
-          <button
-            className="button button--danger"
-            onClick={async () => {
-              const what = `${template?.name ?? 'gym session'} on ${dayShort(sessionKey.date)} ${formatDayMonth(sessionKey.date)}`
-              if (!window.confirm(`Delete the log for ${what}? Its sets are removed on every device and can't be recovered.`)) return
-              await deleteSession(session.id)
-              navigate({ name: 'home' })
-            }}
-          >
-            Delete this log
-          </button>
-        </div>
-      )}
     </section>
   )
 }

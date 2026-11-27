@@ -6,7 +6,7 @@ import { plannedExercises } from '../lib/prescription'
 import { deriveStatus, srpe } from '../lib/status'
 import type { IsoDate } from '../lib/dates'
 import { db } from './db'
-import { patch, remove, save, transact } from './repo'
+import { patch, save, transact } from './repo'
 import type { ExerciseLog, PlannedSession, PrescriptionOverride, Session, SetLog, Slot } from './types'
 
 export const sessionIdFor = (plannedSessionId: string) => `s-${plannedSessionId}`
@@ -190,27 +190,6 @@ export async function setPlannedSkipped(plannedSessionId: string, skipped: boole
     } else {
       await patch('plannedSessions', plannedSessionId, { status: 'planned' })
       await refreshStatus(sessionIdFor(plannedSessionId))
-    }
-  })
-}
-
-/**
- * Deletes a logged session with its exercise logs and sets (tombstones sync to other devices).
- * A planned session it marked done / partial goes back to planned; a manual skip is kept.
- */
-export async function deleteSession(sessionId: string): Promise<void> {
-  await transact([...LOG_TABLES], async () => {
-    const session = await db.sessions.get(sessionId)
-    if (!session) return
-    const sets = await db.setLogs.where('sessionId').equals(sessionId).primaryKeys()
-    const logs = await db.exerciseLogs.where('sessionId').equals(sessionId).primaryKeys()
-    await remove('setLogs', sets)
-    await remove('exerciseLogs', logs)
-    await remove('sessions', [sessionId])
-    if (!session.plannedSessionId) return
-    const planned = await db.plannedSessions.get(session.plannedSessionId)
-    if (planned && (planned.status === 'done' || planned.status === 'partial')) {
-      await patch('plannedSessions', planned.id, { status: 'planned' })
     }
   })
 }
