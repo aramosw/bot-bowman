@@ -919,3 +919,9 @@ a.chip {
 code {
   font-size: 0.85em;
 }
+
+.new-log__form {
+  display: grid;
+  gap: 10px;
+  max-width: 480px;
+}

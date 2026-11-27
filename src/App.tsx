@@ -4,6 +4,7 @@ import { useRoute } from './routes'
 import { Dashboard } from './screens/Dashboard'
 import { GymLogger } from './screens/GymLogger'
 import { ImportScreen } from './screens/ImportScreen'
+import { NewLogScreen } from './screens/NewLogScreen'
 import { PlanScreen } from './screens/PlanScreen'
 import { ReadinessScreen } from './screens/ReadinessScreen'
 import { TemplateEditor } from './screens/TemplateEditor'
@@ -31,6 +32,9 @@ export default function App() {
       break
     case 'import':
       screen = <ImportScreen />
+      break
+    case 'newLog':
+      screen = <NewLogScreen />
       break
     default:
       screen = <Dashboard />

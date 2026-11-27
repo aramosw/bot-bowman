@@ -3,6 +3,7 @@ import { TodaySection } from '../components/TodaySection'
 import { WeekHeader } from '../components/WeekHeader'
 import { WeekView } from '../components/WeekView'
 import { useDashboard } from '../hooks/useDashboard'
+import { href } from '../routes'
 
 export function Dashboard() {
   const d = useDashboard()
@@ -35,6 +36,11 @@ export function Dashboard() {
         />
       )}
       <WeekView week={d.week} sessions={d.sessions} templates={d.templates} today={d.today} logged={d.logged} />
+      <div className="button-row">
+        <a className="button" href={href({ name: 'newLog' })}>
+          + Unplanned or past session
+        </a>
+      </div>
     </>
   )
 }
