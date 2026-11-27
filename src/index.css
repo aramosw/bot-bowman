@@ -1737,3 +1737,72 @@ code {
   border-radius: 2px;
   vertical-align: middle;
 }
+
+.visually-hidden {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip: rect(0 0 0 0);
+  white-space: nowrap;
+}
+
+.test-checklist__list {
+  display: grid;
+  gap: 8px;
+}
+
+.test-checklist__row {
+  display: grid;
+  grid-template-columns: 1fr auto;
+  gap: 6px 12px;
+  align-items: center;
+}
+
+.test-checklist__name {
+  display: flex;
+  flex-direction: column;
+}
+
+.test-checklist__ticks {
+  grid-column: 1 / -1;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px 14px;
+  font-size: 0.9rem;
+}
+
+.test-checklist__row > .button {
+  grid-row: 1;
+  grid-column: 2;
+}
+
+.tick {
+  color: var(--muted);
+}
+
+.tick--done {
+  color: var(--green-fg);
+  font-weight: 600;
+}
+
+.chip__check {
+  font-size: 0.7rem;
+  font-weight: 700;
+  color: var(--muted);
+}
+
+@media (min-width: 900px) {
+  .test-checklist__list {
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+  }
+
+  .test-checklist__row {
+    grid-template-columns: 1fr;
+  }
+
+  .test-checklist__row > .button {
+    grid-row: auto;
+    grid-column: auto;
+  }
+}

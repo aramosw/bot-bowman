@@ -1,17 +1,20 @@
 import { FatiguePanel } from '../components/FatiguePanel'
 import { LoadPanel } from '../components/LoadPanel'
 import { ReadinessPrompt } from '../components/ReadinessPrompt'
+import { TestChecklist } from '../components/TestChecklist'
 import { TodaySection } from '../components/TodaySection'
 import { WeekHeader } from '../components/WeekHeader'
 import { WeekView } from '../components/WeekView'
 import { useDashboard } from '../hooks/useDashboard'
 import { useFatigue } from '../hooks/useFatigue'
+import { useTestChecklist } from '../hooks/useTestChecklist'
 import { weekDays } from '../lib/calendar'
 import { href } from '../routes'
 
 export function Dashboard() {
   const d = useDashboard()
   const fatigue = useFatigue(d.week ? weekDays(d.week) : [], d.today)
+  const checks = useTestChecklist(d.week, d.sessions, d.templates)
 
   if (d.loading || !d.week) return <p className="muted">Loading…</p>
   const started = d.week.startDate <= d.today
@@ -31,6 +34,15 @@ export function Dashboard() {
         onThisWeek={d.goToCurrent}
       />
       {d.isCurrentWeek && <ReadinessPrompt date={d.today} />}
+      {d.week.type === 'test' && checks && (
+        <TestChecklist
+          weekPlanId={d.week.id}
+          sessions={d.sessions}
+          templates={d.templates}
+          checks={checks}
+          logged={d.logged}
+        />
+      )}
       {d.isCurrentWeek && d.position === 'within' && (
         <TodaySection
           date={d.today}
@@ -49,6 +61,7 @@ export function Dashboard() {
         today={d.today}
         logged={d.logged}
         fatigue={fatigue?.days}
+        checks={checks}
       />
       <div className="button-row">
         <a className="button" href={href({ name: 'newLog' })}>

@@ -1,5 +1,6 @@
 import type { LoggedState, PlannedSession, SessionTemplate, WeekPlan } from '../db/types'
 import type { DayFatigue } from '../lib/fatigue'
+import type { TestChecklist } from '../lib/testChecklist'
 import { sessionsByDay } from '../lib/calendar'
 import { dayShort, formatDayMonth, type IsoDate } from '../lib/dates'
 import { href } from '../routes'
@@ -12,10 +13,12 @@ interface Props {
   logged: Record<string, LoggedState>
   /** Fatigue status per day, for the days up to today. */
   fatigue?: DayFatigue[]
+  /** Test-week checklist per planned test session (DASH-8). */
+  checks?: Record<string, TestChecklist>
 }
 
 /** Mon–Sun list on the phone; 7-column grid on the laptop (CSS switches at 900 px). */
-export function WeekView({ week, sessions, templates, today, logged, fatigue = [] }: Props) {
+export function WeekView({ week, sessions, templates, today, logged, fatigue = [], checks = {} }: Props) {
   const days = sessionsByDay(week, sessions)
   const levels = new Map(fatigue.map((f) => [f.date, f]))
 
@@ -54,6 +57,11 @@ export function WeekView({ week, sessions, templates, today, logged, fatigue = [
                     <>
                       <span className="chip__slot">{s.slot.toUpperCase()}</span>
                       <span className="chip__name">{t?.name ?? 'Unknown'}</span>
+                      {checks[s.id] && (
+                        <span className="chip__check" title="Checklist: readiness, meal / caffeine, results">
+                          ✓{checks[s.id].done}/3
+                        </span>
+                      )}
                     </>
                   )
                   return t?.kind === 'gym' || t?.kind === 'swim' || t?.kind === 'test' ? (
