@@ -40,11 +40,11 @@ export function SessionCard({ session, template, lines = [], notes = [], logged 
     ? status === 'in-progress'
       ? 'Resume'
       : kind === 'test'
-        ? 'View results'
-        : 'View log'
+        ? 'View Results'
+        : 'View Log'
     : kind === 'test'
-      ? 'Enter results'
-      : 'Log session'
+      ? 'Enter Results'
+      : 'Log Session'
 
   return (
     <article className={`session-card session-card--${kind}`}>

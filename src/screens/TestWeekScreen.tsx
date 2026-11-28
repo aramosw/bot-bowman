@@ -104,7 +104,7 @@ function SessionSummary(props: {
         ))}
       </dl>
       <a className="button test-summary__edit" href={href({ name: 'log', plannedSessionId: planned.id })}>
-        {session ? 'Edit results' : 'Enter results'}
+        {session ? 'Edit Results' : 'Enter Results'}
       </a>
     </li>
   )

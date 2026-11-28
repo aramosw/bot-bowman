@@ -93,7 +93,7 @@ export function TestEntry({ planned }: { planned: PlannedSession }) {
         <Conditions planned={planned} session={session} date={date} />
         <TestMetrics metrics={weekMetrics(week.results)} codes={[code]} />
         <button className="button button--primary test-entry__save" onClick={save}>
-          {finished ? 'Done' : 'Save results'}
+          {finished ? 'Done' : 'Save Results'}
         </button>
       </div>
     </section>

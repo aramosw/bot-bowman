@@ -69,7 +69,7 @@ export function CalendarScreen({ view = 'week', date }: Props) {
   const unplanned = (
     <div className="button-row">
       <a className="button" href={href({ name: 'newLog' })}>
-        + Unplanned or past session
+        + Unplanned or Past Session
       </a>
     </div>
   )

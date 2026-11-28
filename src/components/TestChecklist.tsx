@@ -35,7 +35,7 @@ export function TestChecklist({ weekPlanId, sessions, templates, checks, logged 
           const c = checks[s.id]
           const t = templates[s.templateId]
           const started = !!logged[s.id]
-          const label = !started ? 'Enter results' : logged[s.id].finishedAt === undefined ? 'Resume' : 'View results'
+          const label = !started ? 'Enter Results' : logged[s.id].finishedAt === undefined ? 'Resume' : 'View Results'
           return (
             <li key={s.id} className="card test-checklist__row">
               <div className="test-checklist__name">

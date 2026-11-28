@@ -43,7 +43,7 @@ export function NewLogScreen() {
         <Icon name="chevronLeft" size={16} />
         This week
       </a>
-      <h1 className="screen-title">Log an unplanned session</h1>
+      <h1 className="screen-title">Log an Unplanned Session</h1>
       <div className="card new-log__form">
         <label className="field">
           <span>Date</span>
