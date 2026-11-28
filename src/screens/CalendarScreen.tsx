@@ -54,6 +54,14 @@ export function CalendarScreen({ view = 'week', date }: Props) {
     }
   }
 
+  // Fatigue and load for the week on show, beside the Day and Week views (below them on narrower screens).
+  const panels = (
+    <>
+      {fatigue && <FatiguePanel view={fatigue} />}
+      <LoadPanel weekStart={d.week.startDate} today={d.today} isCurrentWeek={d.isCurrentWeek} />
+    </>
+  )
+
   const unplanned = (
     <div className="button-row">
       <a className="button" href={href({ name: 'newLog' })}>
@@ -76,19 +84,24 @@ export function CalendarScreen({ view = 'week', date }: Props) {
       />
 
       {shown === 'day' && (
-        <div className="day-view">
-          <ReadinessCard date={anchor} today={d.today} fatigue={fatigue?.days.find((f) => f.date === anchor)} />
-          <DaySessions
-            date={anchor}
-            title="Sessions"
-            sessions={d.sessions}
-            templates={d.templates}
-            templateExercises={d.templateExercises}
-            templateSwimSets={d.templateSwimSets}
-            exercises={d.exercises}
-            logged={d.logged}
-          />
-          {unplanned}
+        <div className="cal-layout">
+          <div className="cal-layout__main">
+            <DaySessions
+              date={anchor}
+              title="Sessions"
+              sessions={d.sessions}
+              templates={d.templates}
+              templateExercises={d.templateExercises}
+              templateSwimSets={d.templateSwimSets}
+              exercises={d.exercises}
+              logged={d.logged}
+            />
+            {unplanned}
+          </div>
+          <aside className="cal-layout__rail" aria-label="Readiness, fatigue and load">
+            <ReadinessCard date={anchor} today={d.today} fatigue={fatigue?.days.find((f) => f.date === anchor)} />
+            {panels}
+          </aside>
         </div>
       )}
 
@@ -109,8 +122,8 @@ export function CalendarScreen({ view = 'week', date }: Props) {
         ))}
 
       {shown === 'week' && (
-        <div className="week-layout">
-          <div className="week-layout__main">
+        <div className="cal-layout">
+          <div className="cal-layout__main">
             {d.week.type === 'test' && checks && (
               <TestChecklist weekPlanId={d.week.id} sessions={d.sessions} templates={d.templates} checks={checks} logged={d.logged} />
             )}
@@ -138,10 +151,9 @@ export function CalendarScreen({ view = 'week', date }: Props) {
             />
             {unplanned}
           </div>
-          <aside className="week-layout__rail" aria-label="This week">
+          <aside className="cal-layout__rail" aria-label="This week">
             {d.isCurrentWeek && <ReadinessPrompt date={d.today} />}
-            {fatigue && <FatiguePanel view={fatigue} />}
-            <LoadPanel weekStart={d.week.startDate} today={d.today} isCurrentWeek={d.isCurrentWeek} />
+            {panels}
           </aside>
         </div>
       )}

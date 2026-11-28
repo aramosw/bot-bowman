@@ -1,48 +1,75 @@
-/* Week panels: readiness, fatigue, load and the test checklist. A side column on wide screens. */
-.week-layout {
+/* Calendar panels: readiness, fatigue, load and the test checklist, laid out around the Day and Week views. */
+.cal-layout {
   display: flex;
   flex-direction: column;
 }
 
-.week-layout__main,
-.week-layout__rail {
+.cal-layout__main,
+.cal-layout__rail {
   display: contents;
 }
 
-.week-layout__rail > .readiness-prompt,
-.week-layout__rail > .readiness-summary {
+/* On the phone readiness leads and the panels follow the sessions. */
+.cal-layout__rail > .readiness-prompt,
+.cal-layout__rail > .readiness-summary,
+.cal-layout__rail > .day-status {
   order: -1;
 }
 
-.week-layout__rail > .panel {
+.cal-layout__rail > .day-status {
+  margin-bottom: 8px;
+}
+
+.cal-layout__rail > .panel {
   order: 10;
   margin-top: 16px;
 }
 
-@media (min-width: 1100px) {
-  .week-layout {
+/* Laptops: the full width for the sessions or week, with fatigue and load side by side underneath. */
+@media (min-width: 900px) and (max-width: 1439px) {
+  .cal-layout {
     display: grid;
-    grid-template-columns: minmax(0, 1fr) 320px;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    column-gap: 16px;
+    align-items: start;
+  }
+
+  .cal-layout__main > *,
+  .cal-layout__rail > :not(.panel) {
+    grid-column: 1 / -1;
+  }
+
+  .cal-layout__rail > .panel {
+    margin-top: 24px;
+  }
+}
+
+/* Wide screens: readiness, fatigue and load in a column beside the content. */
+@media (min-width: 1440px) {
+  .cal-layout {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) 340px;
     gap: 28px;
     align-items: start;
   }
 
-  .week-layout__main {
+  .cal-layout__main {
     display: block;
     min-width: 0;
   }
 
-  .week-layout__rail {
+  .cal-layout__rail {
     position: sticky;
-    top: 16px;
+    top: 72px;
     display: flex;
     flex-direction: column;
     gap: 14px;
     margin-top: 28px;
   }
 
-  .week-layout__rail > .panel {
-    margin-top: 0;
+  .cal-layout__rail > .panel,
+  .cal-layout__rail > .day-status {
+    margin: 0;
   }
 }
 

@@ -346,15 +346,6 @@ a.segmented__button {
 }
 
 /* Day view: readiness and fatigue */
-.day-view {
-  display: flex;
-  flex-direction: column;
-  gap: 8px;
-}
-
-.day-view .section-title {
-  margin-top: 20px;
-}
 
 .day-status {
   display: flex;

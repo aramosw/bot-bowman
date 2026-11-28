@@ -49,7 +49,7 @@ code {
 }
 
 .app {
-  max-width: 1200px;
+  max-width: 1760px;
   margin: 0 auto;
   /* Clear the notch, which sits at the side when a phone is held sideways. */
   padding: max(16px, env(safe-area-inset-top)) max(20px, env(safe-area-inset-right)) 40px max(20px, env(safe-area-inset-left));
