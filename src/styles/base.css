@@ -5,6 +5,8 @@
 
 html {
   -webkit-text-size-adjust: 100%;
+  /* Keep room for the scrollbar on every page, so short and long pages line up. */
+  scrollbar-gutter: stable;
 }
 
 body {
