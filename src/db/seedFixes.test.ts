@@ -9,15 +9,17 @@ beforeEach(async () => {
 })
 
 describe('fixSeededNames', () => {
-  it('title-cases the old test names and queues them for sync', async () => {
+  it('title-cases the old seeded names and queues them for sync', async () => {
     await db.sessionTemplates.bulkPut([
+      { id: 'tpl-S3', code: 'S3', name: 'Swim 3 · Skills + speed', kind: 'swim' },
       { id: 'tpl-T1', code: 'T1', name: 'T1 · Speed test', kind: 'test' },
       { id: 'tpl-T4', code: 'T4', name: 'T4 · Gym tests', kind: 'test' },
     ])
     await fixSeededNames()
+    expect((await db.sessionTemplates.get('tpl-S3'))?.name).toBe('Swim 3 · Skills + Speed')
     expect((await db.sessionTemplates.get('tpl-T1'))?.name).toBe('T1 · Speed Test')
     expect((await db.sessionTemplates.get('tpl-T4'))?.name).toBe('T4 · Gym Tests')
-    expect(await db.outbox.count()).toBe(2)
+    expect(await db.outbox.count()).toBe(3)
   })
 
   it('leaves names the user changed, and does nothing the second time', async () => {

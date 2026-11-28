@@ -16,7 +16,7 @@ export const TEMPLATES: SessionTemplate[] = [
   { id: 'tpl-UB', code: 'UB', name: 'Upper B', kind: 'gym' },
   { id: 'tpl-S1', code: 'S1', name: 'Swim 1 · Freestyle', kind: 'swim' },
   { id: 'tpl-S2', code: 'S2', name: 'Swim 2 · Breaststroke', kind: 'swim' },
-  { id: 'tpl-S3', code: 'S3', name: 'Swim 3 · Skills + speed', kind: 'swim' },
+  { id: 'tpl-S3', code: 'S3', name: 'Swim 3 · Skills + Speed', kind: 'swim' },
   { id: 'tpl-T1', code: 'T1', name: 'T1 · Speed Test', kind: 'test' },
   { id: 'tpl-T2', code: 'T2', name: 'T2 · 100s Test', kind: 'test' },
   { id: 'tpl-T3', code: 'T3', name: 'T3 · Aerobic Test', kind: 'test' },

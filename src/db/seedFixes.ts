@@ -4,8 +4,9 @@ import { db } from './db'
 import { patch } from './repo'
 import { TEMPLATES } from './seed'
 
-/** Test names went to title case on 28 Nov 2026 ("T1 · Speed test" → "T1 · Speed Test"). */
-const OLD_TEST_NAMES: Record<string, string> = {
+/** Template names went to title case on 28 Nov 2026 ("T1 · Speed test" → "T1 · Speed Test"). */
+const OLD_NAMES: Record<string, string> = {
+  'tpl-S3': 'Swim 3 · Skills + speed',
   'tpl-T1': 'T1 · Speed test',
   'tpl-T2': 'T2 · 100s test',
   'tpl-T3': 'T3 · Aerobic test',
@@ -13,9 +14,9 @@ const OLD_TEST_NAMES: Record<string, string> = {
 }
 
 export async function fixSeededNames(): Promise<void> {
-  const rows = await db.sessionTemplates.bulkGet(Object.keys(OLD_TEST_NAMES))
+  const rows = await db.sessionTemplates.bulkGet(Object.keys(OLD_NAMES))
   for (const row of rows) {
-    if (!row || row.name !== OLD_TEST_NAMES[row.id]) continue
+    if (!row || row.name !== OLD_NAMES[row.id]) continue
     const name = TEMPLATES.find((t) => t.id === row.id)?.name
     if (name) await patch('sessionTemplates', row.id, { name })
   }
