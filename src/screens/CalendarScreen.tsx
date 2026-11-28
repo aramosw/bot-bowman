@@ -38,7 +38,6 @@ export function CalendarScreen({ view = 'week', date }: Props) {
   const month = useMonth(shown === 'month' ? monthOf(anchor) : undefined, d.weeks)
 
   if (d.loading || !d.week) return <p className="muted">Loading…</p>
-  const started = d.week.startDate <= d.today
 
   // One line of contents per session for the laptop week grid.
   const details: Record<string, string> = {}
@@ -141,8 +140,8 @@ export function CalendarScreen({ view = 'week', date }: Props) {
           </div>
           <aside className="week-layout__rail" aria-label="This week">
             {d.isCurrentWeek && <ReadinessPrompt date={d.today} />}
-            {started && fatigue && <FatiguePanel view={fatigue} />}
-            {started && <LoadPanel weekStart={d.week.startDate} today={d.today} isCurrentWeek={d.isCurrentWeek} />}
+            {fatigue && <FatiguePanel view={fatigue} />}
+            <LoadPanel weekStart={d.week.startDate} today={d.today} isCurrentWeek={d.isCurrentWeek} />
           </aside>
         </div>
       )}
