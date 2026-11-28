@@ -1,9 +1,14 @@
 /* App shell: a top bar everywhere (main links on the laptop), a tab bar on the phone. */
+/* The app bar stays at the top of every page; it publishes its height as --app-bar-h (see AppBar). */
 .app-bar {
+  position: sticky;
+  top: 0;
+  z-index: 8;
   display: flex;
   align-items: center;
   gap: 32px;
-  padding: 2px 0 14px;
+  padding: 16px 0 14px;
+  background: var(--paper);
 }
 
 .app-name {
@@ -138,8 +143,12 @@
   }
 }
 
-/* Phones held sideways: little height, so a slimmer tab bar with icon and word side by side. */
+/* Phones held sideways: little height, so a slimmer tab bar with icon and word side by side, and nothing pinned at the top. */
 @media (orientation: landscape) and (max-height: 500px) {
+  .app-bar {
+    position: static;
+  }
+
   .tab-bar__link {
     flex-direction: row;
     gap: 8px;

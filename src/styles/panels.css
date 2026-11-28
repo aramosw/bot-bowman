@@ -59,8 +59,6 @@
   }
 
   .cal-layout__rail {
-    position: sticky;
-    top: 72px;
     display: flex;
     flex-direction: column;
     gap: 14px;

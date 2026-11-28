@@ -80,9 +80,9 @@ export function CalendarHeader({ view, date, today, views, weeks, block, week, p
   }
 
   return (
-    <>
-      {/* The bar stays at the top of the screen while the view below scrolls and changes. */}
-      <div className="cal-bar">
+    // The whole header stays at the top of the screen; the view below scrolls and changes under it.
+    <header className={`cal-head cal-head--${view}`}>
+      <div className="cal-head__controls">
         {views.length > 1 && (
           <nav className="segmented segmented--inline" aria-label="Calendar view">
             {views.map((v) => (
@@ -108,32 +108,30 @@ export function CalendarHeader({ view, date, today, views, weeks, block, week, p
         </span>
       </div>
 
-      <header className={`cal-head cal-head--${view}`}>
-        {position === 'before' && block && (
-          <p className="banner cal-head__banner">
-            Baseline tests start {dayShort(block.startDate)} {formatDayMonth(block.startDate)}
-          </p>
-        )}
-        {position === 'after' && block && <p className="banner cal-head__banner">{block.name} complete</p>}
+      {position === 'before' && block && (
+        <p className="banner cal-head__banner">
+          Baseline tests start {dayShort(block.startDate)} {formatDayMonth(block.startDate)}
+        </p>
+      )}
+      {position === 'after' && block && <p className="banner cal-head__banner">{block.name} complete</p>}
 
-        <div className="cal-head__title">
-          <p className="label">{kicker}</p>
-          <h1 className="display cal-head__name">
-            {title}
-            {sub && <span className="cal-head__sub"> {sub}</span>}
-          </h1>
-        </div>
-        {view !== 'month' && week && (
-          <div className="cal-head__week">
-            <div className="cal-head__meta">
-              <span className="label label--ink">{weekMeta(week)}</span>
-              {countdown && <span className="label">{countdownLabel(countdown)}</span>}
-            </div>
-            <BlockStrip weeks={weeks} shown={week} today={today} />
+      <div className="cal-head__title">
+        <p className="label">{kicker}</p>
+        <h1 className="display cal-head__name">
+          {title}
+          {sub && <span className="cal-head__sub"> {sub}</span>}
+        </h1>
+      </div>
+      {view !== 'month' && week && (
+        <div className="cal-head__week">
+          <div className="cal-head__meta">
+            <span className="label label--ink">{weekMeta(week)}</span>
+            {countdown && <span className="label">{countdownLabel(countdown)}</span>}
           </div>
-        )}
-      </header>
-    </>
+          <BlockStrip weeks={weeks} shown={week} today={today} />
+        </div>
+      )}
+    </header>
   )
 }
 

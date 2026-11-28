@@ -1,3 +1,4 @@
+import { useLayoutEffect, useRef } from 'react'
 import { href, isFocusRoute, type Route } from '../routes'
 import { Icon, type IconName } from './Icon'
 import { SyncDot } from './SyncStatus'
@@ -25,9 +26,22 @@ const SECTION: Record<Route['name'], Route['name']> = {
 export function AppBar({ route }: { route: Route }) {
   const active = SECTION[route.name]
   const focus = isFocusRoute(route)
+  const bar = useRef<HTMLElement>(null)
+
+  // Publish the bar's height, so headers pinned below it (the calendar's) sit right under it.
+  useLayoutEffect(() => {
+    const el = bar.current
+    if (!el) return
+    const publish = () => document.documentElement.style.setProperty('--app-bar-h', `${el.offsetHeight}px`)
+    publish()
+    const observer = new ResizeObserver(publish)
+    observer.observe(el)
+    return () => observer.disconnect()
+  }, [])
+
   return (
     <>
-      <header className={`app-bar${focus ? ' app-bar--focus' : ''}`}>
+      <header ref={bar} className={`app-bar${focus ? ' app-bar--focus' : ''}`}>
         <a className="app-name" href={href({ name: 'home' })}>
           Bot Bowman
         </a>
