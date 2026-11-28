@@ -2,8 +2,11 @@ import type { LoggedState, PlannedSession, SessionTemplate, WeekPlan } from '../
 import type { DayFatigue } from '../lib/fatigue'
 import type { TestChecklist } from '../lib/testChecklist'
 import { sessionsByDay } from '../lib/calendar'
-import { dayShort, formatDayMonth, type IsoDate } from '../lib/dates'
+import { dayLong, dayOfMonth, dayShort, formatDayMonth, type IsoDate } from '../lib/dates'
+import { shownStatus } from '../lib/status'
 import { href } from '../routes'
+import { SLOT_TIME } from './kinds'
+import { StatusMark } from './StatusMark'
 
 interface Props {
   week: WeekPlan
@@ -15,10 +18,15 @@ interface Props {
   fatigue?: DayFatigue[]
   /** Test-week checklist per planned test session (DASH-8). */
   checks?: Record<string, TestChecklist>
+  /** A short line of contents per planned session, shown on the laptop. */
+  details?: Record<string, string>
 }
 
-/** Mon–Sun list on the phone; 7-column grid on the laptop (CSS switches at 900 px). */
-export function WeekView({ week, sessions, templates, today, logged, fatigue = [], checks = {} }: Props) {
+/**
+ * Mon–Sun rows on the phone; a 7-column grid on the laptop (CSS switches at 900 px).
+ * The day opens the Day view; a session opens its logger.
+ */
+export function WeekView({ week, sessions, templates, today, logged, fatigue = [], checks = {}, details = {} }: Props) {
   const days = sessionsByDay(week, sessions)
   const levels = new Map(fatigue.map((f) => [f.date, f]))
 
@@ -31,54 +39,58 @@ export function WeekView({ week, sessions, templates, today, logged, fatigue = [
         {Object.entries(days).map(([date, slots]) => {
           const planned = (['am', 'pm'] as const).flatMap((slot) => slots[slot] ?? [])
           const movedAway = sessions.filter((s) => s.movedFromDate === date && s.date !== date)
+          const level = levels.get(date)
           return (
             <li key={date} className={`day${date === today ? ' day--today' : ''}`}>
-              <div className="day__label">
-                <span className="day__name">{dayShort(date)}</span>
-                <span className="day__date">{formatDayMonth(date)}</span>
-                {levels.get(date) && levels.get(date)!.signals.length > 0 && (
+              <a className="day__label" href={href({ name: 'calendar', view: 'day', date })} aria-label={`${dayLong(date)} ${formatDayMonth(date)}`}>
+                <span className="label">{dayShort(date)}</span>
+                <span className="display num day__num">{dayOfMonth(date)}</span>
+                {level && level.signals.length > 0 && (
                   <span
-                    className={`level-dot level-dot--${levels.get(date)!.level}`}
-                    title={`Fatigue ${levels.get(date)!.level}: ${levels.get(date)!.signals.length} signal(s)`}
-                    aria-label={`Fatigue ${levels.get(date)!.level}`}
+                    className={`level-dot level-dot--${level.level}`}
+                    title={`Fatigue ${level.level}: ${level.signals.length} signal(s)`}
+                    aria-label={`Fatigue ${level.level}`}
                   />
                 )}
-              </div>
+              </a>
               <div className="day__sessions">
                 {planned.length === 0 && movedAway.length === 0 && <span className="day__rest">Rest</span>}
                 {planned.map((s) => {
                   const t = templates[s.templateId]
-                  const inProgress = logged[s.id] && logged[s.id].finishedAt === undefined
-                  const status = inProgress && s.status === 'planned' ? 'in-progress' : s.status
-                  const props = {
-                    className: `chip chip--${t?.kind ?? 'gym'} chip--${status}`,
-                    title: `${s.slot.toUpperCase()} · ${t?.name} · ${status.replace('-', ' ')}`,
-                  }
+                  const kind = t?.kind ?? 'gym'
+                  const status = shownStatus(s, logged[s.id])
                   const content = (
                     <>
-                      <span className="chip__slot">{s.slot.toUpperCase()}</span>
-                      <span className="chip__name">{t?.name ?? 'Unknown'}</span>
+                      <span className="day-item__meta">
+                        <span className={`dot dot--${kind}`} />
+                        <span className="day-item__slot">{s.slot.toUpperCase()} </span>
+                        {SLOT_TIME[s.slot]}
+                      </span>
+                      <span className="day-item__name">{t?.name ?? 'Unknown'}</span>
                       {checks[s.id] && (
-                        <span className="chip__check" title="Checklist: readiness, meal / caffeine, results">
-                          ✓{checks[s.id].done}/3
+                        <span className="day-item__check label" title="Checklist: readiness, meal / caffeine, results">
+                          {checks[s.id].done}/3
                         </span>
                       )}
+                      <StatusMark status={status} showLabel={false} />
+                      {details[s.id] && <span className="day-item__detail">{details[s.id]}</span>}
                     </>
                   )
-                  return t?.kind === 'gym' || t?.kind === 'swim' || t?.kind === 'test' ? (
-                    <a key={s.id} {...props} href={href({ name: 'log', plannedSessionId: s.id })}>
-                      {content}
-                    </a>
-                  ) : (
-                    <div key={s.id} {...props}>
+                  const cls = `day-item day-item--${kind} day-item--${status}`
+                  return kind === 'mobility' ? (
+                    <div key={s.id} className={cls}>
                       {content}
                     </div>
+                  ) : (
+                    <a key={s.id} className={cls} href={href({ name: 'log', plannedSessionId: s.id })}>
+                      {content}
+                    </a>
                   )
                 })}
                 {movedAway.map((s) => (
-                  <span key={`ghost-${s.id}`} className="chip chip--ghost" title={`Moved to ${dayShort(s.date)} ${formatDayMonth(s.date)}`}>
-                    <span className="chip__slot">{(s.movedFromSlot ?? s.slot).toUpperCase()}</span>
-                    <span className="chip__name">
+                  <span key={`ghost-${s.id}`} className="day-item day-item--ghost">
+                    <span className="day-item__meta">{(s.movedFromSlot ?? s.slot).toUpperCase()}</span>
+                    <span className="day-item__name">
                       {templates[s.templateId]?.name ?? 'Session'} → {dayShort(s.date)}
                     </span>
                   </span>

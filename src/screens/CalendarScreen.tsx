@@ -11,6 +11,9 @@ import { useFatigue } from '../hooks/useFatigue'
 import { useTestChecklist } from '../hooks/useTestChecklist'
 import { blockRange, clampDate, weekDays, type CalendarView } from '../lib/calendar'
 import { dayShort, formatDayMonth, type IsoDate } from '../lib/dates'
+import { prescriptionLines } from '../lib/prescription'
+import { swimLines } from '../lib/swimPlan'
+import { batteryLine } from '../lib/testBattery'
 import { href } from '../routes'
 
 /** Views on offer in the switch. */
@@ -33,6 +36,21 @@ export function CalendarScreen({ view = 'week', date }: Props) {
   const range = blockRange(d.weeks)
   const anchor = range ? clampDate(date ?? d.today, range) : (date ?? d.today)
   const started = d.week.startDate <= d.today
+
+  // One line of contents per session for the laptop week grid.
+  const details: Record<string, string> = {}
+  for (const s of d.sessions) {
+    const t = d.templates[s.templateId]
+    if (t?.kind === 'swim') {
+      const lines = swimLines(s, d.templateSwimSets).filter((l) => !l.startsWith('+'))
+      details[s.id] = lines.length ? lines.join(' · ') : 'Sets not set yet'
+    } else if (t?.kind === 'test') {
+      details[s.id] = batteryLine(t.code)
+    } else if (t?.kind === 'gym') {
+      const n = prescriptionLines(s, d.templateExercises, d.exercises).length
+      details[s.id] = n ? `${n} exercise${n === 1 ? '' : 's'}` : 'Exercises not set yet'
+    }
+  }
 
   const unplanned = (
     <div className="button-row">
@@ -98,6 +116,7 @@ export function CalendarScreen({ view = 'week', date }: Props) {
             logged={d.logged}
             fatigue={fatigue?.days}
             checks={checks}
+            details={details}
           />
           {unplanned}
           {started && (
