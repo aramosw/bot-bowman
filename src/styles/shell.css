@@ -75,7 +75,7 @@
   z-index: 10;
   display: grid;
   grid-template-columns: repeat(3, minmax(0, 1fr));
-  padding: 6px 16px calc(6px + env(safe-area-inset-bottom));
+  padding: 6px max(16px, env(safe-area-inset-right)) calc(6px + env(safe-area-inset-bottom)) max(16px, env(safe-area-inset-left));
   background: color-mix(in srgb, var(--card) 90%, transparent);
   -webkit-backdrop-filter: blur(18px);
   backdrop-filter: blur(18px);
@@ -135,5 +135,19 @@
 
   .app--tabs {
     padding-bottom: 40px;
+  }
+}
+
+/* Phones held sideways: little height, so a slimmer tab bar with icon and word side by side. */
+@media (orientation: landscape) and (max-height: 500px) {
+  .tab-bar__link {
+    flex-direction: row;
+    gap: 8px;
+    min-height: 40px;
+    font-size: 13px;
+  }
+
+  .app--tabs {
+    padding-bottom: calc(72px + env(safe-area-inset-bottom));
   }
 }

@@ -945,3 +945,14 @@ a.month__cell:hover {
     color: var(--muted);
   }
 }
+
+/* Phones held sideways: a smaller title so the calendar isn't pushed off the short screen. */
+@media (orientation: landscape) and (max-height: 500px) {
+  .cal-head {
+    gap: 12px;
+  }
+
+  .cal-head__name {
+    font-size: 2.75rem;
+  }
+}

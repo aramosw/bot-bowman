@@ -51,7 +51,8 @@ code {
 .app {
   max-width: 1200px;
   margin: 0 auto;
-  padding: max(16px, env(safe-area-inset-top)) 20px 40px;
+  /* Clear the notch, which sits at the side when a phone is held sideways. */
+  padding: max(16px, env(safe-area-inset-top)) max(20px, env(safe-area-inset-right)) 40px max(20px, env(safe-area-inset-left));
 }
 
 .visually-hidden {
