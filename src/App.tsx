@@ -3,7 +3,7 @@ import { useAuth } from './hooks/useAuth'
 import { useSeed } from './hooks/useSeed'
 import { isFocusRoute, useRoute } from './routes'
 import { useSyncRunner } from './sync/useSync'
-import { Dashboard } from './screens/Dashboard'
+import { CalendarScreen } from './screens/CalendarScreen'
 import { GymLogger } from './screens/GymLogger'
 import { NewLogScreen } from './screens/NewLogScreen'
 import { NigglesScreen } from './screens/NigglesScreen'
@@ -49,10 +49,10 @@ export default function App() {
       screen = <NigglesScreen />
       break
     case 'calendar':
-      screen = <Dashboard date={route.date} />
+      screen = <CalendarScreen view={route.view} date={route.date} />
       break
     default:
-      screen = <Dashboard />
+      screen = <CalendarScreen />
   }
 
   return (

@@ -140,6 +140,11 @@ export function nextTestWeek(weeks: WeekPlan[], date: IsoDate): TestCountdown | 
 
 const TYPE_LABEL = { normal: 'Training', deload: 'Deload', test: 'Test week' } as const
 
+/** "Week 3 of 8 · Training" */
+export function weekMeta(week: WeekPlan, totalWeeks = 8): string {
+  return `Week ${week.weekNo} of ${totalWeeks} · ${TYPE_LABEL[week.type]}`
+}
+
 /** "Week 3/8 · Training" */
 export function weekLabel(week: WeekPlan, totalWeeks = 8): string {
   return `Week ${week.weekNo}/${totalWeeks} · ${TYPE_LABEL[week.type]}`

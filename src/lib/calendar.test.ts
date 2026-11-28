@@ -12,6 +12,7 @@ import {
   switchView,
   weekDays,
   weekLabel,
+  weekMeta,
 } from './calendar'
 
 const { weekPlans, plannedSessions } = buildSeed()
@@ -148,5 +149,6 @@ describe('nextTestWeek and labels', () => {
   it('labels weeks by number and type', () => {
     expect(weekLabel(weekPlans[4])).toBe('Week 4/8 · Deload')
     expect(weekLabel(weekPlans[0])).toBe('Week 0/8 · Test week')
+    expect(weekMeta(weekPlans[1])).toBe('Week 1 of 8 · Training')
   })
 })

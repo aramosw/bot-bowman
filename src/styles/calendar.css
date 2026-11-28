@@ -1,0 +1,153 @@
+/* Calendar: shared header, Day, Week and Month views. */
+.cal-head {
+  display: flex;
+  flex-direction: column;
+  gap: 18px;
+  margin: 4px 0 20px;
+}
+
+.cal-head__controls {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+}
+
+.segmented--inline {
+  display: inline-grid;
+  grid-auto-columns: auto;
+}
+
+a.segmented__button {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-height: 36px;
+  padding: 0 14px;
+  text-decoration: none;
+}
+
+.cal-head__steps {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  margin-left: auto;
+}
+
+.cal-head__today {
+  min-height: 40px;
+  padding: 0 14px;
+  font-size: 14px;
+}
+
+.cal-head__banner {
+  margin: 0;
+}
+
+.cal-head__title {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+
+.cal-head__name {
+  font-size: clamp(3.25rem, 14vw, 4rem);
+}
+
+.cal-head__sub {
+  font-family: var(--font-sans);
+  font-size: 1rem;
+  letter-spacing: 0;
+  color: var(--muted);
+}
+
+.cal-head__week {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  margin-top: -2px;
+}
+
+.cal-head__meta {
+  display: flex;
+  justify-content: space-between;
+  gap: 12px;
+  flex-wrap: wrap;
+}
+
+.label--ink {
+  color: var(--ink);
+}
+
+.block-strip {
+  display: grid;
+  gap: 4px;
+}
+
+.block-strip__week {
+  display: block;
+  padding: 6px 0;
+}
+
+.block-strip__week i {
+  display: block;
+  height: 4px;
+  border-radius: 2px;
+  background: var(--hair);
+}
+
+.block-strip__week--test i {
+  background: color-mix(in srgb, var(--test) 45%, var(--hair));
+}
+
+.block-strip__week--deload i {
+  background: color-mix(in srgb, var(--deload) 55%, var(--hair));
+}
+
+.block-strip__week.is-past i {
+  opacity: 0.55;
+}
+
+.block-strip__week--normal.is-past i {
+  background: var(--ink-2);
+  opacity: 0.35;
+}
+
+.block-strip__week.is-shown i {
+  background: var(--ink);
+  opacity: 1;
+}
+
+@media (min-width: 900px) {
+  .cal-head {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) auto;
+    align-items: end;
+    gap: 16px 24px;
+  }
+
+  .cal-head__controls {
+    grid-column: 2;
+    grid-row: 1;
+  }
+
+  .cal-head__banner {
+    grid-column: 1 / -1;
+    grid-row: 2;
+  }
+
+  .cal-head__title {
+    grid-column: 1;
+    grid-row: 1;
+  }
+
+  .cal-head__week {
+    grid-column: 1 / -1;
+    grid-row: 3;
+    margin-top: 0;
+  }
+
+  .cal-head__name {
+    font-size: 6rem;
+  }
+}
