@@ -6,8 +6,11 @@ import type { PlannedSession, TestResult } from '../db/types'
 import { jumpHeightCm, jumpPrecisionCm } from '../lib/jump'
 import { formatSwimTime } from '../lib/swimTime'
 import type { TestDef } from '../lib/testBattery'
+import { useMediaQuery } from '../hooks/useMediaQuery'
 import { lapTimes } from '../lib/testMetrics'
+import { Icon } from './Icon'
 import { NumberInput, TextInput, TimeInput } from './inputs'
+import { StatusMark } from './StatusMark'
 
 const FPS_KEY = 'bot-bowman.jumpFps'
 const defaultFps = () => Number(localStorage.getItem(FPS_KEY)) || 240
@@ -17,6 +20,16 @@ interface CardProps {
   def: TestDef
   /** This test's results, by attempt. */
   results: Map<number, TestResult>
+  /** Opened at first: tests with something entered, or the first test of an empty session. */
+  startOpen?: boolean
+}
+
+/** Cards start closed on the phone unless `startOpen`; on the laptop they all start open. */
+function useOpen(startOpen = false): [boolean, () => void] {
+  const wide = useMediaQuery('(min-width: 900px)')
+  const [choice, setChoice] = useState<boolean>()
+  const open = choice ?? (startOpen || wide)
+  return [open, () => setChoice(!open)]
 }
 
 /** Yes / No, tapping the chosen one again clears it (blank allowed). */
@@ -43,25 +56,57 @@ export function TestCard(props: CardProps) {
   return <LiftTestCard {...props} />
 }
 
-function CardHead({ def, done }: { def: TestDef; done: boolean }) {
+interface HeadProps {
+  def: TestDef
+  done: boolean
+  open: boolean
+  onToggle: () => void
+  /** The best time of several attempts, formatted. */
+  best?: string
+  /** Shown while closed, e.g. "1 of 3". */
+  progress?: string
+}
+
+/** The card's title row; tapping it opens or closes the card. */
+function CardHead({ def, done, open, onToggle, best, progress }: HeadProps) {
   return (
-    <div className="test-card__head">
-      <h2 className="test-card__title">{def.label}</h2>
-      {def.hint && <span className="muted">{def.hint}</span>}
-      {done && <span className="test-card__tick" aria-label="entered">✓</span>}
-    </div>
+    <h2 className="test-card__heading">
+      <button className="test-card__head" aria-expanded={open} onClick={onToggle}>
+        <span className="test-card__name">
+          <span className="label test-card__title">
+            {def.label}
+            {def.attempts > 1 && ` · ${def.attempts} reps`}
+          </span>
+          {def.hint && <span className="muted test-card__hint">{def.hint}</span>}
+        </span>
+        <span className="test-card__end">
+          {best !== undefined && (
+            <>
+              <span className="label">Best</span>
+              <span className="display num test-card__best">{best}</span>
+            </>
+          )}
+          {done ? <StatusMark status="done" showLabel={false} /> : !open && progress && <span className="muted">{progress}</span>}
+          <Icon name={open ? 'chevronDown' : 'chevronRight'} size={16} />
+        </span>
+      </button>
+    </h2>
   )
 }
 
-function SwimTestCard({ planned, def, results }: CardProps) {
+function SwimTestCard({ planned, def, results, startOpen }: CardProps) {
+  const [open, toggle] = useOpen(startOpen)
   const attempts = Array.from({ length: def.attempts }, (_, i) => i + 1)
-  const done = attempts.every((a) => results.get(a)?.value !== undefined)
+  const times = attempts.map((a) => results.get(a)?.value).filter((v): v is number => v !== undefined)
+  const done = times.length === attempts.length
+  const best = def.attempts > 1 && times.length ? formatSwimTime(Math.min(...times)) : undefined
   return (
     <li className={`card test-card${done ? ' test-card--done' : ''}`}>
-      <CardHead def={def} done={done} />
-      {attempts.map((attempt) => (
-        <SwimAttempt key={attempt} planned={planned} def={def} attempt={attempt} result={results.get(attempt)} />
-      ))}
+      <CardHead def={def} done={done} open={open} onToggle={toggle} best={best} progress={`${times.length} of ${attempts.length}`} />
+      {open &&
+        attempts.map((attempt) => (
+          <SwimAttempt key={attempt} planned={planned} def={def} attempt={attempt} result={results.get(attempt)} />
+        ))}
     </li>
   )
 }
@@ -149,7 +194,8 @@ function SwimAttempt({ planned, def, attempt, result }: { planned: PlannedSessio
   )
 }
 
-function JumpTestCard({ planned, def, results }: CardProps) {
+function JumpTestCard({ planned, def, results, startOpen }: CardProps) {
+  const [open, toggle] = useOpen(startOpen)
   const result = results.get(1)
   const [frameMode, setFrameMode] = useState(result?.frames !== undefined)
   const fps = result?.fps ?? defaultFps()
@@ -159,49 +205,51 @@ function JumpTestCard({ planned, def, results }: CardProps) {
 
   return (
     <li className={`card test-card${result?.value !== undefined ? ' test-card--done' : ''}`}>
-      <CardHead def={def} done={result?.value !== undefined} />
-      <div className="test-grid">
-        {frameMode ? (
-          <>
+      <CardHead def={def} done={result?.value !== undefined} open={open} onToggle={toggle} />
+      {open && (
+        <div className="test-grid">
+          {frameMode ? (
+            <>
+              <label className="field">
+                <span>Frames</span>
+                <NumberInput label={`${def.label} frames`} value={result?.frames} onChange={(frames) => fromFrames(frames, fps)} />
+              </label>
+              <label className="field">
+                <span>fps</span>
+                <NumberInput
+                  label={`${def.label} fps`}
+                  value={fps}
+                  onChange={(next) => {
+                    if (!next) return
+                    localStorage.setItem(FPS_KEY, String(next))
+                    void fromFrames(result?.frames, next)
+                  }}
+                />
+              </label>
+              <div className="field">
+                <span>Height</span>
+                <output className="test-output" aria-label={`${def.label} height`}>
+                  {result?.value !== undefined ? `${result.value} cm` : '–'}
+                  {result?.precision !== undefined && result.frames !== undefined && (
+                    <small className="muted"> ±{result.precision}</small>
+                  )}
+                </output>
+              </div>
+            </>
+          ) : (
             <label className="field">
-              <span>Frames</span>
-              <NumberInput label={`${def.label} frames`} value={result?.frames} onChange={(frames) => fromFrames(frames, fps)} />
-            </label>
-            <label className="field">
-              <span>fps</span>
+              <span>cm</span>
               <NumberInput
-                label={`${def.label} fps`}
-                value={fps}
-                onChange={(next) => {
-                  if (!next) return
-                  localStorage.setItem(FPS_KEY, String(next))
-                  void fromFrames(result?.frames, next)
-                }}
+                decimal
+                label={`${def.label} cm`}
+                value={result?.value}
+                onChange={(value) => save({ value, source: 'manual', precision: 1, frames: undefined, fps: undefined })}
               />
             </label>
-            <div className="field">
-              <span>Height</span>
-              <output className="test-output" aria-label={`${def.label} height`}>
-                {result?.value !== undefined ? `${result.value} cm` : '–'}
-                {result?.precision !== undefined && result.frames !== undefined && (
-                  <small className="muted"> ±{result.precision}</small>
-                )}
-              </output>
-            </div>
-          </>
-        ) : (
-          <label className="field">
-            <span>cm</span>
-            <NumberInput
-              decimal
-              label={`${def.label} cm`}
-              value={result?.value}
-              onChange={(value) => save({ value, source: 'manual', precision: 1, frames: undefined, fps: undefined })}
-            />
-          </label>
-        )}
-      </div>
-      {def.frames && (
+          )}
+        </div>
+      )}
+      {open && def.frames && (
         <button className="link-button" onClick={() => setFrameMode(!frameMode)}>
           {frameMode ? 'Enter centimetres instead' : 'Enter frames @ fps instead'}
         </button>
@@ -210,34 +258,37 @@ function JumpTestCard({ planned, def, results }: CardProps) {
   )
 }
 
-function LiftTestCard({ planned, def, results }: CardProps) {
+function LiftTestCard({ planned, def, results, startOpen }: CardProps) {
+  const [open, toggle] = useOpen(startOpen)
   const result = results.get(1)
   const save = (changes: Partial<TestResult>) => saveTestResult(planned, def.key, 1, changes)
   return (
     <li className={`card test-card${result?.reps !== undefined ? ' test-card--done' : ''}`}>
-      <CardHead def={def} done={result?.reps !== undefined} />
-      <div className="test-grid">
-        <label className="field">
-          <span>{def.bodyweight ? 'Added kg' : 'kg'}</span>
-          <NumberInput
-            decimal
-            label={`${def.label} ${def.bodyweight ? 'added kg' : 'kg'}`}
-            placeholder={def.bodyweight ? 'BW' : undefined}
-            value={result?.weight}
-            onChange={(weight) => save({ weight })}
-          />
-        </label>
-        <label className="field">
-          <span>Reps</span>
-          <NumberInput label={`${def.label} reps`} value={result?.reps} onChange={(reps) => save({ reps })} />
-        </label>
-        {!def.bodyweight && (
+      <CardHead def={def} done={result?.reps !== undefined} open={open} onToggle={toggle} />
+      {open && (
+        <div className="test-grid">
           <label className="field">
-            <span>RIR</span>
-            <NumberInput decimal label={`${def.label} RIR`} value={result?.rir} onChange={(rir) => save({ rir })} />
+            <span>{def.bodyweight ? 'Added kg' : 'kg'}</span>
+            <NumberInput
+              decimal
+              label={`${def.label} ${def.bodyweight ? 'added kg' : 'kg'}`}
+              placeholder={def.bodyweight ? 'BW' : undefined}
+              value={result?.weight}
+              onChange={(weight) => save({ weight })}
+            />
           </label>
-        )}
-      </div>
+          <label className="field">
+            <span>Reps</span>
+            <NumberInput label={`${def.label} reps`} value={result?.reps} onChange={(reps) => save({ reps })} />
+          </label>
+          {!def.bodyweight && (
+            <label className="field">
+              <span>RIR</span>
+              <NumberInput decimal label={`${def.label} RIR`} value={result?.rir} onChange={(rir) => save({ rir })} />
+            </label>
+          )}
+        </div>
+      )}
     </li>
   )
 }

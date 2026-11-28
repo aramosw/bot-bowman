@@ -1,14 +1,20 @@
 import { useLiveQuery } from 'dexie-react-hooks'
+import type { ReactNode } from 'react'
+import { Icon } from '../components/Icon'
+import { SLOT_TIME } from '../components/kinds'
 import { MovePanel } from '../components/MovePanel'
+import { StatusMark } from '../components/StatusMark'
 import { TextInput } from '../components/inputs'
 import { TestCard, YesNo } from '../components/TestCards'
 import { TestMetrics } from '../components/TestMetrics'
 import { db } from '../db/db'
+import { readinessId } from '../db/readiness'
 import { finishTest, saveTestSession, testSessionIdFor } from '../db/testing'
 import type { PlannedSession, TestResult, TestSession } from '../db/types'
 import { useTestWeek } from '../hooks/useTestWeek'
 import { dayShort, formatDayMonth } from '../lib/dates'
 import { testsFor } from '../lib/testBattery'
+import { testChecklist } from '../lib/testChecklist'
 import { weekMetrics } from '../lib/testMetrics'
 import { href, navigate } from '../routes'
 
@@ -16,7 +22,10 @@ import { href, navigate } from '../routes'
 export function TestEntry({ planned }: { planned: PlannedSession }) {
   const template = useLiveQuery(() => db.sessionTemplates.get(planned.templateId), [planned.templateId], null)
   const week = useTestWeek(planned.weekPlanId)
-  if (template === null || !week) return <p className="muted">Loading…</p>
+  const weekPlan = useLiveQuery(() => db.weekPlans.get(planned.weekPlanId), [planned.weekPlanId])
+  const sessionDate = week?.sessions.find((s) => s.id === testSessionIdFor(planned.id))?.date ?? planned.date
+  const readiness = useLiveQuery(() => db.readiness.get(readinessId(sessionDate)), [sessionDate], null)
+  if (template === null || !week || readiness === null) return <p className="muted">Loading…</p>
 
   const session = week.sessions.find((s) => s.id === testSessionIdFor(planned.id))
   const results = week.results.filter((r) => r.testSessionId === session?.id)
@@ -30,45 +39,66 @@ export function TestEntry({ planned }: { planned: PlannedSession }) {
     byTest.get(r.testKey)!.set(r.attempt, r)
   }
 
+  const check = testChecklist(code, session, results, readiness)
+  const defs = testsFor(code)
+  const anyStarted = results.length > 0
+
   async function save() {
     await finishTest(planned)
-    navigate({ name: 'home' })
+    navigate({ name: 'calendar', view: 'day', date: planned.date })
   }
 
   return (
-    <section className="logger test-entry">
-      <a className="link-button" href={href({ name: 'home' })}>
-        ‹ Week
+    <section className="logger logger--wide test-entry">
+      <a className="back-link label" href={href({ name: 'calendar', view: 'day', date: planned.date })}>
+        <Icon name="chevronLeft" size={16} />
+        {dayShort(planned.date)} {formatDayMonth(planned.date)}
       </a>
-      <div className="logger__head">
-        <div>
-          <h1 className="screen-title">{template?.name ?? 'Test session'}</h1>
-          <p className="muted">
-            {dayShort(date)} {formatDayMonth(date)} · {planned.slot.toUpperCase()} ·{' '}
-            <a className="link-button" href={href({ name: 'tests', weekPlanId: planned.weekPlanId })}>
-              Week results
+      <header className="logger__head">
+        <p className="label logger__kicker">
+          {weekPlan ? `Test week ${weekPlan.weekNo} · ` : ''}
+          {planned.slot.toUpperCase()} · {SLOT_TIME[planned.slot]}
+          {date !== planned.date && ` · done ${dayShort(date)} ${formatDayMonth(date)}`}
+          <StatusMark status={planned.status} />
+        </p>
+        <h1 className="screen-title">{template?.name ?? 'Test session'}</h1>
+        <ul className="plain-list check-pills" aria-label="Checklist">
+          <CheckPill done={check.readiness}>Readiness</CheckPill>
+          <CheckPill done={check.mealCaffeine}>Meal / caffeine</CheckPill>
+          <CheckPill done={check.results} test>
+            Results {check.entered} of {check.total}
+          </CheckPill>
+          <li>
+            <a className="pill check-pills__link" href={href({ name: 'tests', weekPlanId: planned.weekPlanId })}>
+              Week results <Icon name="arrowRight" size={14} />
             </a>
-          </p>
-        </div>
-        <span className={`status-chip status-chip--${planned.status}`}>{planned.status}</span>
-      </div>
+          </li>
+        </ul>
+      </header>
       <MovePanel planned={planned} />
 
-      <Conditions planned={planned} session={session} date={date} />
-
-      <ol className="plain-list">
-        {testsFor(code).map((def) => (
-          <TestCard key={def.key} planned={planned} def={def} results={byTest.get(def.key) ?? new Map()} />
-        ))}
-      </ol>
-
-      <TestMetrics metrics={weekMetrics(week.results)} codes={[code]} />
-
-      <p className="muted test-entry__blank">Leave blank anything you couldn&apos;t measure.</p>
-      <div className="button-row">
-        <button className="button button--primary" onClick={save}>
-          {finished ? 'Done' : 'Save results'}
-        </button>
+      <div className="logger__layout">
+        <div className="logger__main">
+          <ol className="plain-list logger__list test-entry__cards">
+            {defs.map((def, i) => (
+              <TestCard
+                key={def.key}
+                planned={planned}
+                def={def}
+                results={byTest.get(def.key) ?? new Map()}
+                startOpen={byTest.has(def.key) || (!anyStarted && i === 0)}
+              />
+            ))}
+          </ol>
+          <p className="muted test-entry__blank">Leave blank anything you couldn&apos;t measure. Values save as you type.</p>
+        </div>
+        <aside className="logger__side test-entry__side">
+          <Conditions planned={planned} session={session} date={date} />
+          <TestMetrics metrics={weekMetrics(week.results)} codes={[code]} />
+          <button className="button button--primary test-entry__save" onClick={save}>
+            {finished ? 'Done' : 'Save results'}
+          </button>
+        </aside>
       </div>
     </section>
   )
@@ -80,7 +110,7 @@ function Conditions({ planned, session, date }: { planned: PlannedSession; sessi
 
   return (
     <section className="card test-conditions" aria-label="Conditions">
-      <h2 className="test-card__title">Conditions</h2>
+      <h2 className="label">Conditions</h2>
       <label className="field">
         <span>Date{date !== planned.date ? ` (planned ${formatDayMonth(planned.date)})` : ''}</span>
         <input
@@ -106,5 +136,15 @@ function Conditions({ planned, session, date }: { planned: PlannedSession; sessi
         <TextInput label="Test notes" value={session?.notes} onChange={(notes) => save({ notes })} />
       </label>
     </section>
+  )
+}
+
+function CheckPill({ done, test, children }: { done: boolean; test?: boolean; children: ReactNode }) {
+  return (
+    <li className={`pill check-pill${done ? ' check-pill--done' : ''}${test ? ' check-pill--test' : ''}`}>
+      {done ? <Icon name="check" size={14} /> : <i className="check-pill__ring" aria-hidden="true" />}
+      {children}
+      <span className="visually-hidden">{done ? ' (done)' : ' (to do)'}</span>
+    </li>
   )
 }

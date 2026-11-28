@@ -52,7 +52,7 @@ export function TestMetrics({ metrics, codes }: { metrics: WeekMetrics; codes: s
 
   return (
     <section className="card test-metrics" aria-label="Derived metrics">
-      <h2 className="test-card__title">Derived metrics</h2>
+      <h2 className="label">Derived</h2>
       <dl className="metrics">
         {show('T1') && (
           <>

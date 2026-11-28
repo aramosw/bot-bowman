@@ -1,4 +1,6 @@
 import { useLiveQuery } from 'dexie-react-hooks'
+import { Icon } from '../components/Icon'
+import { StatusMark } from '../components/StatusMark'
 import { TestMetrics } from '../components/TestMetrics'
 import { db } from '../db/db'
 import { readinessId } from '../db/readiness'
@@ -28,14 +30,15 @@ export function TestWeekScreen({ weekPlanId }: { weekPlanId: string }) {
 
   return (
     <section className="test-week">
-      <a className="link-button" href={href({ name: 'home' })}>
-        ‹ Week
+      <a className="back-link label" href={href({ name: 'calendar', view: 'week', date: week.startDate })}>
+        <Icon name="chevronLeft" size={16} />
+        Week {week.weekNo}
       </a>
-      <h1 className="screen-title">Test results</h1>
-      <p className="muted">
+      <p className="label">
         {weekLabel(week)}
         {week.notes ? ` · ${week.notes}` : ''}
       </p>
+      <h1 className="screen-title">Test results</h1>
 
       <TestMetrics metrics={weekMetrics(data.results)} codes={['T1', 'T3', 'T4']} />
 
@@ -77,13 +80,18 @@ function SessionSummary(props: {
   ].filter(Boolean)
 
   return (
-    <li className="card test-card">
-      <div className="test-card__head">
-        <h2 className="test-card__title">{template.name}</h2>
-        <span className="muted">
-          {dayShort(date)} {formatDayMonth(date)}
+    <li className="card test-summary">
+      <div className="test-summary__head">
+        <span className="kind-tile kind-tile--test">
+          <Icon name="stopwatch" />
         </span>
-        <span className={`status-chip status-chip--${planned.status}`}>{planned.status}</span>
+        <span className="test-summary__name">
+          <h2 className="display">{template.name}</h2>
+          <span className="label">
+            {dayShort(date)} {formatDayMonth(date)}
+          </span>
+        </span>
+        <StatusMark status={planned.status} />
       </div>
       {conditions.length > 0 && <p className="muted test-week__conditions">{conditions.join(' · ')}</p>}
       {session?.notes && <p className="test-week__conditions">{session.notes}</p>}
@@ -95,7 +103,7 @@ function SessionSummary(props: {
           </div>
         ))}
       </dl>
-      <a className="link-button" href={href({ name: 'log', plannedSessionId: planned.id })}>
+      <a className="button test-summary__edit" href={href({ name: 'log', plannedSessionId: planned.id })}>
         {session ? 'Edit results' : 'Enter results'}
       </a>
     </li>
