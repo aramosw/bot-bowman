@@ -1,9 +1,10 @@
 import { useLiveQuery } from 'dexie-react-hooks'
 import { useMemo } from 'react'
 import { db } from '../db/db'
-import type { Exercise, LoggedState, SessionTemplate } from '../db/types'
+import type { Exercise, SessionTemplate } from '../db/types'
 import { nextTestWeek, resolveWeek, weekEnd } from '../lib/calendar'
 import { appToday } from '../lib/clock'
+import { loggedByPlanned } from '../lib/status'
 import { addDays, type IsoDate } from '../lib/dates'
 import { href } from '../routes'
 
@@ -34,12 +35,7 @@ export function useDashboard(anchor?: IsoDate) {
     [week?.id],
   )
   /** Logged sessions and test results, keyed by planned session id. */
-  const logged = useMemo(() => {
-    const map: Record<string, LoggedState> = {}
-    for (const s of loggedList ?? []) if (s.plannedSessionId) map[s.plannedSessionId] = s
-    for (const t of testList ?? []) map[t.plannedSessionId] = t
-    return map
-  }, [loggedList, testList])
+  const logged = useMemo(() => loggedByPlanned(loggedList ?? [], testList ?? []), [loggedList, testList])
 
   const templates = useMemo(() => {
     const map: Record<string, SessionTemplate> = {}

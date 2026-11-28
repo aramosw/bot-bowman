@@ -84,3 +84,14 @@ export type ShownStatus = SessionStatus | 'in-progress'
 export function shownStatus(planned: PlannedSession, logged?: LoggedState): ShownStatus {
   return logged && logged.finishedAt === undefined && planned.status === 'planned' ? 'in-progress' : planned.status
 }
+
+/** Logged sessions and test results, keyed by the planned session they belong to. */
+export function loggedByPlanned(
+  sessions: Array<LoggedState & { plannedSessionId?: string }>,
+  tests: Array<LoggedState & { plannedSessionId: string }>,
+): Record<string, LoggedState> {
+  const map: Record<string, LoggedState> = {}
+  for (const s of sessions) if (s.plannedSessionId) map[s.plannedSessionId] = s
+  for (const t of tests) map[t.plannedSessionId] = t
+  return map
+}

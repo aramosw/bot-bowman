@@ -2,22 +2,24 @@ import { CalendarHeader } from '../components/CalendarHeader'
 import { DaySessions } from '../components/DaySessions'
 import { FatiguePanel } from '../components/FatiguePanel'
 import { LoadPanel } from '../components/LoadPanel'
+import { MonthView } from '../components/MonthView'
 import { ReadinessCard } from '../components/ReadinessCard'
 import { ReadinessPrompt } from '../components/ReadinessPrompt'
 import { TestChecklist } from '../components/TestChecklist'
 import { WeekView } from '../components/WeekView'
 import { useDashboard } from '../hooks/useDashboard'
 import { useFatigue } from '../hooks/useFatigue'
+import { useMonth } from '../hooks/useMonth'
 import { useTestChecklist } from '../hooks/useTestChecklist'
 import { blockRange, clampDate, weekDays, type CalendarView } from '../lib/calendar'
-import { dayShort, formatDayMonth, type IsoDate } from '../lib/dates'
+import { dayShort, formatDayMonth, monthOf, type IsoDate } from '../lib/dates'
 import { prescriptionLines } from '../lib/prescription'
 import { swimLines } from '../lib/swimPlan'
 import { batteryLine } from '../lib/testBattery'
 import { href } from '../routes'
 
 /** Views on offer in the switch. */
-const VIEWS: CalendarView[] = ['day', 'week']
+const VIEWS: CalendarView[] = ['day', 'week', 'month']
 
 interface Props {
   view?: CalendarView
@@ -28,13 +30,14 @@ interface Props {
 /** The calendar (S1): Day, Week and Month views of the block with shared navigation. Opens on this week. */
 export function CalendarScreen({ view = 'week', date }: Props) {
   const d = useDashboard(date)
-  const fatigue = useFatigue(d.week ? weekDays(d.week) : [], d.today)
-  const checks = useTestChecklist(d.week, d.sessions, d.templates)
-
-  if (d.loading || !d.week) return <p className="muted">Loading…</p>
-  const shown = VIEWS.includes(view) ? view : 'week'
   const range = blockRange(d.weeks)
   const anchor = range ? clampDate(date ?? d.today, range) : (date ?? d.today)
+  const shown = VIEWS.includes(view) ? view : 'week'
+  const fatigue = useFatigue(d.week ? weekDays(d.week) : [], d.today)
+  const checks = useTestChecklist(d.week, d.sessions, d.templates)
+  const month = useMonth(shown === 'month' ? monthOf(anchor) : undefined, d.weeks)
+
+  if (d.loading || !d.week) return <p className="muted">Loading…</p>
   const started = d.week.startDate <= d.today
 
   // One line of contents per session for the laptop week grid.
@@ -89,6 +92,22 @@ export function CalendarScreen({ view = 'week', date }: Props) {
           {unplanned}
         </div>
       )}
+
+      {shown === 'month' &&
+        (month ? (
+          <MonthView
+            month={monthOf(anchor)}
+            today={d.today}
+            rows={month.rows}
+            weeks={d.weeks}
+            range={range}
+            byDate={month.byDate}
+            templates={d.templates}
+            logged={month.logged}
+          />
+        ) : (
+          <p className="muted">Loading…</p>
+        ))}
 
       {shown === 'week' && (
         <>

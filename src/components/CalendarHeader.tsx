@@ -69,8 +69,10 @@ export function CalendarHeader({ view, date, today, views, weeks, block, week, p
     title = `Week ${week?.weekNo ?? ''}`
   } else {
     const inMonth = weeks.filter((w) => monthOf(w.startDate) === monthOf(date) || monthOf(weekEnd(w)) === monthOf(date))
-    const nos = inMonth.map((w) => w.weekNo)
-    kicker = [block?.name, nos.length ? `Weeks ${Math.min(...nos)}–${Math.max(...nos)}` : undefined].filter(Boolean).join(' · ')
+    const lo = Math.min(...inMonth.map((w) => w.weekNo))
+    const hi = Math.max(...inMonth.map((w) => w.weekNo))
+    const span = inMonth.length === 0 ? undefined : lo === hi ? `Week ${lo}` : `Weeks ${lo}–${hi}`
+    kicker = [block?.name, span].filter(Boolean).join(' · ')
     title = monthName(monthOf(date))
     sub = String(yearOf(date))
   }
