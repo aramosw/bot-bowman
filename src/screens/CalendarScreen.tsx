@@ -1,3 +1,4 @@
+import { useRef } from 'react'
 import { CalendarHeader } from '../components/CalendarHeader'
 import { DaySessions } from '../components/DaySessions'
 import { FatiguePanel } from '../components/FatiguePanel'
@@ -10,8 +11,9 @@ import { WeekView } from '../components/WeekView'
 import { useDashboard } from '../hooks/useDashboard'
 import { useFatigue } from '../hooks/useFatigue'
 import { useMonth } from '../hooks/useMonth'
+import { usePeriodMotion } from '../hooks/usePeriodMotion'
 import { useTestChecklist } from '../hooks/useTestChecklist'
-import { blockRange, clampDate, weekDays, type CalendarView } from '../lib/calendar'
+import { blockRange, clampDate, periodStart, weekDays, type CalendarView } from '../lib/calendar'
 import { dayShort, formatDayMonth, monthOf, type IsoDate } from '../lib/dates'
 import { prescriptionLines } from '../lib/prescription'
 import { swimLines } from '../lib/swimPlan'
@@ -36,6 +38,8 @@ export function CalendarScreen({ view = 'week', date }: Props) {
   const fatigue = useFatigue(d.week ? weekDays(d.week) : [], d.today)
   const checks = useTestChecklist(d.week, d.sessions, d.templates)
   const month = useMonth(shown === 'month' ? monthOf(anchor) : undefined, d.weeks)
+  const body = useRef<HTMLDivElement>(null)
+  usePeriodMotion(body, shown, periodStart(shown, anchor))
 
   if (d.loading || !d.week) return <p className="muted">Loading…</p>
 
@@ -83,54 +87,13 @@ export function CalendarScreen({ view = 'week', date }: Props) {
         position={d.position}
       />
 
-      {shown === 'day' && (
-        <div className="cal-layout">
-          <div className="cal-layout__main">
-            <DaySessions
-              date={anchor}
-              title="Sessions"
-              sessions={d.sessions}
-              templates={d.templates}
-              templateExercises={d.templateExercises}
-              templateSwimSets={d.templateSwimSets}
-              exercises={d.exercises}
-              logged={d.logged}
-            />
-            {unplanned}
-          </div>
-          <aside className="cal-layout__rail" aria-label="Readiness, fatigue and load">
-            <ReadinessCard date={anchor} today={d.today} fatigue={fatigue?.days.find((f) => f.date === anchor)} />
-            {panels}
-          </aside>
-        </div>
-      )}
-
-      {shown === 'month' &&
-        (month ? (
-          <MonthView
-            month={monthOf(anchor)}
-            today={d.today}
-            rows={month.rows}
-            weeks={d.weeks}
-            range={range}
-            byDate={month.byDate}
-            templates={d.templates}
-            logged={month.logged}
-          />
-        ) : (
-          <p className="muted">Loading…</p>
-        ))}
-
-      {shown === 'week' && (
-        <div className="cal-layout">
-          <div className="cal-layout__main">
-            {d.week.type === 'test' && checks && (
-              <TestChecklist weekPlanId={d.week.id} sessions={d.sessions} templates={d.templates} checks={checks} logged={d.logged} />
-            )}
-            {d.isCurrentWeek && d.position === 'within' && (
+      <div className="cal-body" ref={body}>
+        {shown === 'day' && (
+          <div className="cal-layout">
+            <div className="cal-layout__main">
               <DaySessions
-                date={d.today}
-                title={`Today · ${dayShort(d.today)} ${formatDayMonth(d.today)}`}
+                date={anchor}
+                title="Sessions"
                 sessions={d.sessions}
                 templates={d.templates}
                 templateExercises={d.templateExercises}
@@ -138,25 +101,68 @@ export function CalendarScreen({ view = 'week', date }: Props) {
                 exercises={d.exercises}
                 logged={d.logged}
               />
-            )}
-            <WeekView
-              week={d.week}
-              sessions={d.sessions}
-              templates={d.templates}
-              today={d.today}
-              logged={d.logged}
-              fatigue={fatigue?.days}
-              checks={checks}
-              details={details}
-            />
-            {unplanned}
+              {unplanned}
+            </div>
+            <aside className="cal-layout__rail" aria-label="Readiness, fatigue and load">
+              <ReadinessCard date={anchor} today={d.today} fatigue={fatigue?.days.find((f) => f.date === anchor)} />
+              {panels}
+            </aside>
           </div>
-          <aside className="cal-layout__rail" aria-label="This week">
-            {d.isCurrentWeek && <ReadinessPrompt date={d.today} />}
-            {panels}
-          </aside>
-        </div>
-      )}
+        )}
+
+        {shown === 'month' &&
+          (month ? (
+            <MonthView
+              month={monthOf(anchor)}
+              today={d.today}
+              rows={month.rows}
+              weeks={d.weeks}
+              range={range}
+              byDate={month.byDate}
+              templates={d.templates}
+              logged={month.logged}
+            />
+          ) : (
+            <p className="muted">Loading…</p>
+          ))}
+
+        {shown === 'week' && (
+          <div className="cal-layout">
+            <div className="cal-layout__main">
+              {d.week.type === 'test' && checks && (
+                <TestChecklist weekPlanId={d.week.id} sessions={d.sessions} templates={d.templates} checks={checks} logged={d.logged} />
+              )}
+              {d.isCurrentWeek && d.position === 'within' && (
+                <DaySessions
+                  date={d.today}
+                  title={`Today · ${dayShort(d.today)} ${formatDayMonth(d.today)}`}
+                  sessions={d.sessions}
+                  templates={d.templates}
+                  templateExercises={d.templateExercises}
+                  templateSwimSets={d.templateSwimSets}
+                  exercises={d.exercises}
+                  logged={d.logged}
+                />
+              )}
+              <WeekView
+                week={d.week}
+                sessions={d.sessions}
+                templates={d.templates}
+                today={d.today}
+                logged={d.logged}
+                fatigue={fatigue?.days}
+                checks={checks}
+                details={details}
+              />
+              {unplanned}
+            </div>
+            <aside className="cal-layout__rail" aria-label="This week">
+              {d.isCurrentWeek && <ReadinessPrompt date={d.today} />}
+              {panels}
+            </aside>
+          </div>
+        )}
+      </div>
     </>
   )
 }

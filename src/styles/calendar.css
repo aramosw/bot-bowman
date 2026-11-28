@@ -1,16 +1,32 @@
 /* Calendar: shared header, Day, Week and Month views. */
-.cal-head {
-  display: flex;
-  flex-direction: column;
-  gap: 18px;
-  margin: 4px 0 20px;
-}
 
-.cal-head__controls {
+/* The view switch and step arrows stay at the top while the view below scrolls and changes. */
+.cal-bar {
+  position: sticky;
+  top: 0;
+  z-index: 6;
   display: flex;
   align-items: center;
   justify-content: space-between;
   gap: 8px;
+  margin: 0 -8px;
+  padding: 8px;
+  border-radius: 0 0 var(--radius) var(--radius);
+  background: color-mix(in srgb, var(--paper) 88%, transparent);
+  -webkit-backdrop-filter: blur(14px);
+  backdrop-filter: blur(14px);
+}
+
+.cal-head {
+  display: flex;
+  flex-direction: column;
+  gap: 18px;
+  margin: 10px 0 20px;
+}
+
+/* What changes when the view or period changes; it slides or fades in (see CalendarScreen). */
+.cal-body {
+  min-width: 0;
 }
 
 .segmented--inline {
@@ -119,31 +135,7 @@ a.segmented__button {
 }
 
 @media (min-width: 900px) {
-  .cal-head {
-    display: grid;
-    grid-template-columns: minmax(0, 1fr) auto;
-    align-items: end;
-    gap: 16px 24px;
-  }
-
-  .cal-head__controls {
-    grid-column: 2;
-    grid-row: 1;
-  }
-
-  .cal-head__banner {
-    grid-column: 1 / -1;
-    grid-row: 2;
-  }
-
-  .cal-head__title {
-    grid-column: 1;
-    grid-row: 1;
-  }
-
   .cal-head__week {
-    grid-column: 1 / -1;
-    grid-row: 3;
     margin-top: 0;
   }
 
