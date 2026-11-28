@@ -1,4 +1,4 @@
-import { AppBar } from './components/AppBar'
+import { AppBar, isFocusRoute } from './components/AppBar'
 import { useAuth } from './hooks/useAuth'
 import { useSeed } from './hooks/useSeed'
 import { useRoute } from './routes'
@@ -53,7 +53,7 @@ export default function App() {
   }
 
   return (
-    <main className="app">
+    <main className={`app${isFocusRoute(route) ? '' : ' app--tabs'}`}>
       <AppBar route={route} />
       {seedError ? <p className="banner">Couldn&apos;t load the plan: {seedError}</p> : screen}
     </main>

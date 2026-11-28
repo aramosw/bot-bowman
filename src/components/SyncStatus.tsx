@@ -40,15 +40,29 @@ export function SyncStatus() {
   )
 }
 
-/** Small dot in the app bar, linking to Settings. */
+function shortLabel(state: SyncState, pending: number): string {
+  switch (state.phase) {
+    case 'syncing':
+      return 'Syncing'
+    case 'offline':
+      return 'Offline'
+    case 'error':
+      return 'Sync failed'
+    default:
+      return pending > 0 ? `${pending} waiting` : 'Synced'
+  }
+}
+
+/** Dot and one word in the app bar, linking to Settings. */
 export function SyncDot() {
   const state = useSyncState()
   const pending = useLiveQuery(() => db.outbox.count(), []) ?? 0
   if (state.phase === 'off') return null
   const phase = state.phase === 'idle' && pending > 0 ? 'pending' : state.phase
   return (
-    <a className="sync-link" href={href({ name: 'settings' })} title={describe(state, pending)} aria-label={describe(state, pending)}>
+    <a className="sync-link label" href={href({ name: 'settings' })} title={describe(state, pending)} aria-label={describe(state, pending)}>
       <span className={`sync-dot sync-dot--${phase}`} />
+      {shortLabel(state, pending)}
     </a>
   )
 }
