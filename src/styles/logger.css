@@ -228,9 +228,10 @@
     align-items: start;
   }
 
+  /* Just under the pinned app bar. */
   .logger__side {
     position: sticky;
-    top: 16px;
+    top: calc(var(--app-bar-h, 0px) + 16px);
   }
 
   .logger__side .finish {
