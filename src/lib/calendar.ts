@@ -1,6 +1,77 @@
 // Pure calendar queries over the block's weeks and planned sessions.
 import type { PlannedSession, Slot, WeekPlan } from '../db/types'
-import { addDays, daysBetween, type IsoDate } from './dates'
+import {
+  addDays,
+  addMonths,
+  daysBetween,
+  firstOfMonth,
+  lastOfMonth,
+  mondayOf,
+  monthOf,
+  type IsoDate,
+  type IsoMonth,
+} from './dates'
+
+/** The calendar's three views; each shows the period (day, week, month) around a date. */
+export type CalendarView = 'day' | 'week' | 'month'
+
+export interface DateRange {
+  start: IsoDate
+  end: IsoDate
+}
+
+/** Week 0's Monday to the last week's Sunday. */
+export function blockRange(weeks: WeekPlan[]): DateRange | undefined {
+  const sorted = sortWeeks(weeks)
+  if (sorted.length === 0) return undefined
+  return { start: sorted[0].startDate, end: weekEnd(sorted[sorted.length - 1]) }
+}
+
+export function clampDate(date: IsoDate, range: DateRange): IsoDate {
+  return date < range.start ? range.start : date > range.end ? range.end : date
+}
+
+export function periodStart(view: CalendarView, date: IsoDate): IsoDate {
+  if (view === 'week') return mondayOf(date)
+  if (view === 'month') return firstOfMonth(monthOf(date))
+  return date
+}
+
+export function periodEnd(view: CalendarView, date: IsoDate): IsoDate {
+  if (view === 'week') return addDays(mondayOf(date), 6)
+  if (view === 'month') return lastOfMonth(monthOf(date))
+  return date
+}
+
+/** The anchor date one period earlier (-1) or later (+1). */
+export function stepPeriod(view: CalendarView, date: IsoDate, delta: number): IsoDate {
+  if (view === 'week') return addDays(mondayOf(date), 7 * delta)
+  if (view === 'month') return firstOfMonth(addMonths(monthOf(date), delta))
+  return addDays(date, delta)
+}
+
+/** Whether the period one step away still overlaps the block. */
+export function canStep(view: CalendarView, date: IsoDate, delta: number, range: DateRange): boolean {
+  const next = stepPeriod(view, date, delta)
+  return periodEnd(view, next) >= range.start && periodStart(view, next) <= range.end
+}
+
+/** Switching views keeps today if it's in the period on show, otherwise the period's first day (inside the block). */
+export function switchView(from: CalendarView, date: IsoDate, today: IsoDate, range?: DateRange): IsoDate {
+  const start = periodStart(from, date)
+  const anchor = today >= start && today <= periodEnd(from, date) ? today : start
+  return range ? clampDate(anchor, range) : anchor
+}
+
+/** Monday-start rows of seven dates covering the month, spilling into the months either side. */
+export function monthGrid(month: IsoMonth): IsoDate[][] {
+  const last = lastOfMonth(month)
+  const rows: IsoDate[][] = []
+  for (let monday = mondayOf(firstOfMonth(month)); monday <= last; monday = addDays(monday, 7)) {
+    rows.push(Array.from({ length: 7 }, (_, i) => addDays(monday, i)))
+  }
+  return rows
+}
 
 export type WeekPosition = 'before' | 'within' | 'after'
 

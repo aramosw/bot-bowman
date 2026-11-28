@@ -1,15 +1,88 @@
 import { describe, expect, it } from 'vitest'
 import { buildSeed } from '../db/seed'
 import {
+  blockRange,
+  canStep,
   countdownLabel,
+  monthGrid,
   nextTestWeek,
   resolveWeek,
   sessionsByDay,
+  stepPeriod,
+  switchView,
   weekDays,
   weekLabel,
 } from './calendar'
 
 const { weekPlans, plannedSessions } = buildSeed()
+const range = blockRange(weekPlans)!
+
+describe('blockRange', () => {
+  it('runs from Week 0 Monday to Week 8 Sunday', () => {
+    expect(range).toEqual({ start: '2026-11-30', end: '2027-01-31' })
+  })
+})
+
+describe('monthGrid', () => {
+  it('fills Monday-start rows, spilling into the months either side', () => {
+    const rows = monthGrid('2026-12')
+    expect(rows).toHaveLength(5)
+    expect(rows[0][0]).toBe('2026-11-30')
+    expect(rows[4][6]).toBe('2027-01-03')
+    expect(rows.every((r) => r.length === 7)).toBe(true)
+  })
+
+  it('uses six rows when the month needs them', () => {
+    const rows = monthGrid('2026-11') // 1 Nov 2026 is a Sunday
+    expect(rows).toHaveLength(6)
+    expect(rows[0][6]).toBe('2026-11-01')
+    expect(rows[5][0]).toBe('2026-11-30')
+  })
+})
+
+describe('stepPeriod and canStep', () => {
+  it.each([
+    ['day', '2026-12-09', 1, '2026-12-10'],
+    ['day', '2026-12-01', -1, '2026-11-30'],
+    ['week', '2026-12-09', 1, '2026-12-14'],
+    ['week', '2026-12-09', -1, '2026-11-30'],
+    ['month', '2026-12-09', 1, '2027-01-01'],
+    ['month', '2026-12-09', -1, '2026-11-01'],
+    ['month', '2027-01-31', -1, '2026-12-01'],
+  ] as const)('%s %s %i → %s', (view, date, delta, expected) => {
+    expect(stepPeriod(view, date, delta)).toBe(expected)
+  })
+
+  it('stops at the block edges', () => {
+    expect(canStep('day', '2026-11-30', -1, range)).toBe(false)
+    expect(canStep('day', '2027-01-31', 1, range)).toBe(false)
+    expect(canStep('week', '2026-12-02', -1, range)).toBe(false)
+    expect(canStep('week', '2027-01-25', 1, range)).toBe(false)
+    expect(canStep('month', '2026-11-30', -1, range)).toBe(false)
+    expect(canStep('month', '2027-01-10', 1, range)).toBe(false)
+  })
+
+  it('allows a month that only touches the block', () => {
+    expect(canStep('month', '2026-12-09', -1, range)).toBe(true) // November holds 30 Nov
+    expect(canStep('week', '2026-12-09', 1, range)).toBe(true)
+  })
+})
+
+describe('switchView', () => {
+  it('keeps today when it is in the period on show', () => {
+    expect(switchView('week', '2026-12-07', '2026-12-09', range)).toBe('2026-12-09')
+    expect(switchView('month', '2026-12-01', '2026-12-30', range)).toBe('2026-12-30')
+  })
+
+  it('otherwise uses the first day of the period', () => {
+    expect(switchView('week', '2026-12-14', '2026-12-09', range)).toBe('2026-12-14')
+    expect(switchView('month', '2027-01-01', '2026-12-09', range)).toBe('2027-01-01')
+  })
+
+  it('stays inside the block', () => {
+    expect(switchView('month', '2026-11-01', '2026-11-28', range)).toBe('2026-11-30')
+  })
+})
 
 describe('resolveWeek', () => {
   it.each([

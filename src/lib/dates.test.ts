@@ -1,10 +1,16 @@
 import { describe, expect, it } from 'vitest'
 import {
   addDays,
-  dayShort,
+  addMonths,
   daysBetween,
+  dayShort,
+  formatDayMonthLong,
   formatRange,
+  isIsoDate,
+  isIsoMonth,
+  lastOfMonth,
   mondayOf,
+  monthName,
   today,
   weekdayIndex,
 } from './dates'
@@ -35,5 +41,30 @@ describe('dates', () => {
 
   it('reads today in local time', () => {
     expect(today(new Date(2026, 10, 27, 23, 30))).toBe('2026-11-27')
+  })
+})
+
+describe('month helpers', () => {
+  it('finds the last day of a month, leap years included', () => {
+    expect(lastOfMonth('2026-12')).toBe('2026-12-31')
+    expect(lastOfMonth('2028-02')).toBe('2028-02-29')
+  })
+
+  it('steps months across a year', () => {
+    expect(addMonths('2026-12', 1)).toBe('2027-01')
+    expect(addMonths('2027-01', -1)).toBe('2026-12')
+  })
+
+  it('names months and days', () => {
+    expect(monthName('2026-12')).toBe('December')
+    expect(formatDayMonthLong('2026-12-09')).toBe('9 December')
+  })
+
+  it('accepts only real dates and months', () => {
+    expect(isIsoDate('2026-12-09')).toBe(true)
+    expect(isIsoDate('2026-02-30')).toBe(false)
+    expect(isIsoDate('2026-12-9')).toBe(false)
+    expect(isIsoMonth('2026-12')).toBe(true)
+    expect(isIsoMonth('2026-13')).toBe(false)
   })
 })

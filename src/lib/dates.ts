@@ -42,11 +42,80 @@ export function mondayOf(date: IsoDate): IsoDate {
   return addDays(date, -weekdayIndex(date))
 }
 
+/** A real YYYY-MM-DD date (so 2026-02-30 is not). */
+export function isIsoDate(value: string): value is IsoDate {
+  return /^\d{4}-\d{2}-\d{2}$/.test(value) && addDays(value, 0) === value
+}
+
+/** "2026-12" */
+export type IsoMonth = string
+
+export function isIsoMonth(value: string): value is IsoMonth {
+  return /^\d{4}-(0[1-9]|1[0-2])$/.test(value)
+}
+
+export function monthOf(date: IsoDate): IsoMonth {
+  return date.slice(0, 7)
+}
+
+export function firstOfMonth(month: IsoMonth): IsoDate {
+  return `${month}-01`
+}
+
+export function lastOfMonth(month: IsoMonth): IsoDate {
+  const [y, m] = month.split('-').map(Number)
+  return fromUtc(new Date(Date.UTC(y, m, 0)))
+}
+
+/** The first of the month `delta` months away. */
+export function addMonths(month: IsoMonth, delta: number): IsoMonth {
+  const [y, m] = month.split('-').map(Number)
+  return monthOf(fromUtc(new Date(Date.UTC(y, m - 1 + delta, 1))))
+}
+
 const DAY_SHORT = ['Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat', 'Sun']
+const DAY_LONG = ['Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday', 'Saturday', 'Sunday']
 const MONTH_SHORT = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec']
+const MONTH_LONG = [
+  'January',
+  'February',
+  'March',
+  'April',
+  'May',
+  'June',
+  'July',
+  'August',
+  'September',
+  'October',
+  'November',
+  'December',
+]
 
 export function dayShort(date: IsoDate): string {
   return DAY_SHORT[weekdayIndex(date)]
+}
+
+export function dayLong(date: IsoDate): string {
+  return DAY_LONG[weekdayIndex(date)]
+}
+
+/** "9 December" */
+export function formatDayMonthLong(date: IsoDate): string {
+  const d = toUtc(date)
+  return `${d.getUTCDate()} ${MONTH_LONG[d.getUTCMonth()]}`
+}
+
+/** "December" */
+export function monthName(month: IsoMonth): string {
+  return MONTH_LONG[Number(month.slice(5, 7)) - 1]
+}
+
+export function yearOf(date: IsoDate): number {
+  return Number(date.slice(0, 4))
+}
+
+export function dayOfMonth(date: IsoDate): number {
+  return Number(date.slice(8, 10))
 }
 
 /** "30 Nov" */
