@@ -6,14 +6,14 @@ import { formatSwimTime } from './swimTime'
 export const BLOCK_TYPES: SwimBlockType[] = ['warmup', 'technique', 'speed', 'aerobic', 'anaerobic', 'kick', 'pull', 'cooldown', 'other']
 
 export const BLOCK_LABEL: Record<SwimBlockType, string> = {
-  warmup: 'Warm-up',
+  warmup: 'Warm-Up',
   technique: 'Technique',
   speed: 'Speed',
   aerobic: 'Aerobic',
   anaerobic: 'Anaerobic',
   kick: 'Kick',
   pull: 'Pull',
-  cooldown: 'Cool-down',
+  cooldown: 'Cool-Down',
   other: 'Other',
 }
 

@@ -36,30 +36,30 @@ export interface TestDef {
 const lengths = (n: number) => Array.from({ length: n }, (_, i) => `L${i + 1}`)
 
 export const TEST_BATTERY: TestDef[] = [
-  { key: 'free15', code: 'T1', label: '15 m free', kind: 'swim', attempts: 3, distanceM: 15, stroke: 'free', udk: ['UDK'], breakout: true },
-  { key: 'breast15', code: 'T1', label: '15 m breast', kind: 'swim', attempts: 3, distanceM: 15, stroke: 'breast', pullout: true, breakout: true },
+  { key: 'free15', code: 'T1', label: '15 m Free', kind: 'swim', attempts: 3, distanceM: 15, stroke: 'free', udk: ['UDK'], breakout: true },
+  { key: 'breast15', code: 'T1', label: '15 m Breast', kind: 'swim', attempts: 3, distanceM: 15, stroke: 'breast', pullout: true, breakout: true },
   {
-    key: 'free50', code: 'T1', label: '50 free', kind: 'swim', attempts: 1, distanceM: 50, stroke: 'free',
+    key: 'free50', code: 'T1', label: '50 Free', kind: 'swim', attempts: 1, distanceM: 50, stroke: 'free',
     splits: [25], strokes: lengths(2), breaths: lengths(2), udk: ['push', 'turn'],
   },
-  { key: 'breast50', code: 'T1', label: '50 breast', kind: 'swim', attempts: 1, distanceM: 50, stroke: 'breast', splits: [25], strokes: lengths(2) },
+  { key: 'breast50', code: 'T1', label: '50 Breast', kind: 'swim', attempts: 1, distanceM: 50, stroke: 'breast', splits: [25], strokes: lengths(2) },
 
-  { key: 'free100', code: 'T2', label: '100 free', kind: 'swim', attempts: 1, distanceM: 100, stroke: 'free', splits: [25, 50, 75], strokes: lengths(4) },
-  { key: 'breast100', code: 'T2', label: '100 breast', kind: 'swim', attempts: 1, distanceM: 100, stroke: 'breast', splits: [25, 50, 75], strokes: lengths(4) },
+  { key: 'free100', code: 'T2', label: '100 Free', kind: 'swim', attempts: 1, distanceM: 100, stroke: 'free', splits: [25, 50, 75], strokes: lengths(4) },
+  { key: 'breast100', code: 'T2', label: '100 Breast', kind: 'swim', attempts: 1, distanceM: 100, stroke: 'breast', splits: [25, 50, 75], strokes: lengths(4) },
 
-  { key: 'free400', code: 'T3', label: '400 free', kind: 'swim', attempts: 1, distanceM: 400, stroke: 'free', splits: [100, 200, 300], hint: '100 splits if visible' },
-  { key: 'free200', code: 'T3', label: '200 free', kind: 'swim', attempts: 1, distanceM: 200, stroke: 'free', splits: [100] },
+  { key: 'free400', code: 'T3', label: '400 Free', kind: 'swim', attempts: 1, distanceM: 400, stroke: 'free', splits: [100, 200, 300], hint: '100 splits if visible' },
+  { key: 'free200', code: 'T3', label: '200 Free', kind: 'swim', attempts: 1, distanceM: 200, stroke: 'free', splits: [100] },
   {
-    key: 'breast200', code: 'T3', label: '200 breast', kind: 'swim', attempts: 1, distanceM: 200, stroke: 'breast',
+    key: 'breast200', code: 'T3', label: '200 Breast', kind: 'swim', attempts: 1, distanceM: 200, stroke: 'breast',
     splits: [50, 100, 150], strokes: ['L1', 'L8'], stops: true,
   },
 
-  { key: 'broad', code: 'T4', label: 'Broad jump', kind: 'jump', attempts: 1, hint: 'Best of 3, cm' },
-  { key: 'ncm', code: 'T4', label: 'NCM jump', kind: 'jump', attempts: 1, frames: true, hint: 'Best of 3' },
+  { key: 'broad', code: 'T4', label: 'Broad Jump', kind: 'jump', attempts: 1, hint: 'Best of 3, cm' },
+  { key: 'ncm', code: 'T4', label: 'NCM Jump', kind: 'jump', attempts: 1, frames: true, hint: 'Best of 3' },
   { key: 'cmj', code: 'T4', label: 'CMJ', kind: 'jump', attempts: 1, frames: true, hint: 'Best of 3' },
-  { key: 'squat', code: 'T4', label: 'Back squat', kind: 'lift', attempts: 1, hint: 'Load × reps @ RIR' },
-  { key: 'hipThrust', code: 'T4', label: 'Hip thrust', kind: 'lift', attempts: 1, hint: 'Load × reps @ RIR' },
-  { key: 'pullUp', code: 'T4', label: 'Pull-up', kind: 'lift', attempts: 1, bodyweight: true, hint: 'Max reps at BW, or added kg × reps' },
+  { key: 'squat', code: 'T4', label: 'Back Squat', kind: 'lift', attempts: 1, hint: 'Load × reps @ RIR' },
+  { key: 'hipThrust', code: 'T4', label: 'Hip Thrust', kind: 'lift', attempts: 1, hint: 'Load × reps @ RIR' },
+  { key: 'pullUp', code: 'T4', label: 'Pull-Up', kind: 'lift', attempts: 1, bodyweight: true, hint: 'Max reps at BW, or added kg × reps' },
 ]
 
 export function testsFor(code: string): TestDef[] {

@@ -12,8 +12,8 @@ export function ReadinessPrompt({ date }: { date: IsoDate }) {
   if (!isComplete(check)) {
     return (
       <a className="card readiness-prompt" href={href({ name: 'readiness' })}>
-        <span className="day-status__title">Readiness check</span>
-        <span className="button button--primary">Check in</span>
+        <span className="day-status__title">Readiness Check</span>
+        <span className="button button--primary">Check In</span>
       </a>
     )
   }

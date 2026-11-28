@@ -45,7 +45,7 @@ export function FinishPanel({ sessionKey, session, onDone, guessDuration = true,
   return (
     <section className="card finish" aria-labelledby="finish-heading">
       <h2 id="finish-heading" className="label">
-        {finished ? 'Session finished' : 'Finish'}
+        {finished ? 'Session Finished' : 'Finish'}
       </h2>
       <div className="field">
         <span>Session RPE</span>
@@ -120,11 +120,11 @@ export function FinishPanel({ sessionKey, session, onDone, guessDuration = true,
           </button>
         ) : (
           <button className="button button--primary" onClick={finish}>
-            Finish session
+            Finish Session
           </button>
         )}
         <a className="button" href={href({ name: 'niggles' })}>
-          Flag a niggle
+          Flag a Niggle
         </a>
       </div>
     </section>

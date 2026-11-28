@@ -33,7 +33,7 @@ export function WeekView({ week, sessions, templates, today, logged, fatigue = [
   return (
     <section aria-labelledby="week-heading">
       <h2 id="week-heading" className="section-title">
-        Week plan
+        Week Plan
       </h2>
       <ol className="week-view">
         {Object.entries(days).map(([date, slots]) => {
@@ -68,7 +68,7 @@ export function WeekView({ week, sessions, templates, today, logged, fatigue = [
                       </span>
                       <span className="day-item__name">{t?.name ?? 'Unknown'}</span>
                       {checks[s.id] && (
-                        <span className="day-item__check label" title="Checklist: readiness, meal / caffeine, results">
+                        <span className="day-item__check label" title="Checklist: Readiness, Meal / Caffeine, Results">
                           {checks[s.id].done}/3
                         </span>
                       )}

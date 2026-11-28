@@ -34,7 +34,7 @@ export function DaySessions({ date, title, sessions, templates, templateExercise
     <section className="day-sessions" aria-label={title}>
       <h2 className="section-title">{title}</h2>
       {todays.length === 0 ? (
-        <p className="rest-card">Rest day</p>
+        <p className="rest-card">Rest Day</p>
       ) : (
         <div className="day-sessions__cards">
           {todays.map((s) => {

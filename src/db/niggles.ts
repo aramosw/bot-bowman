@@ -5,7 +5,7 @@ import { db } from './db'
 import { patch, remove, save } from './repo'
 import type { Niggle, NiggleSeverity } from './types'
 
-export const NIGGLE_AREAS = ['Knee', 'Shoulder', 'Lower back', 'Hip', 'Ankle'] as const
+export const NIGGLE_AREAS = ['Knee', 'Shoulder', 'Lower Back', 'Hip', 'Ankle'] as const
 
 /** [J] labels for the 1–3 scale. */
 export const SEVERITY_LABEL: Record<NiggleSeverity, string> = {

@@ -63,7 +63,7 @@ describe('test battery', () => {
     expect(testsFor('T1').map((t) => t.key)).toEqual(['free15', 'breast15', 'free50', 'breast50'])
     expect(testsFor('T3').map((t) => t.key)).toEqual(['free400', 'free200', 'breast200'])
     expect(testsFor('T4')).toHaveLength(6)
-    expect(batteryLine('T1')).toBe('15 m free ×3 · 15 m breast ×3 · 50 free · 50 breast')
+    expect(batteryLine('T1')).toBe('15 m Free ×3 · 15 m Breast ×3 · 50 Free · 50 Breast')
   })
 })
 

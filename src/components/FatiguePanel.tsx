@@ -34,7 +34,7 @@ export function FatiguePanel({ view }: { view: FatigueView }) {
 
       {week.length > 0 && (
         <>
-          <h3 className="label fatigue__subtitle">{today ? 'Earlier this week' : 'This week'}</h3>
+          <h3 className="label fatigue__subtitle">{today ? 'Earlier This Week' : 'This Week'}</h3>
           <ul className="plain-list fatigue__days">
             {week.map((d) => (
               <li key={d.date}>
@@ -54,7 +54,7 @@ export function FatiguePanel({ view }: { view: FatigueView }) {
 
       {(view.noJumps || view.noMainLifts) && (
         <p className="muted fatigue__hint">
-          {[view.noJumps && 'Jump drop needs a fatigue-marker jump', view.noMainLifts && 'gym harder needs main lifts']
+          {[view.noJumps && 'Jump Drop needs a fatigue-marker jump', view.noMainLifts && 'Gym Harder needs main lifts']
             .filter(Boolean)
             .join('; ')}
           . Mark them in <a href={href({ name: 'settings' })}>Settings</a>.
@@ -63,9 +63,9 @@ export function FatiguePanel({ view }: { view: FatigueView }) {
 
       <hr className="rule" />
       <div className="fatigue__niggles-head">
-        <h3 className="label">Open niggles</h3>
+        <h3 className="label">Open Niggles</h3>
         <a className="button button--small" href={href({ name: 'niggles' })}>
-          {view.openNiggles.length ? 'Niggles' : 'Flag a niggle'}
+          {view.openNiggles.length ? 'Niggles' : 'Flag a Niggle'}
         </a>
       </div>
       {view.openNiggles.length === 0 ? (

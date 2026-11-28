@@ -24,7 +24,7 @@ export function TestChecklist({ weekPlanId, sessions, templates, checks, logged 
     <section className="test-checklist" aria-labelledby="test-checklist-heading">
       <div className="test-checklist__head">
         <h2 id="test-checklist-heading" className="section-title">
-          Test checklist
+          Test Checklist
         </h2>
         <a className="link-button" href={href({ name: 'tests', weekPlanId })}>
           All results <Icon name="arrowRight" size={16} />
@@ -53,7 +53,7 @@ export function TestChecklist({ weekPlanId, sessions, templates, checks, logged 
               {c && (
                 <ul className="plain-list test-checklist__ticks">
                   <Tick done={c.readiness}>Readiness</Tick>
-                  <Tick done={c.mealCaffeine}>Meal / caffeine</Tick>
+                  <Tick done={c.mealCaffeine}>Meal / Caffeine</Tick>
                   <Tick done={c.results}>
                     Results {c.entered}/{c.total}
                   </Tick>

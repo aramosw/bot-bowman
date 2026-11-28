@@ -18,7 +18,7 @@ export function ReadinessScreen() {
     <section className="readiness">
       <a className="back-link label" href={href({ name: 'home' })}>
         <Icon name="chevronLeft" size={16} />
-        This week
+        This Week
       </a>
       <h1 className="screen-title">Readiness</h1>
       <p className="muted">

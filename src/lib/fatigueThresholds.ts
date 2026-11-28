@@ -66,49 +66,49 @@ export interface ThresholdField {
 /** Settings form, grouped by signal. */
 export const THRESHOLD_GROUPS: Array<{ title: string; fields: ThresholdField[] }> = [
   {
-    title: 'Jump drop',
+    title: 'Jump Drop',
     fields: [
-      { key: 'jumpDropPct', label: 'Below baseline by more than', unit: '%', decimal: true },
-      { key: 'jumpBaselineSessions', label: 'Baseline: last … sessions' },
-      { key: 'jumpMinSessions', label: 'Check after … sessions' },
+      { key: 'jumpDropPct', label: 'Below Baseline by More Than', unit: '%', decimal: true },
+      { key: 'jumpBaselineSessions', label: 'Baseline: Last … Sessions' },
+      { key: 'jumpMinSessions', label: 'Check After … Sessions' },
     ],
   },
   {
-    title: 'Low readiness',
+    title: 'Low Readiness',
     fields: [
       { key: 'readinessLowItems', label: 'Items' },
-      { key: 'readinessLowScore', label: 'At or below', unit: '/ 5' },
+      { key: 'readinessLowScore', label: 'At or Below', unit: '/ 5' },
     ],
   },
   {
-    title: 'Speed drop (stop rule)',
+    title: 'Speed Drop (Stop Rule)',
     fields: [
-      { key: 'speedOffBestS', label: 'Slower than best by more than', unit: 's', decimal: true },
-      { key: 'speedOffReps', label: 'Off reps' },
-      { key: 'speedWithinReps', label: 'Within the first … reps' },
+      { key: 'speedOffBestS', label: 'Slower Than Best by More Than', unit: 's', decimal: true },
+      { key: 'speedOffReps', label: 'Off Reps' },
+      { key: 'speedWithinReps', label: 'Within the First … Reps' },
     ],
   },
-  { title: 'Gym harder', fields: [{ key: 'gymRirDrop', label: 'Same load, RIR lower by', unit: 'RIR' }] },
+  { title: 'Gym Harder', fields: [{ key: 'gymRirDrop', label: 'Same Load, RIR Lower By', unit: 'RIR' }] },
   {
-    title: 'Stroke count rise (breast aerobic)',
+    title: 'Stroke Count Rise (Breast Aerobic)',
     fields: [
-      { key: 'strokeCountRise', label: 'Above rep 1 by', unit: 'SC' },
-      { key: 'strokeCountWithinReps', label: 'Within the first … reps' },
+      { key: 'strokeCountRise', label: 'Above Rep 1 By', unit: 'SC' },
+      { key: 'strokeCountWithinReps', label: 'Within the First … Reps' },
     ],
   },
   {
-    title: 'Load spike',
+    title: 'Load Spike',
     fields: [
-      { key: 'loadSpikePct', label: 'Week so far above baseline by', unit: '%', decimal: true },
-      { key: 'loadBaselineWeeks', label: 'Baseline: previous … weeks' },
+      { key: 'loadSpikePct', label: 'Week So Far Above Baseline By', unit: '%', decimal: true },
+      { key: 'loadBaselineWeeks', label: 'Baseline: Previous … Weeks' },
     ],
   },
   {
     title: 'Status',
     fields: [
-      { key: 'amberSignals', label: 'Amber: signals on one day' },
-      { key: 'redSignalDays', label: 'Red: days with a signal' },
-      { key: 'redWindowDays', label: 'Red: in the last … days' },
+      { key: 'amberSignals', label: 'Amber: Signals on One Day' },
+      { key: 'redSignalDays', label: 'Red: Days With a Signal' },
+      { key: 'redWindowDays', label: 'Red: In the Last … Days' },
     ],
   },
 ]

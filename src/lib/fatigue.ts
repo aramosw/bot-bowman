@@ -27,12 +27,12 @@ export type SignalType =
   | 'niggle'
 
 export const SIGNAL_LABEL: Record<SignalType, string> = {
-  jump_drop: 'Jump drop',
-  low_readiness: 'Low readiness',
-  speed_drop: 'Speed drop',
-  gym_harder: 'Gym harder',
-  stroke_count_rise: 'Stroke count rise',
-  load_spike: 'Load spike',
+  jump_drop: 'Jump Drop',
+  low_readiness: 'Low Readiness',
+  speed_drop: 'Speed Drop',
+  gym_harder: 'Gym Harder',
+  stroke_count_rise: 'Stroke Count Rise',
+  load_spike: 'Load Spike',
   niggle: 'Niggle',
 }
 

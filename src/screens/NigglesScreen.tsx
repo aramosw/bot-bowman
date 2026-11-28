@@ -32,7 +32,7 @@ export function NigglesScreen() {
     <section className="niggles">
       <a className="back-link label" href={href({ name: 'home' })}>
         <Icon name="chevronLeft" size={16} />
-        This week
+        This Week
       </a>
       <h1 className="screen-title">Niggles</h1>
       <NiggleForm today={today} />
@@ -75,7 +75,7 @@ function NiggleForm({ today }: { today: IsoDate }) {
 
   return (
     <div className="card niggle-form">
-      <h2 className="label">Flag a niggle</h2>
+      <h2 className="label">Flag a Niggle</h2>
       <div className="field">
         <span>Area</span>
         <div className="chips" role="group" aria-label="Area">
@@ -127,7 +127,7 @@ function NiggleForm({ today }: { today: IsoDate }) {
       </label>
       <div className="button-row">
         <button className="button button--primary" disabled={!area.trim()} onClick={submit}>
-          Flag niggle
+          Flag Niggle
         </button>
         {saved && <span className="muted">Saved</span>}
       </div>
@@ -167,7 +167,7 @@ function NiggleList({ niggles, today }: { niggles: Niggle[]; today: IsoDate }) {
                 ))}
               </select>
               <label className="niggle-row__end">
-                <span className="muted">Last day</span>
+                <span className="muted">Last Day</span>
                 <input
                   className="input"
                   type="date"
@@ -179,7 +179,7 @@ function NiggleList({ niggles, today }: { niggles: Niggle[]; today: IsoDate }) {
               </label>
               {!n.endDate ? (
                 <button className="button" onClick={() => resolveNiggle(n.id, today)}>
-                  Resolved today
+                  Resolved Today
                 </button>
               ) : (
                 <button className="button" onClick={() => reopenNiggle(n.id)}>

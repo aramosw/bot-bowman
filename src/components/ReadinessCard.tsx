@@ -5,7 +5,7 @@ import type { IsoDate } from '../lib/dates'
 import { SIGNAL_LABEL, type DayFatigue } from '../lib/fatigue'
 import { href } from '../routes'
 
-const LEVEL_LABEL = { green: 'green', amber: 'amber', red: 'red' } as const
+const LEVEL_LABEL = { green: 'Green', amber: 'Amber', red: 'Red' } as const
 
 interface Props {
   date: IsoDate
@@ -43,9 +43,9 @@ export function ReadinessCard({ date, today, fatigue }: Props) {
         </>
       ) : date === today ? (
         <div className="day-status__prompt">
-          <span className="day-status__title">Readiness check</span>
+          <span className="day-status__title">Readiness Check</span>
           <a className="button button--primary" href={href({ name: 'readiness' })}>
-            Check in
+            Check In
           </a>
         </div>
       ) : (

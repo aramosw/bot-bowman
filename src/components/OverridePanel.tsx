@@ -48,7 +48,7 @@ export function OverridePanel({ plannedSessionId, item, override, onClose }: Pro
       </label>
       <div className="button-row">
         <button className="small-button" onClick={() => setOverride(plannedSessionId, item.id, undefined)}>
-          Reset to template
+          Reset to Template
         </button>
         <button className="small-button" onClick={onClose}>
           Close

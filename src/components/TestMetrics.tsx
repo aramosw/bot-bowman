@@ -39,8 +39,8 @@ function Missing({ items }: { items: string[] }) {
 }
 
 const JUMPS = [
-  ['broad', 'Broad jump'],
-  ['ncm', 'NCM jump'],
+  ['broad', 'Broad Jump'],
+  ['ncm', 'NCM Jump'],
   ['cmj', 'CMJ'],
 ] as const
 
@@ -56,8 +56,8 @@ export function TestMetrics({ metrics, codes }: { metrics: WeekMetrics; codes: s
       <dl className="metrics">
         {show('T1') && (
           <>
-            <Reps label="15 m free" stats={metrics.free15} />
-            <Reps label="15 m breast" stats={metrics.breast15} />
+            <Reps label="15 m Free" stats={metrics.free15} />
+            <Reps label="15 m Breast" stats={metrics.breast15} />
           </>
         )}
         {show('T3') && (
@@ -76,7 +76,7 @@ export function TestMetrics({ metrics, codes }: { metrics: WeekMetrics; codes: s
               </dd>
             </div>
             <div className="metric">
-              <dt>Breaststroke aerobic index</dt>
+              <dt>Breaststroke Aerobic Index</dt>
               <dd>
                 {breastAerobic ? (
                   <>

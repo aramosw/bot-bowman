@@ -16,8 +16,8 @@ const RPE = [1, 2, 3, 4, 5, 6, 7, 8, 9, 10]
 
 const MODES: Array<[SwimDetailLevel, string]> = [
   ['summary', 'Summary'],
-  ['per_rep', 'Per rep'],
-  ['as_planned', 'As planned'],
+  ['per_rep', 'Per Rep'],
+  ['as_planned', 'As Planned'],
 ]
 
 /**
@@ -60,7 +60,7 @@ export function SwimSetCard({ sessionKey, row, number }: { sessionKey: SessionKe
             {[formatSwimSet(set).split(' · ').slice(1).join(' · '), set.description].filter(Boolean).join(' · ')}
             {sessionKey.plannedSessionId && !editing && (
               <button className="link-button swim-card__edit" onClick={() => setEditing(true)}>
-                Edit this week
+                Edit This Week
               </button>
             )}
           </p>
@@ -83,7 +83,7 @@ export function SwimSetCard({ sessionKey, row, number }: { sessionKey: SessionKe
       {skipped ? (
         <p className="swim-card__skipped">
           <button className="link-button" onClick={() => setSwimStatus(sessionKey, row.ref, 'done')}>
-            Undo skip
+            Undo Skip
           </button>
         </p>
       ) : (
@@ -201,11 +201,11 @@ function SummaryFields({
         <TimeInput label={`${label} last rep time`} placeholder="s" value={log?.lastS} onChange={(lastS) => save({ lastS })} />
       </label>
       <label className="field">
-        <span>SC first</span>
+        <span>SC First</span>
         <NumberInput label={`${label} stroke count first rep`} placeholder="SC" value={log?.scFirst} onChange={(scFirst) => save({ scFirst })} />
       </label>
       <label className="field">
-        <span>SC last</span>
+        <span>SC Last</span>
         <NumberInput label={`${label} stroke count last rep`} placeholder="SC" value={log?.scLast} onChange={(scLast) => save({ scLast })} />
       </label>
       <label className="field">

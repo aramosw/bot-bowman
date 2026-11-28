@@ -25,14 +25,14 @@ export function SettingsScreen({ auth }: { auth: AuthState }) {
   return (
     <section className="settings">
       <h1 className="screen-title">Settings</h1>
-      <h2 className="section-title">Account and sync</h2>
+      <h2 className="section-title">Account and Sync</h2>
       <div className="card">
         <AccountPanel auth={auth} />
       </div>
-      <h2 className="section-title">Fatigue thresholds</h2>
+      <h2 className="section-title">Fatigue Thresholds</h2>
       <ThresholdSettings />
       <h2 className="section-title">Exercises</h2>
-      <p className="muted">Fatigue-marker jumps feed the jump-drop signal; main lifts feed the gym-harder signal.</p>
+      <p className="muted">Fatigue-marker jumps feed the Jump Drop signal; main lifts feed the Gym Harder signal.</p>
       {exercises.length === 0 ? (
         <p className="muted">No exercises yet. Add them while filling a template on the Plan tab.</p>
       ) : (
@@ -62,7 +62,7 @@ export function SettingsScreen({ auth }: { auth: AuthState }) {
                   checked={!!e.fatigueMarker}
                   onChange={(ev) => patch('exercises', e.id, { fatigueMarker: ev.target.checked })}
                 />
-                Fatigue-marker jump
+                Fatigue-Marker Jump
               </label>
               <label className="check">
                 <input
@@ -70,7 +70,7 @@ export function SettingsScreen({ auth }: { auth: AuthState }) {
                   checked={!!e.mainLift}
                   onChange={(ev) => patch('exercises', e.id, { mainLift: ev.target.checked })}
                 />
-                Main lift
+                Main Lift
               </label>
             </li>
           ))}

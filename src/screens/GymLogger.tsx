@@ -91,7 +91,7 @@ function LoggerBody({ sessionKey }: { sessionKey: SessionKey }) {
           {sessionKey.slot.toUpperCase()} · {SLOT_TIME[sessionKey.slot]} · Gym
           <StatusMark status={status} />
         </p>
-        <h1 className="screen-title">{template?.name ?? 'Gym session'}</h1>
+        <h1 className="screen-title">{template?.name ?? 'Gym Session'}</h1>
         {rows.length > 0 && (
           <div className="logger__progress" style={{ gridTemplateColumns: `repeat(${rows.length}, minmax(0, 1fr))` }} aria-hidden="true">
             {rows.map((r) => (
@@ -112,7 +112,7 @@ function LoggerBody({ sessionKey }: { sessionKey: SessionKey }) {
           No exercises planned.{' '}
           {template && (
             <a className="link-button" href={href({ name: 'template', templateId: template.id })}>
-              Fill the template
+              Fill the Template
             </a>
           )}
         </p>

@@ -137,7 +137,7 @@ export function SetRow({ unit, setNo, set, previous, onChange }: Props) {
               checked={set?.carryForward ?? false}
               onChange={(e) => onChange({ carryForward: e.target.checked })}
             />
-            Next time
+            Next Time
           </label>
         </div>
       )}

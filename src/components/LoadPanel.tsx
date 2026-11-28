@@ -39,12 +39,12 @@ export function LoadPanel({ weekStart, today, isCurrentWeek }: Props) {
         </div>
         {isCurrentWeek && (
           <div>
-            <dt className="label">Last week to date</dt>
+            <dt className="label">Last Week to Date</dt>
             <dd className="num">{w.lastWeekToDate.total}</dd>
           </div>
         )}
         <div>
-          <dt className="label">All last week</dt>
+          <dt className="label">All Last Week</dt>
           <dd className="num">{w.lastWeek.total}</dd>
         </div>
       </dl>

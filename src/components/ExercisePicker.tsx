@@ -70,7 +70,7 @@ export function ExercisePicker({ title, exercises, onPick, onCancel }: Props) {
           </label>
           <label className="check">
             <input type="checkbox" checked={jump} onChange={(e) => setJump(e.target.checked)} />
-            Fatigue-marker jump
+            Fatigue-Marker Jump
           </label>
           <button className="button button--primary" onClick={create}>
             Create “{query.trim()}”

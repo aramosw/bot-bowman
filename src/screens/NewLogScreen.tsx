@@ -41,7 +41,7 @@ export function NewLogScreen() {
     <section className="new-log">
       <a className="back-link label" href={href({ name: 'home' })}>
         <Icon name="chevronLeft" size={16} />
-        This week
+        This Week
       </a>
       <h1 className="screen-title">Log an Unplanned Session</h1>
       <div className="card new-log__form">
@@ -86,7 +86,7 @@ export function NewLogScreen() {
         </div>
       </div>
 
-      <h2 className="section-title">Recent sessions</h2>
+      <h2 className="section-title">Recent Sessions</h2>
       {recent.length === 0 ? (
         <p className="muted">Nothing logged yet.</p>
       ) : (
@@ -98,10 +98,10 @@ export function NewLogScreen() {
                 href={href(s.plannedSessionId ? { name: 'log', plannedSessionId: s.plannedSessionId } : { name: 'session', sessionId: s.id })}
               >
                 <strong>
-                  {dayShort(s.date)} {formatDayMonth(s.date)} · {name(s.templateId) ?? (s.kind === 'swim' ? 'Swim session' : 'Gym session')}
+                  {dayShort(s.date)} {formatDayMonth(s.date)} · {name(s.templateId) ?? (s.kind === 'swim' ? 'Swim Session' : 'Gym Session')}
                 </strong>
                 <span className="muted">
-                  {s.origin === 'import' ? 'Imported' : s.finishedAt ? 'Finished' : 'In progress'}
+                  {s.origin === 'import' ? 'Imported' : s.finishedAt ? 'Finished' : 'In Progress'}
                   {s.srpe !== undefined && ` · sRPE ${s.srpe}`}
                   {!s.plannedSessionId && s.origin !== 'import' && ' · unplanned'}
                 </span>

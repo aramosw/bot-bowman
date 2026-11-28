@@ -48,10 +48,10 @@ export function SwimOverridePanel({ plannedSessionId, set, override, onClose }: 
       </label>
       <div className="button-row">
         <button className="small-button" onClick={() => change({ omit: true })}>
-          Not this week
+          Not This Week
         </button>
         <button className="small-button" onClick={() => setSwimOverride(plannedSessionId, set.id, undefined)}>
-          Reset to template
+          Reset to Template
         </button>
         <button className="small-button" onClick={onClose}>
           Close

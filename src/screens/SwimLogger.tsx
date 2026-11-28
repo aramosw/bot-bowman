@@ -36,7 +36,7 @@ export function SwimLogger({ sessionKey }: { sessionKey: SessionKey }) {
           {sessionKey.slot.toUpperCase()} · {SLOT_TIME[sessionKey.slot]} · Swim
           <StatusMark status={status} />
         </p>
-        <h1 className="screen-title">{template?.name ?? 'Swim session'}</h1>
+        <h1 className="screen-title">{template?.name ?? 'Swim Session'}</h1>
         {plannedBlocks.length > 0 && (
           <div className="logger__progress" style={{ gridTemplateColumns: `repeat(${plannedBlocks.length}, minmax(0, 1fr))` }} aria-hidden="true">
             {plannedBlocks.map((b) => (
@@ -52,7 +52,7 @@ export function SwimLogger({ sessionKey }: { sessionKey: SessionKey }) {
           No blocks planned.{' '}
           {template && (
             <a className="link-button" href={href({ name: 'template', templateId: template.id })}>
-              Fill the template
+              Fill the Template
             </a>
           )}
         </p>
@@ -64,13 +64,13 @@ export function SwimLogger({ sessionKey }: { sessionKey: SessionKey }) {
       </ol>
       {omitted.length > 0 && planned && (
         <p className="muted swim-logger__omitted">
-          Not this week:{' '}
+          Not This Week:{' '}
           {omitted.map((s, i) => (
             <span key={s.id}>
               {i > 0 && ', '}
               {blockLabel(s.section)} {formatSwimSet(s)}{' '}
               <button className="link-button" onClick={() => setSwimOverride(planned.id, s.id, { omit: undefined })}>
-                restore
+                Restore
               </button>
             </span>
           ))}
@@ -107,7 +107,7 @@ function AddSwimBlock({ sessionKey }: { sessionKey: SessionKey }) {
     <section className="add-block" aria-labelledby="add-swim-block">
       <p className="add-block__head">
         <Icon name="plus" size={16} />
-        <strong id="add-swim-block">Add a block</strong>
+        <strong id="add-swim-block">Add a Block</strong>
         <span className="muted">{type ? BLOCK_LABEL[type] : 'pick a type, then what you swam'}</span>
       </p>
       <div className="add-block__types" role="group" aria-label="Block type">
@@ -148,7 +148,7 @@ function AddSwimBlock({ sessionKey }: { sessionKey: SessionKey }) {
           <TextInput label="Description" placeholder="Description (optional)" value={description} onChange={setDescription} />
           <div className="button-row">
             <button className="button button--primary" disabled={!reps || !distanceM} onClick={add}>
-              Add block
+              Add Block
             </button>
             <button className="button" onClick={() => setType(undefined)}>
               Cancel

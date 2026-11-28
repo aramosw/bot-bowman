@@ -6,15 +6,15 @@ import { requestSync, useSyncState, type SyncState } from '../sync/useSync'
 function describe(state: SyncState, pending: number): string {
   switch (state.phase) {
     case 'off':
-      return 'Not syncing (signed out)'
+      return 'Not Syncing (Signed Out)'
     case 'syncing':
       return 'Syncing…'
     case 'offline':
-      return `Offline · ${pending} change${pending === 1 ? '' : 's'} waiting`
+      return `Offline · ${pending} Change${pending === 1 ? '' : 's'} Waiting`
     case 'error':
-      return 'Sync failed'
+      return 'Sync Failed'
     default:
-      return pending > 0 ? `${pending} change${pending === 1 ? '' : 's'} waiting` : 'Synced'
+      return pending > 0 ? `${pending} Change${pending === 1 ? '' : 's'} Waiting` : 'Synced'
   }
 }
 
@@ -34,7 +34,7 @@ export function SyncStatus() {
       </p>
       {state.error && <p className="banner banner--error">{state.error}</p>}
       <button className="button" onClick={requestSync} disabled={state.phase === 'syncing'}>
-        Sync now
+        Sync Now
       </button>
     </div>
   )
@@ -47,9 +47,9 @@ function shortLabel(state: SyncState, pending: number): string {
     case 'offline':
       return 'Offline'
     case 'error':
-      return 'Sync failed'
+      return 'Sync Failed'
     default:
-      return pending > 0 ? `${pending} waiting` : 'Synced'
+      return pending > 0 ? `${pending} Waiting` : 'Synced'
   }
 }
 

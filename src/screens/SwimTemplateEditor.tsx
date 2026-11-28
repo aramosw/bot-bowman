@@ -49,7 +49,7 @@ export function SwimTemplateEditor({ templateId }: { templateId: string }) {
             <div className="editor-row__head">
               <span className="editor-row__no">{i + 1}</span>
               <label className="block-type">
-                <span className="visually-hidden">Block type</span>
+                <span className="visually-hidden">Block Type</span>
                 <select
                   className="block-type__select"
                   value={blockType(b.section)}
@@ -140,7 +140,7 @@ function AddBlock({ onAdd, hint = 'Pick a type, then fill in the sets' }: { onAd
     <section className="add-block" aria-labelledby="add-block-heading">
       <p className="add-block__head">
         <Icon name="plus" size={16} />
-        <strong id="add-block-heading">Add a block</strong>
+        <strong id="add-block-heading">Add a Block</strong>
         <span className="muted">{hint}</span>
       </p>
       <div className="add-block__types" role="group" aria-label="Block type">

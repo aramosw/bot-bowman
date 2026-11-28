@@ -7,7 +7,7 @@ const LABEL: Record<ShownStatus, string> = {
   partial: 'Partial',
   skipped: 'Skipped',
   moved: 'Moved',
-  'in-progress': 'In progress',
+  'in-progress': 'In Progress',
 }
 
 /** A session's state as a mark in a fixed-width slot (tick, ring, half ring…), so marks line up in a column. */

@@ -57,7 +57,7 @@ export function SessionCard({ session, template, lines = [], notes = [], logged 
         </span>
         <StatusMark status={status} />
       </div>
-      <h3 className="display session-card__name">{template?.name ?? 'Unknown session'}</h3>
+      <h3 className="display session-card__name">{template?.name ?? 'Unknown Session'}</h3>
       {notes.map((n, i) => (
         <p key={i} className="carry-note">
           <Icon name="repeat" size={16} />

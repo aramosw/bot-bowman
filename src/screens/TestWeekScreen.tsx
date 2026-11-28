@@ -38,7 +38,7 @@ export function TestWeekScreen({ weekPlanId }: { weekPlanId: string }) {
         {weekLabel(week)}
         {week.notes ? ` · ${week.notes}` : ''}
       </p>
-      <h1 className="screen-title">Test results</h1>
+      <h1 className="screen-title">Test Results</h1>
 
       <TestMetrics metrics={weekMetrics(data.results)} codes={['T1', 'T3', 'T4']} />
 

@@ -28,7 +28,7 @@ export function AccountPanel({ auth }: { auth: AuthState }) {
         </p>
         <SyncStatus />
         <button className="button" onClick={() => supabase!.auth.signOut()}>
-          Sign out
+          Sign Out
         </button>
       </div>
     )
@@ -72,7 +72,7 @@ export function AccountPanel({ auth }: { auth: AuthState }) {
       {error && <p className="banner banner--error">{error}</p>}
       <div className="button-row">
         <button className="button button--primary" type="submit" disabled={busy}>
-          {busy ? 'Signing in…' : 'Sign in'}
+          {busy ? 'Signing In…' : 'Sign In'}
         </button>
       </div>
     </form>

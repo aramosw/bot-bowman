@@ -61,10 +61,10 @@ export function TestEntry({ planned }: { planned: PlannedSession }) {
           {date !== planned.date && ` · done ${dayShort(date)} ${formatDayMonth(date)}`}
           <StatusMark status={planned.status} />
         </p>
-        <h1 className="screen-title">{template?.name ?? 'Test session'}</h1>
+        <h1 className="screen-title">{template?.name ?? 'Test Session'}</h1>
         <ul className="plain-list check-pills" aria-label="Checklist">
           <CheckPill done={check.readiness}>Readiness</CheckPill>
-          <CheckPill done={check.mealCaffeine}>Meal / caffeine</CheckPill>
+          <CheckPill done={check.mealCaffeine}>Meal / Caffeine</CheckPill>
           <CheckPill done={check.results} test>
             Results {check.entered} of {check.total}
           </CheckPill>

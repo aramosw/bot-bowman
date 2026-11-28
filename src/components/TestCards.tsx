@@ -251,7 +251,7 @@ function JumpTestCard({ planned, def, results, startOpen }: CardProps) {
       )}
       {open && def.frames && (
         <button className="link-button" onClick={() => setFrameMode(!frameMode)}>
-          {frameMode ? 'Enter centimetres instead' : 'Enter frames @ fps instead'}
+          {frameMode ? 'Enter Centimetres Instead' : 'Enter Frames @ fps Instead'}
         </button>
       )}
     </li>

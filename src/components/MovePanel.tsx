@@ -35,12 +35,12 @@ export function MovePanel({ planned }: { planned: PlannedSession }) {
               setOpen(!open)
             }}
           >
-            {open ? 'Cancel move' : 'Move'}
+            {open ? 'Cancel Move' : 'Move'}
           </button>
         )}
         {canMove && moved && !open && (
           <button className="link-button" onClick={() => moveBack(planned.id)}>
-            Move back
+            Move Back
           </button>
         )}
       </div>

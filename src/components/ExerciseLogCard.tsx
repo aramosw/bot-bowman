@@ -69,7 +69,7 @@ export function ExerciseLogCard({ sessionKey, row, exercises, number }: Props) {
   }
 
   const rest = target && formatRest(target.restS)
-  const kindLabel = exercise?.unit === 'cm' ? 'Jump' : exercise?.mainLift ? 'Main lift' : undefined
+  const kindLabel = exercise?.unit === 'cm' ? 'Jump' : exercise?.mainLift ? 'Main Lift' : undefined
   const complete = !skipped && setNos.every((n) => hasValuesOrNote(setAt(n)))
   const headings = HEADINGS[unit]
 
@@ -84,7 +84,7 @@ export function ExerciseLogCard({ sessionKey, row, exercises, number }: Props) {
           {skipped ? <StatusMark status="skipped" /> : complete ? <StatusMark status="done" showLabel={false} /> : null}
         </span>
       </div>
-      <h2 className="display log-card__name">{exercise?.name ?? 'Unknown exercise'}</h2>
+      <h2 className="display log-card__name">{exercise?.name ?? 'Unknown Exercise'}</h2>
       {editing && row.item && sessionKey.plannedSessionId && (
         <OverridePanel
           plannedSessionId={sessionKey.plannedSessionId}
@@ -106,20 +106,20 @@ export function ExerciseLogCard({ sessionKey, row, exercises, number }: Props) {
           {target.overridden && <span className="pill pill--small">this week</span>}
           {row.item && sessionKey.plannedSessionId && !editing && (
             <button className="link-button" onClick={() => setEditing(true)}>
-              Edit this week
+              Edit This Week
             </button>
           )}
         </p>
       )}
       {target?.notes && <p className="muted log-card__notes">{target.notes}</p>}
       <p className="muted log-card__last">
-        {last ? `Last time (${formatDayMonth(last.session.date)}): ${summariseSets(last.sets, unit)}` : 'First time'}
+        {last ? `Last Time (${formatDayMonth(last.session.date)}): ${summariseSets(last.sets, unit)}` : 'First Time'}
       </p>
 
       {skipped ? (
         <p className="log-card__skipped">
           <button className="link-button" onClick={() => setSkipped(sessionKey, row.ref, false)}>
-            Undo skip
+            Undo Skip
           </button>
         </p>
       ) : (
@@ -148,11 +148,11 @@ export function ExerciseLogCard({ sessionKey, row, exercises, number }: Props) {
           <div className="log-card__actions">
             {unit !== 'cm' && target && (
               <button className="button" disabled={!nextEmpty} onClick={asPlanned}>
-                As planned
+                As Planned
               </button>
             )}
             <button className="button" disabled={!nextEmpty || nextEmpty === 1} onClick={sameAsLast}>
-              Same as last set
+              Same as Last Set
             </button>
             <button className="button" onClick={() => setExtraSets(extraSets + 1)}>
               <Icon name="plus" size={16} />
@@ -194,7 +194,7 @@ export function AddExerciseButton({ sessionKey, exercises }: { sessionKey: Sessi
     return (
       <button className="button" onClick={() => setOpen(true)}>
         <Icon name="plus" size={16} />
-        Add exercise
+        Add Exercise
       </button>
     )
   return (

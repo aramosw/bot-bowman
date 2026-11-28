@@ -33,7 +33,7 @@ export function ThresholdSettings() {
       ))}
       <div className="button-row">
         <button className="button" disabled={!changed} onClick={() => resetThresholds()}>
-          Reset to defaults
+          Reset to Defaults
         </button>
       </div>
     </div>

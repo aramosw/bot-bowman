@@ -138,7 +138,7 @@ export function nextTestWeek(weeks: WeekPlan[], date: IsoDate): TestCountdown | 
   return { week: upcoming, daysUntil: Math.max(0, daysBetween(date, upcoming.startDate)) }
 }
 
-const TYPE_LABEL = { normal: 'Training', deload: 'Deload', test: 'Test week' } as const
+const TYPE_LABEL = { normal: 'Training', deload: 'Deload', test: 'Test Week' } as const
 
 /** "Week 3 of 8 · Training" */
 export function weekMeta(week: WeekPlan, totalWeeks = 8): string {
@@ -152,7 +152,7 @@ export function weekLabel(week: WeekPlan, totalWeeks = 8): string {
 
 /** "Retest week in 5 weeks" / "in 3 days" / "Test week now" */
 export function countdownLabel(countdown: TestCountdown): string {
-  const name = countdown.week.weekNo === 0 ? 'Baseline tests' : 'Retest week'
+  const name = countdown.week.weekNo === 0 ? 'Baseline Tests' : 'Retest Week'
   const d = countdown.daysUntil
   if (d === 0) return `${name} now`
   if (d < 14) return `${name} in ${d} day${d === 1 ? '' : 's'}`

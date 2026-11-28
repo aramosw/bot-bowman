@@ -81,7 +81,7 @@ export function TemplateEditor({ templateId }: { templateId: string }) {
               <div className="editor-row__head">
                 <span className="editor-row__no">{i + 1}</span>
                 <div className="editor-row__name">
-                  <strong>{ex?.name ?? 'Unknown exercise'}</strong>
+                  <strong>{ex?.name ?? 'Unknown Exercise'}</strong>
                   <span className="muted">
                     {formatTarget(item, unit)}
                     {rest && ` · ${rest}`} · {UNIT_LABEL[unit]}
@@ -143,7 +143,7 @@ export function TemplateEditor({ templateId }: { templateId: string }) {
       ) : (
         <button className="button button--primary" onClick={() => setAdding(true)}>
           <Icon name="plus" size={16} />
-          Add exercise
+          Add Exercise
         </button>
       )}
     </section>
