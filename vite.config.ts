@@ -9,13 +9,15 @@ export default defineConfig({
     VitePWA({
       registerType: 'autoUpdate',
       includeAssets: ['favicon.svg', 'favicon.ico', 'apple-touch-icon-180x180.png'],
+      // woff2 too, so the display font works offline.
+      workbox: { globPatterns: ['**/*.{js,css,html,ico,png,svg,woff2}'] },
       manifest: {
         name: 'Bot Bowman',
         short_name: 'Bowman',
         description: 'Gym, swim and mobility training tracker',
         lang: 'en-GB',
-        theme_color: '#0b5fa5',
-        background_color: '#f4f6f9',
+        theme_color: '#f6f6f3',
+        background_color: '#f6f6f3',
         display: 'standalone',
         start_url: '/',
         icons: [

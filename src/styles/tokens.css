@@ -1,0 +1,84 @@
+/* Design tokens: paper and ink, one colour per session kind. Dark mode follows the system. */
+:root {
+  color-scheme: light dark;
+
+  --paper: #f6f6f3;
+  --card: #ffffff;
+  --ink: #0c0e12;
+  --ink-2: #3b4048;
+  --muted: #61676f;
+  --hair: #e3e3de;
+  --tint: #ecece8;
+  /* Text on an ink fill. */
+  --on-ink: #f6f6f3;
+
+  --swim: #2447d5;
+  --gym: #c2410c;
+  --test: #6d28d9;
+  --deload: #0f766e;
+  --mobility: #61676f;
+
+  --ok: #15803d;
+  --warn: #b45309;
+  --bad: #b91c1c;
+  --ok-bg: #e3f4e8;
+  --warn-bg: #fbf0dc;
+  --bad-bg: #fbe5e3;
+
+  --font-display: 'Instrument Serif', Georgia, 'Times New Roman', serif;
+  --font-sans: system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif;
+  --font-mono: ui-monospace, 'SF Mono', 'Cascadia Mono', Consolas, monospace;
+
+  --radius-sm: 10px;
+  --radius: 14px;
+  --radius-lg: 22px;
+  --radius-pill: 999px;
+
+  /* Touch targets: 44 px on land, bigger for wet hands at the pool. */
+  --tap: 44px;
+  --tap-wet: 52px;
+
+  --raise: 0 1px 2px rgb(0 0 0 / 0.07), 0 0 0 1px var(--hair);
+
+  /* Older names, kept until every screen is restyled. */
+  --bg: var(--paper);
+  --surface: var(--card);
+  --text: var(--ink);
+  --border: var(--hair);
+  --accent: var(--swim);
+  --green-bg: var(--ok-bg);
+  --green-fg: var(--ok);
+  --amber-bg: var(--warn-bg);
+  --amber-fg: var(--warn);
+  --red-bg: var(--bad-bg);
+  --red-fg: var(--bad);
+  --radius-card: var(--radius-lg);
+}
+
+@media (prefers-color-scheme: dark) {
+  :root {
+    --paper: #0b0c0f;
+    --card: #15171c;
+    --ink: #f3f3f0;
+    --ink-2: #c9ccd1;
+    --muted: #9aa0a8;
+    --hair: #272a31;
+    --tint: #1d2026;
+    --on-ink: #0b0c0f;
+
+    --swim: #8ea4ff;
+    --gym: #ff9157;
+    --test: #b79cff;
+    --deload: #4fd1c1;
+    --mobility: #9aa0a8;
+
+    --ok: #4ade80;
+    --warn: #fbbf24;
+    --bad: #f87171;
+    --ok-bg: #12301d;
+    --warn-bg: #3a2c0c;
+    --bad-bg: #3d1717;
+
+    --raise: 0 0 0 1px var(--hair);
+  }
+}
