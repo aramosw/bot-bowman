@@ -1,4 +1,4 @@
-import { href, type Route } from '../routes'
+import { href, isFocusRoute, type Route } from '../routes'
 import { Icon, type IconName } from './Icon'
 import { SyncDot } from './SyncStatus'
 
@@ -19,13 +19,6 @@ const SECTION: Record<Route['name'], Route['name']> = {
   plan: 'plan',
   template: 'plan',
   settings: 'settings',
-}
-
-/** Logging and entry screens: no tab bar, and on the phone no top bar either. */
-const FOCUS = new Set<Route['name']>(['log', 'session', 'newLog', 'readiness', 'tests', 'niggles'])
-
-export function isFocusRoute(route: Route): boolean {
-  return FOCUS.has(route.name)
 }
 
 export function AppBar({ route }: { route: Route }) {
