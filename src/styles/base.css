@@ -320,6 +320,20 @@ code {
   outline-color: var(--bad);
 }
 
+/* iPhone Safari gives date fields a built-in width that ignores width: 100% and spills out of cards. */
+input[type='date'].input {
+  -webkit-appearance: none;
+  appearance: none;
+  display: block;
+  min-width: 0;
+  max-width: 100%;
+  line-height: 1.2;
+}
+
+input[type='date'].input::-webkit-date-and-time-value {
+  text-align: left;
+}
+
 textarea.input {
   min-height: 120px;
   font-family: var(--font-mono);
