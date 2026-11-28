@@ -10,6 +10,7 @@ import { formatRest, formatTarget } from '../lib/prescription'
 import { UNIT_LABEL } from '../lib/units'
 import { href } from '../routes'
 import { SwimTemplateEditor } from './SwimTemplateEditor'
+import { Icon } from '../components/Icon'
 
 /** Fill a gym template with exercises and targets (PLAN-2); swim templates have their own editor. */
 export function TemplateEditor({ templateId }: { templateId: string }) {
@@ -61,12 +62,13 @@ export function TemplateEditor({ templateId }: { templateId: string }) {
   const set = (id: string, changes: Partial<TemplateExercise>) => patch('templateExercises', id, changes)
 
   return (
-    <section>
-      <a className="link-button" href={href({ name: 'plan' })}>
-        ‹ Plan
+    <section className="editor">
+      <a className="back-link label" href={href({ name: 'plan' })}>
+        <Icon name="chevronLeft" size={16} />
+        Plan
       </a>
       <h1 className="screen-title">{template.name}</h1>
-      <ol className="plain-list">
+      <ol className="plain-list editor__list">
         {items.map((item, i) => {
           const ex = byId[item.exerciseId]
           const unit = ex?.unit ?? 'kg'
@@ -84,19 +86,14 @@ export function TemplateEditor({ templateId }: { templateId: string }) {
                   </span>
                 </div>
                 <div className="editor-row__actions">
-                  <button className="small-button" aria-label="Move up" disabled={i === 0} onClick={() => move(i, -1)}>
-                    ↑
+                  <button className="icon-button" aria-label="Move up" disabled={i === 0} onClick={() => move(i, -1)}>
+                    <Icon name="arrowUp" size={16} />
                   </button>
-                  <button
-                    className="small-button"
-                    aria-label="Move down"
-                    disabled={i === items.length - 1}
-                    onClick={() => move(i, 1)}
-                  >
-                    ↓
+                  <button className="icon-button" aria-label="Move down" disabled={i === items.length - 1} onClick={() => move(i, 1)}>
+                    <Icon name="arrowDown" size={16} />
                   </button>
-                  <button className="small-button" aria-label="Remove" onClick={() => removeItem(item)}>
-                    ✕
+                  <button className="icon-button" aria-label="Remove" onClick={() => removeItem(item)}>
+                    <Icon name="x" size={16} />
                   </button>
                 </div>
               </div>
@@ -138,12 +135,13 @@ export function TemplateEditor({ templateId }: { templateId: string }) {
           )
         })}
       </ol>
-      {items.length === 0 && !adding && <p className="muted">No exercises yet.</p>}
+      {items.length === 0 && !adding && <p className="rest-card">No exercises yet. Add the first one below.</p>}
       {adding ? (
         <ExercisePicker title="Add exercise" exercises={exercises} onPick={add} onCancel={() => setAdding(false)} />
       ) : (
         <button className="button button--primary" onClick={() => setAdding(true)}>
-          + Add exercise
+          <Icon name="plus" size={16} />
+          Add exercise
         </button>
       )}
     </section>

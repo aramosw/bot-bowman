@@ -121,3 +121,279 @@
   flex-wrap: wrap;
   gap: 6px;
 }
+
+/* Plan */
+.plan__list {
+  margin: 0;
+}
+
+@media (min-width: 900px) {
+  .plan__list {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+
+.plan-card {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  color: inherit;
+  text-decoration: none;
+}
+
+.plan-card:hover {
+  border-color: color-mix(in srgb, var(--ink) 25%, var(--hair));
+}
+
+.plan-card__text {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  flex: 1;
+  min-width: 0;
+}
+
+.plan-card__text .display {
+  font-size: 1.6rem;
+}
+
+.plan-card__text .muted {
+  font-size: 14px;
+}
+
+/* Readiness: four taps */
+.readiness {
+  max-width: 520px;
+  margin: 0 auto;
+  display: grid;
+  gap: 16px;
+}
+
+.readiness .screen-title {
+  margin-bottom: 0;
+}
+
+.readiness__label {
+  display: flex;
+  justify-content: space-between;
+  align-items: baseline;
+  gap: 8px;
+  margin-bottom: 8px;
+  font-size: 0.9rem;
+}
+
+.readiness__label strong {
+  font-weight: 600;
+}
+
+/* Unplanned or past session */
+.new-log__form {
+  display: grid;
+  gap: 10px;
+  max-width: 480px;
+}
+
+.exercise-row {
+  display: grid;
+  grid-template-columns: 2fr 1.4fr auto auto;
+  gap: 8px;
+  align-items: center;
+}
+
+@media (max-width: 600px) {
+  .exercise-row {
+    grid-template-columns: 1fr 1fr;
+  }
+
+  .exercise-row > :first-child {
+    grid-column: 1 / -1;
+  }
+}
+
+/* Settings */
+.settings {
+  max-width: 900px;
+}
+
+.account {
+  display: grid;
+  gap: 10px;
+  max-width: 420px;
+}
+
+.account p {
+  margin: 0;
+}
+
+.sync-status {
+  display: grid;
+  gap: 8px;
+  justify-items: start;
+}
+
+.sync-status p {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin: 0;
+}
+
+.thresholds {
+  display: grid;
+  gap: 12px;
+}
+
+.thresholds__group {
+  display: grid;
+  gap: 8px;
+  margin: 0;
+  padding: 10px 14px 14px;
+  border: 1px solid var(--hair);
+  border-radius: var(--radius);
+  background: var(--card);
+}
+
+.thresholds__group legend {
+  padding: 0 4px;
+  font: 11px var(--font-mono);
+  letter-spacing: 0.07em;
+  text-transform: uppercase;
+  color: var(--muted);
+}
+
+.thresholds__field {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 12px;
+}
+
+.thresholds__input {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+}
+
+.thresholds__input .input {
+  width: 5.5em;
+}
+
+@media (min-width: 900px) {
+  .thresholds {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+
+  .thresholds > p,
+  .thresholds > .button-row {
+    grid-column: 1 / -1;
+  }
+}
+
+/* Niggles */
+.niggles {
+  max-width: 720px;
+}
+
+.niggle-form,
+.severity {
+  display: grid;
+  gap: 10px;
+}
+
+.niggle-row {
+  display: grid;
+  gap: 6px;
+}
+
+.niggle-row__top {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: 8px;
+}
+
+.niggle-row__note {
+  margin: 0;
+}
+
+.niggle-row__actions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+}
+
+.niggle-row__end {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+}
+
+.severity-tag {
+  padding: 1px 8px;
+  border-radius: var(--radius-pill);
+  background: var(--warn-bg);
+  color: var(--warn);
+  font-size: 0.8rem;
+  font-weight: 600;
+}
+
+.severity-tag--3 {
+  background: var(--bad-bg);
+  color: var(--bad);
+}
+
+/* Moving a session to another day (DASH-9) */
+.move {
+  display: grid;
+  gap: 8px;
+}
+
+.move__line {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 4px 12px;
+  font-size: 0.9rem;
+}
+
+.move__picker {
+  display: grid;
+  gap: 8px;
+}
+
+.move__days {
+  display: grid;
+  grid-template-columns: repeat(7, minmax(0, 1fr));
+  gap: 4px;
+}
+
+.move__day {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  min-height: var(--tap);
+  padding: 4px 0;
+  border-radius: 12px;
+  border: 1px solid var(--hair);
+  background: var(--card);
+  color: var(--ink);
+  font: inherit;
+  font-size: 0.8rem;
+  cursor: pointer;
+}
+
+.move__day--here {
+  border-color: var(--ink);
+  cursor: default;
+  opacity: 0.55;
+}
+
+.move__dayname {
+  font-weight: 600;
+}
+
+.move__hint {
+  margin: 0;
+  font-size: 0.82rem;
+}

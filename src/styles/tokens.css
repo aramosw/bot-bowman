@@ -39,20 +39,6 @@
   --tap-wet: 52px;
 
   --raise: 0 1px 2px rgb(0 0 0 / 0.07), 0 0 0 1px var(--hair);
-
-  /* Older names, kept until every screen is restyled. */
-  --bg: var(--paper);
-  --surface: var(--card);
-  --text: var(--ink);
-  --border: var(--hair);
-  --accent: var(--swim);
-  --green-bg: var(--ok-bg);
-  --green-fg: var(--ok);
-  --amber-bg: var(--warn-bg);
-  --amber-fg: var(--warn);
-  --red-bg: var(--bad-bg);
-  --red-fg: var(--bad);
-  --radius-card: var(--radius-lg);
 }
 
 @media (prefers-color-scheme: dark) {

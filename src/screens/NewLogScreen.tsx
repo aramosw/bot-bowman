@@ -7,6 +7,7 @@ import { appToday } from '../lib/clock'
 import { dayShort, formatDayMonth } from '../lib/dates'
 import { newId } from '../lib/exercises'
 import { href, navigate } from '../routes'
+import { Icon } from '../components/Icon'
 
 const GYM_CODES = ['LA', 'UA', 'LB', 'UB']
 const SWIM_CODES = ['S1', 'S2', 'S3']
@@ -38,8 +39,9 @@ export function NewLogScreen() {
 
   return (
     <section className="new-log">
-      <a className="link-button" href={href({ name: 'home' })}>
-        ‹ Week
+      <a className="back-link label" href={href({ name: 'home' })}>
+        <Icon name="chevronLeft" size={16} />
+        This week
       </a>
       <h1 className="screen-title">Log an unplanned session</h1>
       <div className="card new-log__form">

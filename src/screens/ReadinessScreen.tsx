@@ -6,6 +6,7 @@ import { readinessId, saveReadiness } from '../db/readiness'
 import { appToday } from '../lib/clock'
 import { dayShort, formatDayMonth } from '../lib/dates'
 import { href, navigate } from '../routes'
+import { Icon } from '../components/Icon'
 
 /** S3: four taps and an optional note, saved as you go (RDY-1). Only today's check is editable. */
 export function ReadinessScreen() {
@@ -15,8 +16,9 @@ export function ReadinessScreen() {
 
   return (
     <section className="readiness">
-      <a className="link-button" href={href({ name: 'home' })}>
-        ‹ Week
+      <a className="back-link label" href={href({ name: 'home' })}>
+        <Icon name="chevronLeft" size={16} />
+        This week
       </a>
       <h1 className="screen-title">Readiness</h1>
       <p className="muted">

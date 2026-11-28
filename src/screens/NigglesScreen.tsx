@@ -16,6 +16,7 @@ import { appToday } from '../lib/clock'
 import { formatDayMonth, type IsoDate } from '../lib/dates'
 import { niggleRule } from '../lib/fatigue'
 import { href } from '../routes'
+import { Icon } from '../components/Icon'
 
 const SEVERITIES: NiggleSeverity[] = [1, 2, 3]
 
@@ -29,8 +30,9 @@ export function NigglesScreen() {
 
   return (
     <section className="niggles">
-      <a className="link-button" href={href({ name: 'home' })}>
-        ‹ Week
+      <a className="back-link label" href={href({ name: 'home' })}>
+        <Icon name="chevronLeft" size={16} />
+        This week
       </a>
       <h1 className="screen-title">Niggles</h1>
       <NiggleForm today={today} />
@@ -73,7 +75,7 @@ function NiggleForm({ today }: { today: IsoDate }) {
 
   return (
     <div className="card niggle-form">
-      <h2 className="finish__title">Flag a niggle</h2>
+      <h2 className="label">Flag a niggle</h2>
       <div className="field">
         <span>Area</span>
         <div className="chips" role="group" aria-label="Area">
