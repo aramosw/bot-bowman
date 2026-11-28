@@ -151,3 +151,300 @@ a.segmented__button {
     font-size: 6rem;
   }
 }
+
+/* Status marks: a fixed-width slot, so ticks and rings line up in a column */
+.status {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  color: var(--muted);
+  font-size: 13px;
+  font-weight: 500;
+  white-space: nowrap;
+}
+
+.status__mark {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 18px;
+  flex: none;
+}
+
+.status__mark i {
+  display: block;
+  width: 11px;
+  height: 11px;
+  border-radius: 50%;
+  border: 1.5px solid currentColor;
+}
+
+.status--done {
+  color: var(--ink);
+}
+
+.status--partial .status__mark i {
+  background: linear-gradient(90deg, currentColor 50%, transparent 50%);
+}
+
+.status--skipped .status__mark i {
+  height: 0;
+  border-width: 1px 0 0;
+  border-radius: 0;
+}
+
+.status--moved .status__mark i {
+  border-style: dashed;
+}
+
+.status--in-progress {
+  color: var(--swim);
+}
+
+.status--in-progress .status__mark i {
+  background: radial-gradient(currentColor 32%, transparent 38%);
+}
+
+/* Session kind tiles */
+.kind-tile {
+  display: grid;
+  place-items: center;
+  width: 36px;
+  height: 36px;
+  flex: none;
+  border-radius: 12px;
+  color: var(--gym);
+  background: color-mix(in srgb, var(--gym) 12%, transparent);
+}
+
+.kind-tile--swim {
+  color: var(--swim);
+  background: color-mix(in srgb, var(--swim) 12%, transparent);
+}
+
+.kind-tile--test {
+  color: var(--test);
+  background: color-mix(in srgb, var(--test) 12%, transparent);
+}
+
+.kind-tile--mobility {
+  color: var(--mobility);
+  background: var(--tint);
+}
+
+/* Session cards */
+.day-sessions__cards {
+  display: grid;
+  gap: 12px;
+}
+
+@media (min-width: 700px) {
+  .day-sessions__cards {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    align-items: start;
+  }
+}
+
+.day-sessions__moved {
+  margin: 10px 0 0;
+  font-size: 14px;
+}
+
+.rest-card {
+  margin: 0;
+  padding: 16px 18px;
+  border-radius: var(--radius-lg);
+  border: 1px dashed var(--hair);
+  color: var(--muted);
+}
+
+.session-card {
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+  padding: 20px;
+  border-radius: var(--radius-lg);
+  background: var(--card);
+  border: 1px solid var(--hair);
+}
+
+.session-card__top {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+
+.session-card__top .status {
+  margin-left: auto;
+}
+
+.session-card__name {
+  font-size: 2.25rem;
+}
+
+.session-card__empty {
+  margin: 0;
+  font-size: 14px;
+}
+
+.session-card__lines {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: grid;
+  grid-template-columns: 64px minmax(0, 1fr);
+  gap: 8px 0;
+}
+
+.session-card__lines li {
+  display: contents;
+}
+
+.session-card__lines .label {
+  padding-top: 3px;
+}
+
+.session-card__line--whole span {
+  grid-column: 1 / -1;
+  color: var(--muted);
+}
+
+.session-card__stat {
+  display: flex;
+  align-items: baseline;
+  gap: 8px;
+  margin: 0;
+  padding-top: 12px;
+  border-top: 1px solid var(--hair);
+}
+
+.session-card__stat .display {
+  font-size: 2rem;
+}
+
+.session-card__actions {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.session-card__log {
+  flex: 1;
+}
+
+.carry-note {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin: 0;
+  padding: 9px 12px;
+  border-radius: 12px;
+  background: color-mix(in srgb, var(--gym) 10%, var(--card));
+  color: var(--gym);
+  font-size: 14px;
+  font-weight: 600;
+}
+
+/* Day view: readiness and fatigue */
+.day-view {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.day-view .section-title {
+  margin-top: 20px;
+}
+
+.day-status {
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+}
+
+.day-status p {
+  margin: 0;
+}
+
+.day-status__head {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+}
+
+.day-status__head a {
+  text-decoration: none;
+}
+
+.day-status__prompt,
+.readiness-prompt {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+}
+
+.day-status__title {
+  font-weight: 600;
+}
+
+.readiness-prompt {
+  margin: 0 0 8px;
+  padding: 12px 12px 12px 18px;
+  text-decoration: none;
+  color: inherit;
+}
+
+.readiness-prompt .button {
+  min-height: 40px;
+  font-size: 14px;
+}
+
+.readiness-summary {
+  display: block;
+  margin: 0 0 8px;
+  text-decoration: none;
+}
+
+.readiness-figures {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 8px;
+  margin: 0;
+}
+
+.readiness-figures div {
+  display: flex;
+  flex-direction: column-reverse;
+  gap: 6px;
+}
+
+.readiness-figures dd {
+  margin: 0;
+  font-size: 2.75rem;
+}
+
+.readiness-figures dt {
+  font-size: 13px;
+}
+
+.fatigue-line {
+  display: grid;
+  gap: 8px;
+  font-size: 14px;
+}
+
+.fatigue-line p {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.fatigue-line strong {
+  font-weight: 600;
+}
+
+.fatigue-line__signals {
+  margin: 0;
+  gap: 4px;
+}

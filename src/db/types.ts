@@ -115,6 +115,8 @@ export interface Exercise extends Row {
 /** What the dashboard needs from a logged session or test: whether it's been started and finished. */
 export interface LoggedState {
   finishedAt?: number
+  /** Gym and swim sessions; tests have none. */
+  srpe?: number
 }
 
 export interface Session extends Row {

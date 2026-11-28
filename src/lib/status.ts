@@ -1,5 +1,14 @@
 // Planned-session status from what was logged (DASH-2).
-import type { ExerciseLog, SessionStatus, SetLog, SwimRep, SwimSection, SwimSetLog } from '../db/types'
+import type {
+  ExerciseLog,
+  LoggedState,
+  PlannedSession,
+  SessionStatus,
+  SetLog,
+  SwimRep,
+  SwimSection,
+  SwimSetLog,
+} from '../db/types'
 import { hasValues } from './history'
 import { isDetailedSection } from './swimPlan'
 
@@ -67,4 +76,11 @@ export function deriveSwimStatus({ finished, planned, logFor, reps }: SwimStatus
     return !hasSwimValues(log, reps.filter((r) => r.swimSetLogId === log.id))
   })
   return short ? 'partial' : 'done'
+}
+
+/** What a planned session shows: a started, unfinished log reads as in progress. */
+export type ShownStatus = SessionStatus | 'in-progress'
+
+export function shownStatus(planned: PlannedSession, logged?: LoggedState): ShownStatus {
+  return logged && logged.finishedAt === undefined && planned.status === 'planned' ? 'in-progress' : planned.status
 }

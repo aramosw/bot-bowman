@@ -8,6 +8,9 @@ import { SessionCard } from './SessionCard'
 
 interface Props {
   date: IsoDate
+  /** Section heading, e.g. "Today · Wed 9 Dec". */
+  title: string
+  /** The week's planned sessions; this picks the ones on `date`. */
   sessions: PlannedSession[]
   templates: Record<string, SessionTemplate>
   templateExercises: TemplateExercise[]
@@ -16,10 +19,10 @@ interface Props {
   logged: Record<string, LoggedState>
 }
 
-export function TodaySection({ date, sessions, templates, templateExercises, templateSwimSets, exercises, logged }: Props) {
-  const todays = sessions
-    .filter((s) => s.date === date)
-    .sort((a, b) => a.slot.localeCompare(b.slot))
+/** One day's session cards (DASH-3), with carry-forward notes, and a line for sessions moved away. */
+export function DaySessions({ date, title, sessions, templates, templateExercises, templateSwimSets, exercises, logged }: Props) {
+  const todays = sessions.filter((s) => s.date === date).sort((a, b) => a.slot.localeCompare(b.slot))
+  const movedAway = sessions.filter((s) => s.movedFromDate === date && s.date !== date)
 
   const todaysItems = templateExercises.filter((i) => todays.some((s) => s.templateId === i.templateId))
   const carry = useCarryForward(
@@ -28,28 +31,27 @@ export function TodaySection({ date, sessions, templates, templateExercises, tem
   )
 
   return (
-    <section className="today" aria-labelledby="today-heading">
-      <h2 id="today-heading" className="section-title">
-        Today · {dayShort(date)} {formatDayMonth(date)}
-      </h2>
+    <section className="day-sessions" aria-label={title}>
+      <h2 className="section-title">{title}</h2>
       {todays.length === 0 ? (
         <p className="rest-card">Rest day</p>
       ) : (
-        <div className="today__cards">
+        <div className="day-sessions__cards">
           {todays.map((s) => {
             const notes = todaysItems
               .filter((i) => i.templateId === s.templateId)
               .sort((a, b) => a.order - b.order)
               .flatMap((i) => (carry[i.exerciseId] ?? []).map((n) => `${exercises[i.exerciseId]?.name}: ${n}`))
+            const kind = templates[s.templateId]?.kind
             return (
               <SessionCard
                 key={s.id}
                 session={s}
                 template={templates[s.templateId]}
                 lines={
-                  templates[s.templateId]?.kind === 'swim'
+                  kind === 'swim'
                     ? swimLines(s, templateSwimSets)
-                    : templates[s.templateId]?.kind === 'test'
+                    : kind === 'test'
                       ? [batteryLine(templates[s.templateId].code)]
                       : prescriptionLines(s, templateExercises, exercises)
                 }
@@ -60,6 +62,11 @@ export function TodaySection({ date, sessions, templates, templateExercises, tem
           })}
         </div>
       )}
+      {movedAway.map((s) => (
+        <p key={s.id} className="muted day-sessions__moved">
+          {templates[s.templateId]?.name ?? 'Session'} moved to {dayShort(s.date)} {formatDayMonth(s.date)}
+        </p>
+      ))}
     </section>
   )
 }

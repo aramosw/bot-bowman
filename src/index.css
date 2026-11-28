@@ -1,110 +1,3 @@
-/* Sections */
-
-.today__cards {
-  display: grid;
-  gap: 10px;
-}
-
-@media (min-width: 600px) {
-  .today__cards {
-    grid-template-columns: repeat(2, minmax(0, 1fr));
-  }
-}
-
-.rest-card {
-  margin: 0;
-  padding: 14px 16px;
-  border-radius: var(--radius);
-  border: 1px dashed var(--border);
-  color: var(--muted);
-}
-
-/* Session card */
-.session-card {
-  --kind: var(--gym);
-  padding: 12px 14px;
-  border-radius: var(--radius);
-  background: var(--surface);
-  border: 1px solid var(--border);
-  border-left: 5px solid var(--kind);
-}
-
-.session-card--swim {
-  --kind: var(--swim);
-}
-
-.session-card--test {
-  --kind: var(--test);
-}
-
-.session-card__top {
-  display: flex;
-  justify-content: space-between;
-  align-items: center;
-  font-size: 0.8rem;
-  color: var(--muted);
-}
-
-.session-card__name {
-  margin: 4px 0 6px;
-  font-size: 1.1rem;
-}
-
-.session-card__meta {
-  display: flex;
-  gap: 8px;
-  align-items: center;
-  flex-wrap: wrap;
-  margin: 0;
-  font-size: 0.85rem;
-}
-
-.kind-tag {
-  padding: 1px 8px;
-  border-radius: 999px;
-  font-weight: 600;
-  font-size: 0.75rem;
-  color: var(--surface);
-  background: var(--gym);
-}
-
-.kind-tag--swim {
-  background: var(--swim);
-}
-
-.kind-tag--test {
-  background: var(--test);
-}
-
-.status-chip {
-  padding: 1px 8px;
-  border-radius: 999px;
-  border: 1px solid var(--border);
-  font-size: 0.75rem;
-  text-transform: capitalize;
-}
-
-.status-chip--done {
-  background: var(--deload);
-  border-color: var(--deload);
-  color: var(--surface);
-}
-
-.status-chip--partial {
-  border-color: var(--test);
-  color: var(--test);
-}
-
-.status-chip--skipped {
-  text-decoration: line-through;
-}
-
-.status-chip--moved {
-  border-style: dashed;
-  border-color: var(--accent);
-  color: var(--accent);
-}
-
 /* Week view: list on the phone, grid on the laptop */
 .week-view {
   list-style: none;
@@ -299,12 +192,6 @@
   gap: 8px;
 }
 
-.session-card__lines {
-  margin: 8px 0 0;
-  padding-left: 18px;
-  font-size: 0.9rem;
-}
-
 /* Gym logger */
 .logger {
   max-width: 720px;
@@ -351,16 +238,6 @@
   align-items: center;
   flex-wrap: wrap;
   font-weight: 600;
-}
-
-.carry-note {
-  margin: 0;
-  padding: 6px 10px;
-  border-radius: 8px;
-  background: color-mix(in srgb, var(--test) 15%, var(--surface));
-  border: 1px solid color-mix(in srgb, var(--test) 40%, var(--border));
-  font-weight: 600;
-  font-size: 0.9rem;
 }
 
 .set-rows {
@@ -434,21 +311,6 @@ a.chip {
   border-style: dashed;
 }
 
-.status-chip--in-progress {
-  border-style: dashed;
-  border-color: var(--accent);
-  color: var(--accent);
-}
-
-.session-card__note {
-  margin-top: 8px;
-}
-
-.session-card__later {
-  margin: 8px 0 0;
-  font-size: 0.85rem;
-}
-
 .override {
   padding: 8px 10px;
   border-radius: 8px;
@@ -480,21 +342,6 @@ a.chip {
   gap: 8px;
   margin-bottom: 6px;
   font-size: 0.9rem;
-}
-
-.readiness-prompt {
-  display: block;
-  color: inherit;
-  text-decoration: none;
-}
-
-.readiness-summary {
-  display: block;
-  margin-top: 12px;
-  text-align: center;
-  font-size: 0.85rem;
-  color: var(--muted);
-  text-decoration: none;
 }
 
 .new-log__form {

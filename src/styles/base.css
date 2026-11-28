@@ -123,6 +123,12 @@ code {
   text-decoration: none;
 }
 
+.rule {
+  margin: 0;
+  border: 0;
+  border-top: 1px solid var(--hair);
+}
+
 .plain-list {
   list-style: none;
   margin: 12px 0;
