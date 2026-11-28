@@ -25,7 +25,7 @@ export function PlanScreen() {
   return (
     <section className="plan">
       <h1 className="screen-title">Plan</h1>
-      <p className="muted">Changes apply to every week; change a single week from its session.</p>
+      <p className="muted">Open a session to rename it or change what's in it. Changes apply to every week; change a single week from its session.</p>
       <h2 className="section-title">Gym</h2>
       <ul className="plain-list plan__list">
         {gym.map((t) => {

@@ -397,3 +397,38 @@
   margin: 0;
   font-size: 0.82rem;
 }
+
+/* A title you can rename in place */
+.title-edit {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  margin: 10px 0 8px;
+}
+
+.title-edit__input {
+  flex: 1;
+  min-width: 0;
+  padding: 0 0 2px;
+  border: 0;
+  border-bottom: 1px dashed transparent;
+  background: transparent;
+  color: inherit;
+  font-family: var(--font-display);
+  font-size: 2.75rem;
+  line-height: 1.05;
+  letter-spacing: -0.01em;
+}
+
+.title-edit__input:hover {
+  border-bottom-color: var(--hair);
+}
+
+.title-edit__input:focus {
+  outline: none;
+  border-bottom-color: var(--ink);
+}
+
+.title-edit__icon {
+  color: var(--muted);
+}

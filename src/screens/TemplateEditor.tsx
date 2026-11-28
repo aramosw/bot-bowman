@@ -1,6 +1,8 @@
 import { useLiveQuery } from 'dexie-react-hooks'
 import { useState } from 'react'
+import { EditableTitle } from '../components/EditableTitle'
 import { ExercisePicker } from '../components/ExercisePicker'
+import { Icon } from '../components/Icon'
 import { NumberInput, TextInput } from '../components/inputs'
 import { db } from '../db/db'
 import { patch, remove, save, saveMany } from '../db/repo'
@@ -10,7 +12,6 @@ import { formatRest, formatTarget } from '../lib/prescription'
 import { UNIT_LABEL } from '../lib/units'
 import { href } from '../routes'
 import { SwimTemplateEditor } from './SwimTemplateEditor'
-import { Icon } from '../components/Icon'
 
 /** Fill a gym template with exercises and targets (PLAN-2); swim templates have their own editor. */
 export function TemplateEditor({ templateId }: { templateId: string }) {
@@ -67,7 +68,8 @@ export function TemplateEditor({ templateId }: { templateId: string }) {
         <Icon name="chevronLeft" size={16} />
         Plan
       </a>
-      <h1 className="screen-title">{template.name}</h1>
+      <h1 className="visually-hidden">{template.name}</h1>
+      <EditableTitle label="Session name" value={template.name} onChange={(name) => patch('sessionTemplates', templateId, { name })} />
       <ol className="plain-list editor__list">
         {items.map((item, i) => {
           const ex = byId[item.exerciseId]

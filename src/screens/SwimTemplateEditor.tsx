@@ -1,4 +1,5 @@
 import { useLiveQuery } from 'dexie-react-hooks'
+import { EditableTitle } from '../components/EditableTitle'
 import { Icon } from '../components/Icon'
 import { NumberInput, TextInput, TimeInput } from '../components/inputs'
 import { db } from '../db/db'
@@ -34,7 +35,8 @@ export function SwimTemplateEditor({ templateId }: { templateId: string }) {
         <Icon name="chevronLeft" size={16} />
         Plan
       </a>
-      <h1 className="screen-title">{template.name}</h1>
+      <h1 className="visually-hidden">{template.name}</h1>
+      <EditableTitle label="Session name" value={template.name} onChange={(name) => patch('sessionTemplates', templateId, { name })} />
       <p className="muted">
         {blocks.length ? `${blocks.length} block${blocks.length === 1 ? '' : 's'} · ≈ ${totalDistance(blocks).toLocaleString('en-GB')} m. ` : ''}
         Changes apply to every week; change one week from its session.
