@@ -46,7 +46,11 @@ export interface TemplateExercise extends Row {
   notes?: string
 }
 
-export type SwimSection = 'warmup' | 'technique' | 'speed' | 'main' | 'kick' | 'cooldown'
+/** What a swim block is for, picked when it's added. A swim is any number of blocks, in any order. */
+export type SwimBlockType = 'warmup' | 'technique' | 'speed' | 'aerobic' | 'anaerobic' | 'kick' | 'pull' | 'cooldown' | 'other'
+
+/** A block's type as stored in `section`. Rows from before blocks may say 'main', read as aerobic. */
+export type SwimSection = SwimBlockType | 'main'
 
 export interface TemplateSwimSet extends Row {
   templateId: string

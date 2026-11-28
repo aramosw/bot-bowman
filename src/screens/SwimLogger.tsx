@@ -87,7 +87,7 @@ export function SwimLogger({ sessionKey }: { sessionKey: SessionKey }) {
 /** "+ Add a set" for something that wasn't planned. */
 function AddSwimSet({ sessionKey }: { sessionKey: SessionKey }) {
   const [open, setOpen] = useState(false)
-  const [section, setSection] = useState<SwimSection>('main')
+  const [section, setSection] = useState<SwimSection>('aerobic')
   const [reps, setReps] = useState<number | undefined>(1)
   const [distanceM, setDistanceM] = useState<number | undefined>(50)
   const [stroke, setStroke] = useState('')

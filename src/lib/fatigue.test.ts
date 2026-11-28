@@ -94,7 +94,7 @@ describe('low_readiness', () => {
   })
 })
 
-function swimSet(s: Session, section: 'speed' | 'main', extra: Partial<SwimSetLog> = {}): SwimSetLog {
+function swimSet(s: Session, section: 'speed' | 'main' | 'aerobic' | 'kick', extra: Partial<SwimSetLog> = {}): SwimSetLog {
   return {
     id: `${s.id}-${section}`,
     sessionId: s.id,
@@ -165,6 +165,18 @@ describe('stroke_count_rise', () => {
     expect(quiet([8, 9, 9, 9])).toEqual([])
     expect(quiet([8, 9, 9, 9, 10])).toEqual([])
     expect(quiet([8, 10, 10], { ...tpl, stroke: 'free' })).toEqual([])
+  })
+
+  it('reads aerobic blocks, and only those', () => {
+    const signals = (section: 'aerobic' | 'kick') => {
+      const l = swimSet(s, section, { templateSwimSetId: 'tss-1' })
+      return fatigueEngine(
+        data({ sessions: [s], swimSetLogs: [l], swimReps: reps(l, [8, 10, 10], 'strokeCount'), templateSwimSets: [{ ...tpl, section }] }),
+        TH,
+      ).signalsOn('2026-12-09')
+    }
+    expect(signals('aerobic').map((x) => x.type)).toEqual(['stroke_count_rise'])
+    expect(signals('kick')).toEqual([])
   })
 })
 describe('gym_harder', () => {

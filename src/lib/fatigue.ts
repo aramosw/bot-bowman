@@ -14,6 +14,7 @@ import type {
 import { addDays, formatDayMonth, mondayOf, type IsoDate } from './dates'
 import type { FatigueThresholds } from './fatigueThresholds'
 import { lastPerformance } from './history'
+import { blockType } from './swimPlan'
 import { formatSwimTime } from './swimTime'
 
 export type SignalType =
@@ -186,7 +187,7 @@ export function fatigueEngine(data: FatigueData, th: FatigueThresholds): Fatigue
   function speedDrop(session: Session): Signal[] {
     const out: Signal[] = []
     for (const log of swimBySession.get(session.id) ?? []) {
-      if (log.section !== 'speed' || log.detailLevel !== 'per_rep' || log.status === 'skipped') continue
+      if (blockType(log.section) !== 'speed' || log.detailLevel !== 'per_rep' || log.status === 'skipped') continue
       const reps = sortedReps(log.id).filter((r) => r.timeS !== undefined && r.repNo <= th.speedWithinReps)
       let best = Infinity
       let off = 0
@@ -211,7 +212,7 @@ export function fatigueEngine(data: FatigueData, th: FatigueThresholds): Fatigue
   function strokeCountRise(session: Session): Signal[] {
     const out: Signal[] = []
     for (const log of swimBySession.get(session.id) ?? []) {
-      if (log.section !== 'main' || log.detailLevel !== 'per_rep' || log.status === 'skipped') continue
+      if (blockType(log.section) !== 'aerobic' || log.detailLevel !== 'per_rep' || log.status === 'skipped') continue
       const tpl = log.templateSwimSetId ? templateSets.get(log.templateSwimSetId) : undefined
       const breast = tpl ? tpl.stroke === 'breast' : /breast/i.test(log.description)
       if (!breast) continue
