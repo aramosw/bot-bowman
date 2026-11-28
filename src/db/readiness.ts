@@ -5,10 +5,10 @@ import { save, transact } from './repo'
 import type { Readiness } from './types'
 
 export const READINESS_ITEMS = [
-  { key: 'sleep', label: 'Sleep', low: 'poor', high: 'great' },
-  { key: 'soreness', label: 'Soreness', low: 'very sore', high: 'fresh' },
-  { key: 'stress', label: 'Stress', low: 'high', high: 'low' },
-  { key: 'motivation', label: 'Motivation', low: 'low', high: 'high' },
+  { key: 'sleep', label: 'Sleep', low: 'Poor', high: 'Great' },
+  { key: 'soreness', label: 'Soreness', low: 'Very Sore', high: 'Fresh' },
+  { key: 'stress', label: 'Stress', low: 'High', high: 'Low' },
+  { key: 'motivation', label: 'Motivation', low: 'Low', high: 'High' },
 ] as const
 
 export type ReadinessItem = (typeof READINESS_ITEMS)[number]['key']

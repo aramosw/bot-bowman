@@ -22,7 +22,7 @@ export function ReadinessScreen() {
       </a>
       <h1 className="screen-title">Readiness</h1>
       <p className="muted">
-        {dayShort(date)} {formatDayMonth(date)} · 1 = worst, 5 = best
+        {dayShort(date)} {formatDayMonth(date)}
       </p>
       <ReadinessScores date={date} check={check} />
       <label className="field">
