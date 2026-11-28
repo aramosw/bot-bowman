@@ -50,7 +50,7 @@ export function FatiguePanel({ view }: { view: FatigueView }) {
           </ul>
         </>
       )}
-      {!today && week.length === 0 && <p className="muted fatigue__rule">No signals this week.</p>}
+      {!today && week.length === 0 && <p className="muted fatigue__rule">No signals this week</p>}
 
       {(view.noJumps || view.noMainLifts) && (
         <p className="muted fatigue__hint">
@@ -69,7 +69,7 @@ export function FatiguePanel({ view }: { view: FatigueView }) {
         </a>
       </div>
       {view.openNiggles.length === 0 ? (
-        <p className="muted fatigue__rule">None.</p>
+        <p className="muted fatigue__rule">None</p>
       ) : (
         <ul className="plain-list fatigue__niggles">
           {view.openNiggles.map((n) => {

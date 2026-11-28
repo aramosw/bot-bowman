@@ -26,7 +26,7 @@ export function LoadPanel({ weekStart, today, isCurrentWeek }: Props) {
       </h2>
       <p className="panel__figure-row">
         <span className="display num panel__figure">{w.thisWeek.total}</span>
-        <span className="muted">{isCurrentWeek ? 'this week so far' : 'this week'}</span>
+        <span className="muted">This Week</span>
       </p>
       <dl className="load__stats">
         <div>
