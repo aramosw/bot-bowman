@@ -186,11 +186,15 @@
   font-weight: 600;
 }
 
-/* Unplanned or past session */
+/* Unplanned or past session: a narrow centred column, like readiness */
+.new-log {
+  max-width: 520px;
+  margin: 0 auto;
+}
+
 .new-log__form {
   display: grid;
   gap: 10px;
-  max-width: 480px;
 }
 
 .exercise-row {
@@ -210,9 +214,10 @@
   }
 }
 
-/* Settings */
+/* Settings: centred, like the loggers */
 .settings {
-  max-width: 900px;
+  max-width: 760px;
+  margin: 0 auto;
 }
 
 .account {
@@ -292,6 +297,7 @@
 /* Niggles */
 .niggles {
   max-width: 720px;
+  margin: 0 auto;
 }
 
 .niggle-form,

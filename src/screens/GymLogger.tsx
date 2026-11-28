@@ -81,7 +81,7 @@ function LoggerBody({ sessionKey }: { sessionKey: SessionKey }) {
   const status = planned?.status ?? (session?.finishedAt ? 'done' : 'planned')
 
   return (
-    <section className="logger logger--wide">
+    <section className="logger">
       <a className="back-link label" href={href({ name: 'calendar', view: 'day', date: sessionKey.date })}>
         <Icon name="chevronLeft" size={16} />
         {dayShort(sessionKey.date)} {formatDayMonth(sessionKey.date)}
@@ -107,34 +107,28 @@ function LoggerBody({ sessionKey }: { sessionKey: SessionKey }) {
       </header>
       {planned && <MovePanel planned={planned} />}
 
-      <div className="logger__layout">
-        <div className="logger__main">
-          {rows.length === 0 && (
-            <p className="muted">
-              No exercises planned.{' '}
-              {template && (
-                <a className="link-button" href={href({ name: 'template', templateId: template.id })}>
-                  Fill the template
-                </a>
-              )}
-            </p>
+      {rows.length === 0 && (
+        <p className="muted">
+          No exercises planned.{' '}
+          {template && (
+            <a className="link-button" href={href({ name: 'template', templateId: template.id })}>
+              Fill the template
+            </a>
           )}
-          <ol className="plain-list logger__list">
-            {rows.map((row, i) => (
-              <ExerciseLogCard key={row.key} sessionKey={sessionKey} row={row} exercises={exercises} number={i + 1} />
-            ))}
-          </ol>
-          <AddExerciseButton sessionKey={sessionKey} exercises={exercises} />
-        </div>
-        <aside className="logger__side">
-          <FinishPanel
-            key={session?.finishedAt ? 'finished' : 'open'}
-            sessionKey={sessionKey}
-            session={session}
-            onDone={() => navigate({ name: 'calendar', view: 'day', date: sessionKey.date })}
-          />
-        </aside>
-      </div>
+        </p>
+      )}
+      <ol className="plain-list logger__list">
+        {rows.map((row, i) => (
+          <ExerciseLogCard key={row.key} sessionKey={sessionKey} row={row} exercises={exercises} number={i + 1} />
+        ))}
+      </ol>
+      <AddExerciseButton sessionKey={sessionKey} exercises={exercises} />
+      <FinishPanel
+        key={session?.finishedAt ? 'finished' : 'open'}
+        sessionKey={sessionKey}
+        session={session}
+        onDone={() => navigate({ name: 'calendar', view: 'day', date: sessionKey.date })}
+      />
     </section>
   )
 }

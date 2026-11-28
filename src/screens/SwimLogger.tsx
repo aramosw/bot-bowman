@@ -26,7 +26,7 @@ export function SwimLogger({ sessionKey }: { sessionKey: SessionKey }) {
   const plannedBlocks = blocks.filter((b) => b.set)
 
   return (
-    <section className="logger logger--wide swim-logger">
+    <section className="logger swim-logger">
       <a className="back-link label" href={href({ name: 'calendar', view: 'day', date: sessionKey.date })}>
         <Icon name="chevronLeft" size={16} />
         {dayShort(sessionKey.date)} {formatDayMonth(sessionKey.date)}
@@ -47,50 +47,44 @@ export function SwimLogger({ sessionKey }: { sessionKey: SessionKey }) {
       </header>
       {planned && <MovePanel planned={planned} />}
 
-      <div className="logger__layout">
-        <div className="logger__main">
-          {templateEmpty && (
-            <p className="muted">
-              No blocks planned.{' '}
-              {template && (
-                <a className="link-button" href={href({ name: 'template', templateId: template.id })}>
-                  Fill the template
-                </a>
-              )}
-            </p>
+      {templateEmpty && (
+        <p className="muted">
+          No blocks planned.{' '}
+          {template && (
+            <a className="link-button" href={href({ name: 'template', templateId: template.id })}>
+              Fill the template
+            </a>
           )}
-          <ol className="plain-list logger__list">
-            {blocks.map((b, i) => (
-              <SwimSetCard key={b.key} sessionKey={sessionKey} row={b} number={i + 1} />
-            ))}
-          </ol>
-          {omitted.length > 0 && planned && (
-            <p className="muted swim-logger__omitted">
-              Not this week:{' '}
-              {omitted.map((s, i) => (
-                <span key={s.id}>
-                  {i > 0 && ', '}
-                  {blockLabel(s.section)} {formatSwimSet(s)}{' '}
-                  <button className="link-button" onClick={() => setSwimOverride(planned.id, s.id, { omit: undefined })}>
-                    restore
-                  </button>
-                </span>
-              ))}
-            </p>
-          )}
-          <AddSwimBlock sessionKey={sessionKey} />
-        </div>
-        <aside className="logger__side">
-          <FinishPanel
-            key={session?.finishedAt ? 'finished' : 'open'}
-            sessionKey={{ ...sessionKey, kind: 'swim' }}
-            session={session}
-            guessDuration={false}
-            durationChips={DURATION_CHIPS}
-            onDone={() => navigate({ name: 'calendar', view: 'day', date: sessionKey.date })}
-          />
-        </aside>
-      </div>
+        </p>
+      )}
+      <ol className="plain-list logger__list">
+        {blocks.map((b, i) => (
+          <SwimSetCard key={b.key} sessionKey={sessionKey} row={b} number={i + 1} />
+        ))}
+      </ol>
+      {omitted.length > 0 && planned && (
+        <p className="muted swim-logger__omitted">
+          Not this week:{' '}
+          {omitted.map((s, i) => (
+            <span key={s.id}>
+              {i > 0 && ', '}
+              {blockLabel(s.section)} {formatSwimSet(s)}{' '}
+              <button className="link-button" onClick={() => setSwimOverride(planned.id, s.id, { omit: undefined })}>
+                restore
+              </button>
+            </span>
+          ))}
+        </p>
+      )}
+      <AddSwimBlock sessionKey={sessionKey} />
+      <FinishPanel
+        key={session?.finishedAt ? 'finished' : 'open'}
+        sessionKey={{ ...sessionKey, kind: 'swim' }}
+        session={session}
+        guessDuration={false}
+        durationChips={DURATION_CHIPS}
+        onDone={() => navigate({ name: 'calendar', view: 'day', date: sessionKey.date })}
+      />
     </section>
   )
 }

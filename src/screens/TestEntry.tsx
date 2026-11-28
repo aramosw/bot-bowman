@@ -49,7 +49,7 @@ export function TestEntry({ planned }: { planned: PlannedSession }) {
   }
 
   return (
-    <section className="logger logger--wide test-entry">
+    <section className="logger test-entry">
       <a className="back-link label" href={href({ name: 'calendar', view: 'day', date: planned.date })}>
         <Icon name="chevronLeft" size={16} />
         {dayShort(planned.date)} {formatDayMonth(planned.date)}
@@ -77,28 +77,24 @@ export function TestEntry({ planned }: { planned: PlannedSession }) {
       </header>
       <MovePanel planned={planned} />
 
-      <div className="logger__layout">
-        <div className="logger__main">
-          <ol className="plain-list logger__list test-entry__cards">
-            {defs.map((def, i) => (
-              <TestCard
-                key={def.key}
-                planned={planned}
-                def={def}
-                results={byTest.get(def.key) ?? new Map()}
-                startOpen={byTest.has(def.key) || (!anyStarted && i === 0)}
-              />
-            ))}
-          </ol>
-          <p className="muted test-entry__blank">Leave blank anything you couldn&apos;t measure. Values save as you type.</p>
-        </div>
-        <aside className="logger__side test-entry__side">
-          <Conditions planned={planned} session={session} date={date} />
-          <TestMetrics metrics={weekMetrics(week.results)} codes={[code]} />
-          <button className="button button--primary test-entry__save" onClick={save}>
-            {finished ? 'Done' : 'Save results'}
-          </button>
-        </aside>
+      <ol className="plain-list logger__list test-entry__cards">
+        {defs.map((def, i) => (
+          <TestCard
+            key={def.key}
+            planned={planned}
+            def={def}
+            results={byTest.get(def.key) ?? new Map()}
+            startOpen={byTest.has(def.key) || (!anyStarted && i === 0)}
+          />
+        ))}
+      </ol>
+      <p className="muted test-entry__blank">Leave blank anything you couldn&apos;t measure. Values save as you type.</p>
+      <div className="test-entry__side">
+        <Conditions planned={planned} session={session} date={date} />
+        <TestMetrics metrics={weekMetrics(week.results)} codes={[code]} />
+        <button className="button button--primary test-entry__save" onClick={save}>
+          {finished ? 'Done' : 'Save results'}
+        </button>
       </div>
     </section>
   )
