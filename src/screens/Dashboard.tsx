@@ -9,10 +9,12 @@ import { useDashboard } from '../hooks/useDashboard'
 import { useFatigue } from '../hooks/useFatigue'
 import { useTestChecklist } from '../hooks/useTestChecklist'
 import { weekDays } from '../lib/calendar'
+import type { IsoDate } from '../lib/dates'
 import { href } from '../routes'
 
-export function Dashboard() {
-  const d = useDashboard()
+/** The calendar's week view; `date` picks the week (today when not given). */
+export function Dashboard({ date }: { date?: IsoDate }) {
+  const d = useDashboard(date)
   const fatigue = useFatigue(d.week ? weekDays(d.week) : [], d.today)
   const checks = useTestChecklist(d.week, d.sessions, d.templates)
 
@@ -27,11 +29,8 @@ export function Dashboard() {
         position={d.position}
         isCurrentWeek={d.isCurrentWeek}
         countdown={d.countdown}
-        canPrev={d.canPrev}
-        canNext={d.canNext}
-        onPrev={d.prev}
-        onNext={d.next}
-        onThisWeek={d.goToCurrent}
+        prevHref={d.prevHref}
+        nextHref={d.nextHref}
       />
       {d.isCurrentWeek && <ReadinessPrompt date={d.today} />}
       {d.week.type === 'test' && checks && (

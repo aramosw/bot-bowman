@@ -1,12 +1,14 @@
 import { useLiveQuery } from 'dexie-react-hooks'
-import { useMemo, useState } from 'react'
+import { useMemo } from 'react'
 import { db } from '../db/db'
 import type { Exercise, LoggedState, SessionTemplate } from '../db/types'
 import { nextTestWeek, resolveWeek, weekEnd } from '../lib/calendar'
 import { appToday } from '../lib/clock'
+import { addDays, type IsoDate } from '../lib/dates'
+import { href } from '../routes'
 
-/** Reads the seeded plan and tracks which week the dashboard is showing. */
-export function useDashboard() {
+/** Reads the seeded plan for the week containing `anchor` (today when not given). */
+export function useDashboard(anchor?: IsoDate) {
   const today = appToday()
   const weeks = useLiveQuery(() => db.weekPlans.orderBy('startDate').toArray(), [])
   const templateList = useLiveQuery(() => db.sessionTemplates.toArray(), [])
@@ -15,12 +17,8 @@ export function useDashboard() {
   const templateSwimSets = useLiveQuery(() => db.templateSwimSets.toArray(), [])
   const exerciseList = useLiveQuery(() => db.exercises.toArray(), [])
 
-  // null = follow the week containing today.
-  const [selectedWeekNo, setSelectedWeekNo] = useState<number | null>(null)
-
   const current = weeks ? resolveWeek(weeks, today) : undefined
-  const week =
-    weeks?.find((w) => w.weekNo === selectedWeekNo) ?? current?.week
+  const week = weeks ? resolveWeek(weeks, anchor ?? today)?.week : undefined
 
   const sessions = useLiveQuery(
     () => (week ? db.plannedSessions.where('weekPlanId').equals(week.id).sortBy('date') : []),
@@ -59,10 +57,12 @@ export function useDashboard() {
   const minWeek = Math.min(...weekNos)
   const maxWeek = Math.max(...weekNos)
 
-  function go(delta: number) {
-    if (!week) return
-    const target = Math.min(maxWeek, Math.max(minWeek, week.weekNo + delta))
-    setSelectedWeekNo(target === current?.week.weekNo ? null : target)
+  /** The week `delta` weeks away, if the block has one. */
+  function weekHref(delta: number): string | undefined {
+    if (!week) return undefined
+    const target = week.weekNo + delta
+    if (target < minWeek || target > maxWeek) return undefined
+    return href({ name: 'calendar', view: 'week', date: addDays(week.startDate, 7 * delta) })
   }
 
   return {
@@ -83,8 +83,7 @@ export function useDashboard() {
     countdown: weeks ? nextTestWeek(weeks, today) : undefined,
     canPrev: !!week && week.weekNo > minWeek,
     canNext: !!week && week.weekNo < maxWeek,
-    prev: () => go(-1),
-    next: () => go(1),
-    goToCurrent: () => setSelectedWeekNo(null),
+    prevHref: weekHref(-1),
+    nextHref: weekHref(1),
   }
 }

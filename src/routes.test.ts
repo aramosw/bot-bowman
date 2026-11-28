@@ -15,12 +15,27 @@ describe('routes', () => {
     ['#/tests', { name: 'home' }],
     ['#/niggles', { name: 'niggles' }],
     ['#/nowhere', { name: 'home' }],
+    ['#/day/2026-12-09', { name: 'calendar', view: 'day', date: '2026-12-09' }],
+    ['#/week/2026-12-09', { name: 'calendar', view: 'week', date: '2026-12-07' }],
+    ['#/month/2026-12', { name: 'calendar', view: 'month', date: '2026-12-01' }],
+    ['#/day/2026-02-30', { name: 'home' }],
+    ['#/week', { name: 'home' }],
+    ['#/month/2026-13', { name: 'home' }],
   ])('%s', (hash, route) => {
     expect(parseHash(hash)).toEqual(route)
   })
 
-  it('round-trips', () => {
-    const route: Route = { name: 'log', plannedSessionId: 'ps-2026-12-07-am' }
+  it.each<Route>([
+    { name: 'log', plannedSessionId: 'ps-2026-12-07-am' },
+    { name: 'calendar', view: 'day', date: '2026-12-09' },
+    { name: 'calendar', view: 'week', date: '2026-12-07' },
+    { name: 'calendar', view: 'month', date: '2026-12-01' },
+  ])('round-trips %o', (route) => {
     expect(parseHash(href(route))).toEqual(route)
+  })
+
+  it('writes weeks by their Monday and months by year and month', () => {
+    expect(href({ name: 'calendar', view: 'week', date: '2026-12-10' })).toBe('#/week/2026-12-07')
+    expect(href({ name: 'calendar', view: 'month', date: '2026-12-31' })).toBe('#/month/2026-12')
   })
 })

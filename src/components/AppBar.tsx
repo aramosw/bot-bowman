@@ -10,6 +10,7 @@ const LINKS: Array<{ label: string; route: Route; icon: IconName }> = [
 
 const SECTION: Record<Route['name'], Route['name']> = {
   home: 'home',
+  calendar: 'home',
   log: 'home',
   newLog: 'home',
   session: 'home',

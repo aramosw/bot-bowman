@@ -48,6 +48,9 @@ export default function App() {
     case 'niggles':
       screen = <NigglesScreen />
       break
+    case 'calendar':
+      screen = <Dashboard date={route.date} />
+      break
     default:
       screen = <Dashboard />
   }

@@ -1,8 +1,12 @@
 // Hash routes (#/plan, #/log/<id>, …): work offline under the service worker, no server rewrites.
 import { useSyncExternalStore } from 'react'
+import type { CalendarView } from './lib/calendar'
+import { firstOfMonth, isIsoDate, isIsoMonth, mondayOf, monthOf, type IsoDate } from './lib/dates'
 
 export type Route =
   | { name: 'home' }
+  /** A day, week (keyed by its Monday) or month (keyed by its 1st) of the calendar. */
+  | { name: 'calendar'; view: CalendarView; date: IsoDate }
   | { name: 'log'; plannedSessionId: string }
   | { name: 'newLog' }
   | { name: 'session'; sessionId: string }
@@ -17,6 +21,12 @@ export function parseHash(hash: string): Route {
   const parts = hash.replace(/^#\/?/, '').split('/').filter(Boolean).map(decodeURIComponent)
   const [first, second] = parts
   switch (first) {
+    case 'day':
+      return second && isIsoDate(second) ? { name: 'calendar', view: 'day', date: second } : { name: 'home' }
+    case 'week':
+      return second && isIsoDate(second) ? { name: 'calendar', view: 'week', date: mondayOf(second) } : { name: 'home' }
+    case 'month':
+      return second && isIsoMonth(second) ? { name: 'calendar', view: 'month', date: firstOfMonth(second) } : { name: 'home' }
     case 'log':
       if (second === 'new') return { name: 'newLog' }
       return second ? { name: 'log', plannedSessionId: second } : { name: 'home' }
@@ -48,6 +58,9 @@ export function href(route: Route): string {
   switch (route.name) {
     case 'home':
       return '#/'
+    case 'calendar':
+      if (route.view === 'month') return `#/month/${monthOf(route.date)}`
+      return `#/${route.view}/${route.view === 'week' ? mondayOf(route.date) : route.date}`
     case 'log':
       return `#/log/${encodeURIComponent(route.plannedSessionId)}`
     case 'newLog':

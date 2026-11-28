@@ -8,6 +8,7 @@ import {
 } from '../lib/calendar'
 import { dayShort, formatDayMonth, formatRange } from '../lib/dates'
 import { href } from '../routes'
+import { Icon, type IconName } from './Icon'
 
 interface Props {
   block?: Block
@@ -15,11 +16,9 @@ interface Props {
   position?: WeekPosition
   isCurrentWeek: boolean
   countdown?: TestCountdown
-  canPrev: boolean
-  canNext: boolean
-  onPrev: () => void
-  onNext: () => void
-  onThisWeek: () => void
+  /** Links to the weeks either side; missing at the ends of the block. */
+  prevHref?: string
+  nextHref?: string
 }
 
 export function WeekHeader(props: Props) {
@@ -37,14 +36,7 @@ export function WeekHeader(props: Props) {
       {position === 'after' && block && <p className="banner">{block.name} complete</p>}
 
       <nav className="week-nav" aria-label="Week navigation">
-        <button
-          className="icon-button"
-          onClick={props.onPrev}
-          disabled={!props.canPrev}
-          aria-label="Previous week"
-        >
-          ‹
-        </button>
+        <StepLink href={props.prevHref} label="Previous week" icon="chevronLeft" />
         <div className="week-nav__title">
           <h1 className={`week-title week-title--${week.type}`}>{weekLabel(week)}</h1>
           <p className="week-range">
@@ -52,14 +44,7 @@ export function WeekHeader(props: Props) {
             {week.notes && <span className="week-note"> · {week.notes}</span>}
           </p>
         </div>
-        <button
-          className="icon-button"
-          onClick={props.onNext}
-          disabled={!props.canNext}
-          aria-label="Next week"
-        >
-          ›
-        </button>
+        <StepLink href={props.nextHref} label="Next week" icon="chevronRight" />
       </nav>
 
       <div className="week-header__meta">
@@ -70,11 +55,26 @@ export function WeekHeader(props: Props) {
           </a>
         )}
         {!isCurrentWeek && (
-          <button className="link-button" onClick={props.onThisWeek}>
+          <a className="link-button" href={href({ name: 'home' })}>
             Back to this week
-          </button>
+          </a>
         )}
       </div>
     </header>
+  )
+}
+
+function StepLink({ href: to, label, icon }: { href?: string; label: string; icon: IconName }) {
+  if (!to) {
+    return (
+      <span className="icon-button icon-button--off" aria-disabled="true" aria-label={label}>
+        <Icon name={icon} size={18} />
+      </span>
+    )
+  }
+  return (
+    <a className="icon-button" href={to} aria-label={label}>
+      <Icon name={icon} size={18} />
+    </a>
   )
 }
