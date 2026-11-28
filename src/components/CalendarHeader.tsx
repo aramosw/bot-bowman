@@ -54,7 +54,9 @@ export function CalendarHeader({ view, date, today, views, weeks, block, week, p
   const range = blockRange(weeks)
   const step = (delta: number) =>
     range && canStep(view, date, delta, range) ? link(view, stepPeriod(view, date, delta)) : undefined
-  const showsToday = today >= periodStart(view, date) && today <= periodEnd(view, date)
+  // Before or after the block, "today" means the block's first or last day.
+  const todayInBlock = range ? clampDate(today, range) : today
+  const showsToday = todayInBlock >= periodStart(view, date) && todayInBlock <= periodEnd(view, date)
   const countdown = nextTestWeek(weeks, today)
 
   let kicker: string
@@ -96,7 +98,7 @@ export function CalendarHeader({ view, date, today, views, weeks, block, week, p
         )}
         <span className="cal-head__steps">
           {!showsToday && (
-            <a className="button cal-head__today" href={link(view, range ? clampDate(today, range) : today)}>
+            <a className="button cal-head__today" href={link(view, todayInBlock)}>
               Today
             </a>
           )}
