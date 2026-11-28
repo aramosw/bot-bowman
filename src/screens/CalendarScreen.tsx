@@ -110,41 +110,41 @@ export function CalendarScreen({ view = 'week', date }: Props) {
         ))}
 
       {shown === 'week' && (
-        <>
-          {d.isCurrentWeek && <ReadinessPrompt date={d.today} />}
-          {d.week.type === 'test' && checks && (
-            <TestChecklist weekPlanId={d.week.id} sessions={d.sessions} templates={d.templates} checks={checks} logged={d.logged} />
-          )}
-          {d.isCurrentWeek && d.position === 'within' && (
-            <DaySessions
-              date={d.today}
-              title={`Today · ${dayShort(d.today)} ${formatDayMonth(d.today)}`}
+        <div className="week-layout">
+          <div className="week-layout__main">
+            {d.week.type === 'test' && checks && (
+              <TestChecklist weekPlanId={d.week.id} sessions={d.sessions} templates={d.templates} checks={checks} logged={d.logged} />
+            )}
+            {d.isCurrentWeek && d.position === 'within' && (
+              <DaySessions
+                date={d.today}
+                title={`Today · ${dayShort(d.today)} ${formatDayMonth(d.today)}`}
+                sessions={d.sessions}
+                templates={d.templates}
+                templateExercises={d.templateExercises}
+                templateSwimSets={d.templateSwimSets}
+                exercises={d.exercises}
+                logged={d.logged}
+              />
+            )}
+            <WeekView
+              week={d.week}
               sessions={d.sessions}
               templates={d.templates}
-              templateExercises={d.templateExercises}
-              templateSwimSets={d.templateSwimSets}
-              exercises={d.exercises}
+              today={d.today}
               logged={d.logged}
+              fatigue={fatigue?.days}
+              checks={checks}
+              details={details}
             />
-          )}
-          <WeekView
-            week={d.week}
-            sessions={d.sessions}
-            templates={d.templates}
-            today={d.today}
-            logged={d.logged}
-            fatigue={fatigue?.days}
-            checks={checks}
-            details={details}
-          />
-          {unplanned}
-          {started && (
-            <div className="dashboard-panels">
-              {fatigue && <FatiguePanel view={fatigue} />}
-              <LoadPanel weekStart={d.week.startDate} today={d.today} isCurrentWeek={d.isCurrentWeek} />
-            </div>
-          )}
-        </>
+            {unplanned}
+          </div>
+          <aside className="week-layout__rail" aria-label="This week">
+            {d.isCurrentWeek && <ReadinessPrompt date={d.today} />}
+            {started && fatigue && <FatiguePanel view={fatigue} />}
+            {started && <LoadPanel weekStart={d.week.startDate} today={d.today} isCurrentWeek={d.isCurrentWeek} />}
+          </aside>
+        </div>
       )}
     </>
   )

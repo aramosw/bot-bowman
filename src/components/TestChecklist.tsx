@@ -3,6 +3,7 @@ import type { LoggedState, PlannedSession, SessionTemplate } from '../db/types'
 import { dayShort, formatDayMonth } from '../lib/dates'
 import type { TestChecklist as Checklist } from '../lib/testChecklist'
 import { href } from '../routes'
+import { Icon } from './Icon'
 
 interface Props {
   weekPlanId: string
@@ -21,9 +22,14 @@ export function TestChecklist({ weekPlanId, sessions, templates, checks, logged 
 
   return (
     <section className="test-checklist" aria-labelledby="test-checklist-heading">
-      <h2 id="test-checklist-heading" className="section-title">
-        Test checklist
-      </h2>
+      <div className="test-checklist__head">
+        <h2 id="test-checklist-heading" className="section-title">
+          Test checklist
+        </h2>
+        <a className="link-button" href={href({ name: 'tests', weekPlanId })}>
+          All results <Icon name="arrowRight" size={16} />
+        </a>
+      </div>
       <ul className="plain-list test-checklist__list">
         {tests.map((s) => {
           const c = checks[s.id]
@@ -33,10 +39,15 @@ export function TestChecklist({ weekPlanId, sessions, templates, checks, logged 
           return (
             <li key={s.id} className="card test-checklist__row">
               <div className="test-checklist__name">
-                <strong>{t.name}</strong>
-                <span className="muted">
-                  {dayShort(s.date)} {formatDayMonth(s.date)} · {s.slot.toUpperCase()}
-                  {s.status === 'skipped' ? ' · skipped' : ''}
+                <span className="kind-tile kind-tile--test">
+                  <Icon name="stopwatch" />
+                </span>
+                <span>
+                  <strong>{t.name}</strong>
+                  <span className="label">
+                    {dayShort(s.date)} {formatDayMonth(s.date)} · {s.slot.toUpperCase()}
+                    {s.status === 'skipped' ? ' · skipped' : ''}
+                  </span>
                 </span>
               </div>
               {c && (
@@ -55,11 +66,6 @@ export function TestChecklist({ weekPlanId, sessions, templates, checks, logged 
           )
         })}
       </ul>
-      <p className="button-row">
-        <a className="link-button" href={href({ name: 'tests', weekPlanId })}>
-          All results this week ›
-        </a>
-      </p>
     </section>
   )
 }
@@ -67,7 +73,10 @@ export function TestChecklist({ weekPlanId, sessions, templates, checks, logged 
 function Tick({ done, children }: { done: boolean; children: ReactNode }) {
   return (
     <li className={`tick${done ? ' tick--done' : ''}`}>
-      <span aria-hidden="true">{done ? '✓' : '○'}</span> {children}
+      <span className="tick__mark" aria-hidden="true">
+        {done ? <Icon name="check" size={14} /> : <i />}
+      </span>
+      {children}
       <span className="visually-hidden">{done ? ' (done)' : ' (to do)'}</span>
     </li>
   )
