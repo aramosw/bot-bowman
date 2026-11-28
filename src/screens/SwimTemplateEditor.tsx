@@ -1,13 +1,17 @@
 import { useLiveQuery } from 'dexie-react-hooks'
+import { Icon } from '../components/Icon'
 import { NumberInput, TextInput, TimeInput } from '../components/inputs'
 import { db } from '../db/db'
-import { patch, remove, saveMany } from '../db/repo'
-import { addTemplateSwimSet } from '../db/swimLogging'
-import type { SwimSection, TemplateSwimSet } from '../db/types'
-import { formatSwimSet, isDetailedSection, SECTION_LABEL, SECTIONS, STROKES, totalDistance } from '../lib/swimPlan'
+import { patch, remove } from '../db/repo'
+import { addTemplateBlock, moveTemplateBlock } from '../db/swimLogging'
+import type { SwimBlockType, TemplateSwimSet } from '../db/types'
+import { BLOCK_LABEL, BLOCK_TYPES, blockType, formatSwimSet, orderBlocks, STROKES, totalDistance } from '../lib/swimPlan'
 import { href } from '../routes'
 
-/** Fill a swim template with sets by section (PLAN-2). Week-specific changes are made in the logger. */
+/**
+ * Fill a swim template with blocks (PLAN-2): any number, in any order, each with a type. Changes
+ * apply to every week; one week's changes are made in the logger.
+ */
 export function SwimTemplateEditor({ templateId }: { templateId: string }) {
   const template = useLiveQuery(() => db.sessionTemplates.get(templateId), [templateId], null)
   const sets = useLiveQuery(() => db.templateSwimSets.where('templateId').equals(templateId).toArray(), [templateId])
@@ -15,149 +19,135 @@ export function SwimTemplateEditor({ templateId }: { templateId: string }) {
   if (template === null || !sets) return <p className="muted">Loading…</p>
   if (!template) return <p className="banner">Template not found.</p>
 
-  const inSection = (section: SwimSection) =>
-    sets.filter((s) => s.section === section).sort((a, b) => a.order - b.order)
+  const blocks = orderBlocks(sets)
+  const set = (id: string, changes: Partial<TemplateSwimSet>) => patch('templateSwimSets', id, changes)
 
-  async function move(list: TemplateSwimSet[], index: number, delta: number) {
-    const a = list[index]
-    const b = list[index + delta]
-    if (!a || !b) return
-    await saveMany('templateSwimSets', [
-      { ...a, order: b.order },
-      { ...b, order: a.order },
-    ])
-  }
-
-  async function changeSection(set: TemplateSwimSet, section: SwimSection) {
-    const order = Math.max(-1, ...inSection(section).map((s) => s.order)) + 1
-    await patch('templateSwimSets', set.id, { section, order })
-  }
-
-  async function removeSet(set: TemplateSwimSet) {
-    if (window.confirm(`Remove "${formatSwimSet(set)}" from ${template!.name}? Past logs are kept.`)) {
-      await remove('templateSwimSets', [set.id])
+  async function removeBlock(block: TemplateSwimSet) {
+    if (window.confirm(`Remove "${formatSwimSet(block)}" from ${template!.name}? Past logs are kept.`)) {
+      await remove('templateSwimSets', [block.id])
     }
   }
 
-  const set = (id: string, changes: Partial<TemplateSwimSet>) => patch('templateSwimSets', id, changes)
-
   return (
-    <section className="swim-editor">
-      <a className="link-button" href={href({ name: 'plan' })}>
-        ‹ Plan
+    <section className="editor swim-editor">
+      <a className="back-link label" href={href({ name: 'plan' })}>
+        <Icon name="chevronLeft" size={16} />
+        Plan
       </a>
       <h1 className="screen-title">{template.name}</h1>
       <p className="muted">
-        {sets.length ? `≈ ${totalDistance(sets).toLocaleString('en-GB')} m. ` : ''}
+        {blocks.length ? `${blocks.length} block${blocks.length === 1 ? '' : 's'} · ≈ ${totalDistance(blocks).toLocaleString('en-GB')} m. ` : ''}
         Changes apply to every week; change one week from its session.
       </p>
-      {SECTIONS.map((section) => {
-        const list = inSection(section)
-        return (
-          <section key={section} className="swim-editor__section" aria-labelledby={`sec-${section}`}>
-            <div className="swim-editor__section-head">
-              <h2 id={`sec-${section}`} className="section-title">
-                {SECTION_LABEL[section]}
-                {isDetailedSection(section) && <span className="muted"> · times logged</span>}
-              </h2>
-              <button className="small-button" onClick={() => addTemplateSwimSet(templateId, section)}>
-                + Set
-              </button>
+
+      {blocks.length === 0 && <p className="rest-card">No blocks yet. Add the first one below.</p>}
+      <ol className="plain-list editor__list">
+        {blocks.map((b, i) => (
+          <li key={b.id} className="card editor-row">
+            <div className="editor-row__head">
+              <span className="editor-row__no">{i + 1}</span>
+              <label className="block-type">
+                <span className="visually-hidden">Block type</span>
+                <select
+                  className="block-type__select"
+                  value={blockType(b.section)}
+                  onChange={(e) => set(b.id, { section: e.target.value as SwimBlockType })}
+                >
+                  {BLOCK_TYPES.map((t) => (
+                    <option key={t} value={t}>
+                      {BLOCK_LABEL[t]}
+                    </option>
+                  ))}
+                </select>
+              </label>
+              <div className="editor-row__name">
+                <strong>{formatSwimSet(b)}</strong>
+                {b.description && <span className="muted">{b.description}</span>}
+              </div>
+              <div className="editor-row__actions">
+                <button className="icon-button" aria-label="Move up" disabled={i === 0} onClick={() => moveTemplateBlock(templateId, b.id, -1)}>
+                  <Icon name="arrowUp" size={16} />
+                </button>
+                <button
+                  className="icon-button"
+                  aria-label="Move down"
+                  disabled={i === blocks.length - 1}
+                  onClick={() => moveTemplateBlock(templateId, b.id, 1)}
+                >
+                  <Icon name="arrowDown" size={16} />
+                </button>
+                <button className="icon-button" aria-label="Remove" onClick={() => removeBlock(b)}>
+                  <Icon name="x" size={16} />
+                </button>
+              </div>
             </div>
-            {list.length === 0 && <p className="muted swim-editor__empty">No sets.</p>}
-            <ol className="plain-list">
-              {list.map((s, i) => (
-                <li key={s.id} className={`card editor-row swim-editor__set swim-editor__set--${section}`}>
-                  <div className="editor-row__head">
-                    <span className="editor-row__no">{i + 1}</span>
-                    <div className="editor-row__name">
-                      <strong>{formatSwimSet(s)}</strong>
-                      {s.description && <span className="muted">{s.description}</span>}
-                    </div>
-                    <div className="editor-row__actions">
-                      <button className="small-button" aria-label="Move up" disabled={i === 0} onClick={() => move(list, i, -1)}>
-                        ↑
-                      </button>
-                      <button
-                        className="small-button"
-                        aria-label="Move down"
-                        disabled={i === list.length - 1}
-                        onClick={() => move(list, i, 1)}
-                      >
-                        ↓
-                      </button>
-                      <button className="small-button" aria-label="Remove" onClick={() => removeSet(s)}>
-                        ✕
-                      </button>
-                    </div>
-                  </div>
-                  <div className="field-grid swim-editor__grid">
-                    <label className="field">
-                      <span>Reps</span>
-                      <NumberInput label="Reps" value={s.reps} onChange={(v) => v && set(s.id, { reps: v })} />
-                    </label>
-                    <label className="field">
-                      <span>Distance (m)</span>
-                      <NumberInput label="Distance in metres" value={s.distanceM} onChange={(v) => v && set(s.id, { distanceM: v })} />
-                    </label>
-                    <label className="field">
-                      <span>Stroke</span>
-                      <select className="input" value={s.stroke} onChange={(e) => set(s.id, { stroke: e.target.value })}>
-                        <option value="">–</option>
-                        {STROKES.map((st) => (
-                          <option key={st} value={st}>
-                            {st}
-                          </option>
-                        ))}
-                      </select>
-                    </label>
-                    <label className="field">
-                      <span>Rest (s)</span>
-                      <NumberInput label="Rest in seconds" value={s.restS} onChange={(v) => set(s.id, { restS: v })} />
-                    </label>
-                    <label className="field">
-                      <span>Send-off</span>
-                      <TimeInput label="Send-off" placeholder="e.g. 200" value={s.intervalS} onChange={(v) => set(s.id, { intervalS: v })} />
-                    </label>
-                    <label className="field">
-                      <span>Section</span>
-                      <select
-                        className="input"
-                        value={s.section}
-                        onChange={(e) => changeSection(s, e.target.value as SwimSection)}
-                      >
-                        {SECTIONS.map((sec) => (
-                          <option key={sec} value={sec}>
-                            {SECTION_LABEL[sec]}
-                          </option>
-                        ))}
-                      </select>
-                    </label>
-                  </div>
-                  <label className="field">
-                    <span>Description</span>
-                    <TextInput
-                      label="Description"
-                      placeholder="e.g. 25 side kick / 25 swim, snorkel"
-                      value={s.description}
-                      onChange={(v) => set(s.id, { description: v ?? '' })}
-                    />
-                  </label>
-                  <label className="field">
-                    <span>Target</span>
-                    <TextInput
-                      label="Target"
-                      placeholder="e.g. RPE 6–7, hold SC ±1"
-                      value={s.target}
-                      onChange={(v) => set(s.id, { target: v })}
-                    />
-                  </label>
-                </li>
-              ))}
-            </ol>
-          </section>
-        )
-      })}
+            <div className="field-grid swim-editor__grid">
+              <label className="field">
+                <span>Reps</span>
+                <NumberInput label="Reps" value={b.reps} onChange={(v) => v && set(b.id, { reps: v })} />
+              </label>
+              <label className="field">
+                <span>Distance (m)</span>
+                <NumberInput label="Distance in metres" value={b.distanceM} onChange={(v) => v && set(b.id, { distanceM: v })} />
+              </label>
+              <label className="field">
+                <span>Stroke</span>
+                <select className="input" value={b.stroke} onChange={(e) => set(b.id, { stroke: e.target.value })}>
+                  <option value="">–</option>
+                  {STROKES.map((st) => (
+                    <option key={st} value={st}>
+                      {st}
+                    </option>
+                  ))}
+                </select>
+              </label>
+              <label className="field">
+                <span>Rest (s)</span>
+                <NumberInput label="Rest in seconds" value={b.restS} onChange={(v) => set(b.id, { restS: v })} />
+              </label>
+              <label className="field">
+                <span>Send-off</span>
+                <TimeInput label="Send-off" placeholder="e.g. 200" value={b.intervalS} onChange={(v) => set(b.id, { intervalS: v })} />
+              </label>
+            </div>
+            <label className="field">
+              <span>Description</span>
+              <TextInput
+                label="Description"
+                placeholder="e.g. 25 side kick / 25 swim, snorkel"
+                value={b.description}
+                onChange={(v) => set(b.id, { description: v ?? '' })}
+              />
+            </label>
+            <label className="field">
+              <span>Target</span>
+              <TextInput label="Target" placeholder="e.g. RPE 6–7, hold SC ±1" value={b.target} onChange={(v) => set(b.id, { target: v })} />
+            </label>
+          </li>
+        ))}
+      </ol>
+
+      <AddBlock onAdd={(type) => addTemplateBlock(templateId, type)} />
+    </section>
+  )
+}
+
+/** "Add a block": pick its type; reps, distance and the rest are filled in on the new block. */
+function AddBlock({ onAdd, hint = 'Pick a type, then fill in the sets' }: { onAdd: (type: SwimBlockType) => void; hint?: string }) {
+  return (
+    <section className="add-block" aria-labelledby="add-block-heading">
+      <p className="add-block__head">
+        <Icon name="plus" size={16} />
+        <strong id="add-block-heading">Add a block</strong>
+        <span className="muted">{hint}</span>
+      </p>
+      <div className="add-block__types" role="group" aria-label="Block type">
+        {BLOCK_TYPES.map((t) => (
+          <button key={t} className="small-button" onClick={() => onAdd(t)}>
+            {BLOCK_LABEL[t]}
+          </button>
+        ))}
+      </div>
     </section>
   )
 }

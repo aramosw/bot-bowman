@@ -6,6 +6,7 @@ import './styles/base.css'
 import './styles/shell.css'
 import './styles/calendar.css'
 import './styles/panels.css'
+import './styles/screens.css'
 import './index.css'
 import App from './App.tsx'
 

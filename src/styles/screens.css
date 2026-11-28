@@ -1,0 +1,123 @@
+/* Plan editors and the other single-purpose screens. */
+.editor {
+  max-width: 860px;
+}
+
+.editor__list {
+  margin: 16px 0;
+}
+
+.editor-row {
+  display: grid;
+  gap: 12px;
+}
+
+.editor-row__head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 10px;
+}
+
+.editor-row__no {
+  min-width: 1.4em;
+  font: 12px var(--font-mono);
+  color: var(--muted);
+  text-align: center;
+}
+
+.editor-row__name {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+  font-size: 0.95rem;
+}
+
+.editor-row__name strong {
+  font-weight: 600;
+}
+
+.editor-row__actions {
+  display: flex;
+  gap: 4px;
+  margin-left: auto;
+}
+
+@media (max-width: 599px) {
+  /* The block or exercise name gets its own line under the number, type and buttons. */
+  .editor-row__name {
+    order: 1;
+    flex-basis: 100%;
+  }
+}
+
+.editor-row__actions .icon-button {
+  width: 36px;
+  height: 36px;
+}
+
+.editor-row__actions .icon-button:disabled {
+  opacity: 0.3;
+}
+
+/* A swim block's type: a tag that is also a picker */
+.block-type {
+  flex: none;
+}
+
+.block-type__select {
+  appearance: none;
+  -webkit-appearance: none;
+  min-height: 30px;
+  padding: 0 10px;
+  border: 0;
+  border-radius: 8px;
+  background: color-mix(in srgb, var(--swim) 11%, transparent);
+  color: var(--swim);
+  font: 600 11px var(--font-mono);
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  cursor: pointer;
+}
+
+.swim-editor__grid {
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+}
+
+@media (min-width: 700px) {
+  .swim-editor__grid {
+    grid-template-columns: repeat(5, minmax(0, 1fr));
+  }
+}
+
+.add-block {
+  display: grid;
+  gap: 10px;
+  margin: 16px 0 0;
+  padding: 14px 16px;
+  border: 1px dashed color-mix(in srgb, var(--ink) 25%, var(--hair));
+  border-radius: var(--radius-lg);
+}
+
+.add-block__head {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 4px 8px;
+  margin: 0;
+}
+
+.add-block__head strong {
+  font-weight: 600;
+}
+
+.add-block__head .muted {
+  font-size: 13px;
+}
+
+.add-block__types {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+}

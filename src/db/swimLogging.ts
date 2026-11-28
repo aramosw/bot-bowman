@@ -1,7 +1,7 @@
 // Writes for the swim logger (S4). Deterministic ids, as in logging.ts: one row per section or
 // planned set per session, one row per rep number, so two devices merge instead of duplicating.
 import { newId } from '../lib/exercises'
-import { formatSwimSet, isDetailedSection, SECTIONS, type PlannedSwimSet } from '../lib/swimPlan'
+import { formatSwimSet, isDetailedSection, orderBlocks, SECTIONS, type PlannedSwimSet } from '../lib/swimPlan'
 import { DEFAULT_TIME_SOURCE, TIME_PRECISION_S } from '../lib/swimTime'
 import { db } from './db'
 import {
@@ -13,8 +13,17 @@ import {
   swimSetLogIdFor,
   type SessionKey,
 } from './logging'
-import { patch, remove, save, transact } from './repo'
-import type { SwimRep, SwimSection, SwimSetLog, SwimSetOverride, SwimSetStatus, TemplateSwimSet, ValueSource } from './types'
+import { patch, remove, save, saveMany, transact } from './repo'
+import type {
+  SwimBlockType,
+  SwimRep,
+  SwimSection,
+  SwimSetLog,
+  SwimSetOverride,
+  SwimSetStatus,
+  TemplateSwimSet,
+  ValueSource,
+} from './types'
 
 /** What a swim log row is for: a whole section, a planned speed / main set, or an existing row. */
 export type SwimRef =
@@ -196,21 +205,42 @@ export async function setSwimOverride(
   })
 }
 
-/** A new template set, appended to its section. */
-export async function addTemplateSwimSet(templateId: string, section: SwimSection): Promise<void> {
-  const sets = await db.templateSwimSets.where('templateId').equals(templateId).toArray()
-  const order = Math.max(-1, ...sets.filter((s) => s.section === section).map((s) => s.order)) + 1
-  const set: TemplateSwimSet = {
-    id: newId('tss'),
-    templateId,
-    section,
-    order,
-    reps: 1,
-    distanceM: section === 'speed' ? 15 : 100,
-    stroke: '',
-    description: '',
-  }
-  await save('templateSwimSets', set)
+/** Saves `blocks` numbered 0, 1, 2… in the given order (only rows whose number changes are written). */
+async function renumber(blocks: TemplateSwimSet[]): Promise<void> {
+  await saveMany(
+    'templateSwimSets',
+    blocks.map((b, i) => ({ ...b, order: i })).filter((b, i) => blocks[i].order !== b.order),
+  )
+}
+
+/** A new block of `type` at the end of the template; older templates are renumbered on the way. */
+export async function addTemplateBlock(templateId: string, type: SwimBlockType): Promise<void> {
+  await transact(['templateSwimSets'], async () => {
+    const blocks = orderBlocks(await db.templateSwimSets.where('templateId').equals(templateId).toArray())
+    await renumber(blocks)
+    await save('templateSwimSets', {
+      id: newId('tss'),
+      templateId,
+      section: type,
+      order: blocks.length,
+      reps: 1,
+      distanceM: type === 'speed' ? 15 : 100,
+      stroke: '',
+      description: '',
+    })
+  })
+}
+
+/** Moves a block one place up (-1) or down (+1). */
+export async function moveTemplateBlock(templateId: string, id: string, delta: number): Promise<void> {
+  await transact(['templateSwimSets'], async () => {
+    const blocks = orderBlocks(await db.templateSwimSets.where('templateId').equals(templateId).toArray())
+    const i = blocks.findIndex((b) => b.id === id)
+    const j = i + delta
+    if (i === -1 || j < 0 || j >= blocks.length) return
+    ;[blocks[i], blocks[j]] = [blocks[j], blocks[i]]
+    await renumber(blocks)
+  })
 }
 
 export const SOURCE_OPTIONS: Array<{ source: ValueSource; label: string }> = [

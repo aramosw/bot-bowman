@@ -1,12 +1,14 @@
 import 'fake-indexeddb/auto'
 import { beforeEach, describe, expect, it } from 'vitest'
-import { plannedSwimSets, type PlannedSwimSet } from '../lib/swimPlan'
+import { orderBlocks, plannedSwimSets, type PlannedSwimSet } from '../lib/swimPlan'
 import { db } from './db'
 import { finishSession, keyForPlanned, type SessionKey } from './logging'
 import { saveMany } from './repo'
 import { seedIfEmpty } from './seed'
 import {
   addSwimSet,
+  addTemplateBlock,
+  moveTemplateBlock,
   removeSwimSet,
   saveSwimRep,
   saveSwimSet,
@@ -148,5 +150,25 @@ describe('swim logging', () => {
     expect(await db.swimSetLogs.get(id)).toBeUndefined()
     expect(await db.swimReps.count()).toBe(0)
     expect(await db.outbox.get(`swimSetLogs:${id}`)).toMatchObject({ deleted: true })
+  })
+})
+
+describe('template blocks', () => {
+  const order = async () => orderBlocks(await db.templateSwimSets.where('templateId').equals('tpl-S2').toArray()).map((b) => b.id)
+
+  it('adds a block at the end and numbers an older template on the way', async () => {
+    await addTemplateBlock('tpl-S2', 'pull')
+    const blocks = orderBlocks(await db.templateSwimSets.where('templateId').equals('tpl-S2').toArray())
+    expect(blocks.map((b) => b.order)).toEqual([0, 1, 2, 3, 4])
+    expect(blocks.slice(0, 4).map((b) => b.id)).toEqual(['tss-wu', 'tss-kick', 'tss-speed', 'tss-main'])
+    expect(blocks[4]).toMatchObject({ section: 'pull', reps: 1, distanceM: 100 })
+  })
+
+  it('moves a block past another, whatever its type', async () => {
+    await moveTemplateBlock('tpl-S2', 'tss-main', -1)
+    await moveTemplateBlock('tpl-S2', 'tss-main', -1)
+    expect(await order()).toEqual(['tss-wu', 'tss-main', 'tss-kick', 'tss-speed'])
+    await moveTemplateBlock('tpl-S2', 'tss-wu', -1) // already first
+    expect(await order()).toEqual(['tss-wu', 'tss-main', 'tss-kick', 'tss-speed'])
   })
 })
