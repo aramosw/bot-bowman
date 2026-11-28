@@ -1,6 +1,7 @@
 import { useState, type CSSProperties } from 'react'
 import type { ExerciseUnit, SetLog } from '../db/types'
 import { jumpHeightCm, jumpPrecisionCm } from '../lib/jump'
+import { Icon } from './Icon'
 import { NumberInput, TextInput } from './inputs'
 
 /** Number of inputs per unit, for the row grid. */
@@ -124,7 +125,7 @@ export function SetRow({ unit, setNo, set, previous, onChange }: Props) {
           aria-expanded={noteOpen}
           onClick={() => setNoteOpen(!noteOpen)}
         >
-          ✎
+          <Icon name="pencil" size={16} />
         </button>
       </div>
       {noteOpen && (

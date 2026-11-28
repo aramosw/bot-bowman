@@ -1,4 +1,4 @@
-import { useState } from 'react'
+import { useState, type CSSProperties } from 'react'
 import { addExercise, saveSet, setSkipped, substitute, type SessionKey } from '../db/logging'
 import type { Exercise, SetLog } from '../db/types'
 import { formatDayMonth } from '../lib/dates'
@@ -6,16 +6,26 @@ import { carryForwardNotes, hasValues, summariseSets } from '../lib/history'
 import { formatRest, formatTarget } from '../lib/prescription'
 import type { LoggerRow } from '../hooks/useGymLog'
 import { ExercisePicker } from './ExercisePicker'
+import { Icon } from './Icon'
 import { OverridePanel } from './OverridePanel'
 import { SetRow } from './SetRow'
+import { StatusMark } from './StatusMark'
 
 interface Props {
   sessionKey: SessionKey
   row: LoggerRow
   exercises: Exercise[]
+  /** Position in the session. */
+  number?: number
 }
 
-export function ExerciseLogCard({ sessionKey, row, exercises }: Props) {
+const HEADINGS: Partial<Record<Exercise['unit'], string[]>> = {
+  kg: ['kg', 'Reps', 'RIR'],
+  bw: ['+ kg', 'Reps', 'RIR'],
+  s: ['Seconds', 'RIR'],
+}
+
+export function ExerciseLogCard({ sessionKey, row, exercises, number }: Props) {
   const [extraSets, setExtraSets] = useState(0)
   const [picking, setPicking] = useState(false)
   const [editing, setEditing] = useState(false)
@@ -59,28 +69,22 @@ export function ExerciseLogCard({ sessionKey, row, exercises }: Props) {
   }
 
   const rest = target && formatRest(target.restS)
+  const kindLabel = exercise?.unit === 'cm' ? 'Jump' : exercise?.mainLift ? 'Main lift' : undefined
+  const complete = !skipped && setNos.every((n) => hasValuesOrNote(setAt(n)))
+  const headings = HEADINGS[unit]
 
   return (
     <li className={`card log-card${skipped ? ' log-card--skipped' : ''}`}>
-      <div className="log-card__head">
-        <h2 className="log-card__name">
-          {exercise?.name ?? 'Unknown exercise'}
-          {row.replaced && <span className="muted"> · instead of {row.replaced.name}</span>}
-          {log?.status === 'added' && <span className="muted"> · added</span>}
-        </h2>
-        {target && (
-          <p className="log-card__target">
-            {formatTarget(target, unit)}
-            {rest && ` · ${rest}`}
-            {target.overridden && <span className="pill pill--small">this week</span>}
-            {row.item && sessionKey.plannedSessionId && !editing && (
-              <button className="link-button" onClick={() => setEditing(true)}>
-                Edit
-              </button>
-            )}
-          </p>
-        )}
+      <div className="log-card__top">
+        {number !== undefined && <span className="label">{number}</span>}
+        {kindLabel && <span className={`label${exercise?.mainLift ? ' log-card__kind' : ''}`}>{kindLabel}</span>}
+        {row.replaced && <span className="muted log-card__aside">instead of {row.replaced.name}</span>}
+        {log?.status === 'added' && <span className="muted log-card__aside">added</span>}
+        <span className="log-card__state">
+          {skipped ? <StatusMark status="skipped" /> : complete ? <StatusMark status="done" showLabel={false} /> : null}
+        </span>
       </div>
+      <h2 className="display log-card__name">{exercise?.name ?? 'Unknown exercise'}</h2>
       {editing && row.item && sessionKey.plannedSessionId && (
         <OverridePanel
           plannedSessionId={sessionKey.plannedSessionId}
@@ -91,9 +95,22 @@ export function ExerciseLogCard({ sessionKey, row, exercises }: Props) {
       )}
       {notes.map((n, i) => (
         <p key={i} className="carry-note">
-          ↻ {n}
+          <Icon name="repeat" size={16} />
+          {n}
         </p>
       ))}
+      {target && (
+        <p className="log-card__target">
+          <strong>{formatTarget(target, unit)}</strong>
+          {rest && <span className="muted">{rest}</span>}
+          {target.overridden && <span className="pill pill--small">this week</span>}
+          {row.item && sessionKey.plannedSessionId && !editing && (
+            <button className="link-button" onClick={() => setEditing(true)}>
+              Edit this week
+            </button>
+          )}
+        </p>
+      )}
       {target?.notes && <p className="muted log-card__notes">{target.notes}</p>}
       <p className="muted log-card__last">
         {last ? `Last time (${formatDayMonth(last.session.date)}): ${summariseSets(last.sets, unit)}` : 'First time'}
@@ -101,14 +118,22 @@ export function ExerciseLogCard({ sessionKey, row, exercises }: Props) {
 
       {skipped ? (
         <p className="log-card__skipped">
-          Skipped{' '}
           <button className="link-button" onClick={() => setSkipped(sessionKey, row.ref, false)}>
-            Undo
+            Undo skip
           </button>
         </p>
       ) : (
         <>
           <div className="set-rows">
+            {headings && (
+              <div className="set-row__main set-row__main--head label" style={{ '--fields': headings.length } as CSSProperties} aria-hidden="true">
+                <span />
+                {headings.map((h) => (
+                  <span key={h}>{h}</span>
+                ))}
+                <span />
+              </div>
+            )}
             {setNos.map((n) => (
               <SetRow
                 key={n}
@@ -120,24 +145,25 @@ export function ExerciseLogCard({ sessionKey, row, exercises }: Props) {
               />
             ))}
           </div>
-          <div className="button-row">
+          <div className="log-card__actions">
             {unit !== 'cm' && target && (
-              <button className="small-button" disabled={!nextEmpty} onClick={asPlanned}>
+              <button className="button" disabled={!nextEmpty} onClick={asPlanned}>
                 As planned
               </button>
             )}
-            <button className="small-button" disabled={!nextEmpty || nextEmpty === 1} onClick={sameAsLast}>
+            <button className="button" disabled={!nextEmpty || nextEmpty === 1} onClick={sameAsLast}>
               Same as last set
             </button>
-            <button className="small-button" onClick={() => setExtraSets(extraSets + 1)}>
-              + Set
+            <button className="button" onClick={() => setExtraSets(extraSets + 1)}>
+              <Icon name="plus" size={16} />
+              Set
             </button>
             {row.item && (
               <>
-                <button className="small-button" onClick={() => setPicking(true)}>
+                <button className="button button--quiet" onClick={() => setPicking(true)}>
                   Substitute
                 </button>
-                <button className="small-button" onClick={() => setSkipped(sessionKey, row.ref, true)}>
+                <button className="button button--quiet" onClick={() => setSkipped(sessionKey, row.ref, true)}>
                   Skip
                 </button>
               </>
@@ -167,7 +193,8 @@ export function AddExerciseButton({ sessionKey, exercises }: { sessionKey: Sessi
   if (!open)
     return (
       <button className="button" onClick={() => setOpen(true)}>
-        + Add exercise
+        <Icon name="plus" size={16} />
+        Add exercise
       </button>
     )
   return (
