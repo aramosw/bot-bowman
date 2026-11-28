@@ -221,13 +221,11 @@
   width: 100%;
 }
 
-.load__bar--gym,
-.load__key--gym {
+.load__bar--gym {
   background: var(--gym);
 }
 
-.load__bar--swim,
-.load__key--swim {
+.load__bar--swim {
   background: var(--swim);
 }
 
@@ -238,18 +236,6 @@
 
 .load__day--today .load__label {
   color: var(--ink);
-}
-
-.load__legend {
-  font-size: 12.5px;
-}
-
-.load__key {
-  display: inline-block;
-  width: 10px;
-  height: 10px;
-  border-radius: 2px;
-  vertical-align: middle;
 }
 
 /* Test checklist */

@@ -63,10 +63,6 @@ export function LoadPanel({ weekStart, today, isCurrentWeek }: Props) {
           </div>
         ))}
       </div>
-      <p className="muted load__legend">
-        <span className="load__key load__key--gym" /> Gym <span className="load__key load__key--swim" /> Swim · sRPE = session RPE × minutes.
-        Tests have no RPE, so they aren&apos;t counted.
-      </p>
     </section>
   )
 }
