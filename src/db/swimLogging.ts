@@ -1,18 +1,10 @@
-// Writes for the swim logger (S4). Deterministic ids, as in logging.ts: one row per section or
-// planned set per session, one row per rep number, so two devices merge instead of duplicating.
+// Writes for the swim logger (S4). Deterministic ids, as in logging.ts: one row per planned block
+// per session, one row per rep number, so two devices merge instead of duplicating.
 import { newId } from '../lib/exercises'
-import { formatSwimSet, isDetailedSection, orderBlocks, SECTIONS, type PlannedSwimSet } from '../lib/swimPlan'
+import { formatSwimSet, isTimedBlock, orderBlocks, type PlannedSwimSet } from '../lib/swimPlan'
 import { DEFAULT_TIME_SOURCE, TIME_PRECISION_S } from '../lib/swimTime'
 import { db } from './db'
-import {
-  ensureSession,
-  LOG_TABLES,
-  refreshStatus,
-  sectionLogIdFor,
-  swimRepIdFor,
-  swimSetLogIdFor,
-  type SessionKey,
-} from './logging'
+import { ensureSession, LOG_TABLES, refreshStatus, swimRepIdFor, swimSetLogIdFor, type SessionKey } from './logging'
 import { patch, remove, save, saveMany, transact } from './repo'
 import type {
   SwimBlockType,
@@ -25,11 +17,11 @@ import type {
   ValueSource,
 } from './types'
 
-/** What a swim log row is for: a whole section, a planned speed / main set, or an existing row. */
-export type SwimRef =
-  | { section: SwimSection; sets: PlannedSwimSet[] }
-  | { set: PlannedSwimSet }
-  | { logId: string }
+/** What a swim log row is for: a planned block, or an existing row (an added block, an older log). */
+export type SwimRef = { set: PlannedSwimSet } | { logId: string }
+
+/** Added blocks sort after the planned ones. */
+const ADDED_ORDER = 10_000
 
 export function describeSet(set: PlannedSwimSet): string {
   return [formatSwimSet(set), set.description].filter(Boolean).join(' · ')
@@ -46,22 +38,6 @@ async function ensureSwimLog(sessionId: string, ref: SwimRef): Promise<SwimSetLo
     return log
   }
   const base = { sessionId, source: DEFAULT_TIME_SOURCE, precisionS: TIME_PRECISION_S[DEFAULT_TIME_SOURCE] }
-  if ('section' in ref) {
-    const id = sectionLogIdFor(sessionId, ref.section)
-    const existing = await db.swimSetLogs.get(id)
-    if (existing) return existing
-    const log: SwimSetLog = {
-      ...base,
-      id,
-      section: ref.section,
-      order: SECTIONS.indexOf(ref.section) * 1000,
-      description: ref.sets.map(describeSet).join(' | '),
-      detailLevel: 'as_planned',
-      status: 'open',
-    }
-    await save('swimSetLogs', log)
-    return log
-  }
   const { set } = ref
   const id = swimSetLogIdFor(sessionId, set.id)
   const existing = await db.swimSetLogs.get(id)
@@ -71,11 +47,11 @@ async function ensureSwimLog(sessionId: string, ref: SwimRef): Promise<SwimSetLo
     id,
     templateSwimSetId: set.id,
     section: set.section,
-    order: SECTIONS.indexOf(set.section) * 1000 + set.order,
+    order: set.order,
     description: describeSet(set),
     reps: set.reps,
     distanceM: set.distanceM,
-    detailLevel: isDetailedSection(set.section) ? 'summary' : 'as_planned',
+    detailLevel: isTimedBlock(set.section) ? 'summary' : 'as_planned',
     status: 'done',
   }
   await save('swimSetLogs', log)
@@ -84,14 +60,12 @@ async function ensureSwimLog(sessionId: string, ref: SwimRef): Promise<SwimSetLo
 
 const SWIM_TABLES = [...LOG_TABLES]
 
-/** Marks a section (or a set) as planned, skipped, or back to not marked (SWIM-4). */
+/** Marks a block done, skipped, or back to not marked (SWIM-4). */
 export async function setSwimStatus(key: SessionKey, ref: SwimRef, status: SwimSetStatus): Promise<void> {
   await transact(SWIM_TABLES, async () => {
     await ensureSession(swimKey(key))
     const log = await ensureSwimLog(key.sessionId, ref)
-    const changes: Partial<SwimSetLog> = { status }
-    if (status === 'done' && !isDetailedSection(log.section)) changes.detailLevel = 'as_planned'
-    await save('swimSetLogs', { ...log, ...changes })
+    await save('swimSetLogs', { ...log, status })
     await refreshStatus(key.sessionId)
   })
 }
@@ -147,20 +121,21 @@ export interface NewSwimSet {
   description: string
 }
 
-/** A set that wasn't in the plan. Returns the new log id. */
+/** A block that wasn't in the plan, after the planned ones. Returns the new log id. */
 export async function addSwimSet(key: SessionKey, set: NewSwimSet): Promise<string> {
   return transact(SWIM_TABLES, async () => {
     await ensureSession(swimKey(key))
     const id = newId('ssl')
+    const logged = await db.swimSetLogs.where('sessionId').equals(key.sessionId).count()
     await save('swimSetLogs', {
       id,
       sessionId: key.sessionId,
       section: set.section,
-      order: SECTIONS.indexOf(set.section) * 1000 + 900,
+      order: ADDED_ORDER + logged,
       description: [formatSwimSet(set), set.description].filter(Boolean).join(' · '),
       reps: set.reps,
       distanceM: set.distanceM,
-      detailLevel: isDetailedSection(set.section) ? 'summary' : 'as_planned',
+      detailLevel: isTimedBlock(set.section) ? 'summary' : 'as_planned',
       status: 'done',
       source: DEFAULT_TIME_SOURCE,
       precisionS: TIME_PRECISION_S[DEFAULT_TIME_SOURCE],

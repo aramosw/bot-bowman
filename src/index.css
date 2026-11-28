@@ -39,21 +39,6 @@
 }
 
 /* Gym logger */
-.logger {
-  max-width: 720px;
-  margin: 0 auto;
-}
-
-.logger__head {
-  display: flex;
-  justify-content: space-between;
-  align-items: flex-start;
-  gap: 12px;
-}
-
-.logger__head p {
-  margin: 0;
-}
 
 .log-card {
   display: grid;
@@ -157,10 +142,6 @@
   font-weight: 600;
 }
 
-.field-grid--4 {
-  grid-template-columns: repeat(4, minmax(0, 1fr));
-}
-
 /* Readiness */
 .readiness {
   max-width: 520px;
@@ -220,165 +201,6 @@
 
 .sync-status p {
   margin: 0;
-}
-
-/* Swim */
-.card--swim {
-  border-left-color: var(--swim);
-}
-
-.time-input {
-  position: relative;
-  display: block;
-  min-width: 0;
-}
-
-.time-input__hint {
-  position: absolute;
-  right: 6px;
-  top: 2px;
-  font-size: 0.7rem;
-  font-weight: 700;
-  color: var(--accent);
-  pointer-events: none;
-}
-
-/* Swim logger: big targets for wet hands */
-.field-grid--2 {
-  grid-template-columns: repeat(2, minmax(0, 1fr));
-}
-
-.swim-logger .input {
-  min-height: 48px;
-  font-size: 1.2rem;
-}
-
-.swim-card {
-  display: grid;
-  gap: 10px;
-  border-left: 5px solid var(--border);
-}
-
-.swim-card--speed,
-.swim-card--main {
-  border-left-color: var(--swim);
-}
-
-.swim-card--done {
-  border-left-color: var(--deload);
-}
-
-.swim-card--skipped {
-  opacity: 0.7;
-}
-
-.swim-card__head {
-  display: flex;
-  align-items: center;
-  gap: 8px;
-}
-
-.swim-card__title {
-  margin: 0;
-  font-size: 0.8rem;
-  text-transform: uppercase;
-  letter-spacing: 0.04em;
-  color: var(--muted);
-}
-
-.swim-card__plan,
-.swim-card__last,
-.swim-card__note {
-  margin: 0;
-}
-
-.swim-card__last {
-  font-size: 0.85rem;
-}
-
-.swim-card__sets {
-  list-style: none;
-  margin: 0;
-  padding: 0;
-  display: grid;
-  gap: 4px;
-}
-
-.swim-card__set {
-  font-weight: 600;
-}
-
-.swim-card__actions {
-  display: grid;
-  grid-template-columns: 1fr auto 56px;
-  gap: 8px;
-}
-
-.swim-summary {
-  display: grid;
-  grid-template-columns: repeat(2, minmax(0, 1fr));
-  gap: 8px;
-}
-
-.rep-rows {
-  display: grid;
-  gap: 6px;
-  justify-items: start;
-}
-
-.rep-row {
-  width: 100%;
-  display: grid;
-  grid-template-columns: 1.6em minmax(0, 1.4fr) minmax(0, 1fr) 64px;
-  gap: 6px;
-  align-items: center;
-}
-
-.rep-row--head {
-  font-size: 0.75rem;
-  color: var(--muted);
-}
-
-.rep-row__no {
-  font-weight: 700;
-  color: var(--muted);
-  text-align: center;
-}
-
-.rep-row__copy {
-  min-height: 48px;
-}
-
-.swim-card__footer {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: center;
-  justify-content: space-between;
-  gap: 8px;
-}
-
-.swim-card__footer-actions {
-  display: flex;
-  gap: 6px;
-}
-
-.swim-logger__omitted {
-  font-size: 0.85rem;
-}
-
-.swim-add {
-  display: grid;
-  gap: 8px;
-}
-
-@media (min-width: 700px) {
-  .swim-summary {
-    grid-template-columns: repeat(6, minmax(0, 1fr));
-  }
-}
-
-.swim-card .link-button {
-  margin-left: 6px;
 }
 
 /* Test results entry (S5) */

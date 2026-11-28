@@ -4,7 +4,7 @@
 import { newId } from '../lib/exercises'
 import { plannedExercises } from '../lib/prescription'
 import { deriveStatus, deriveSwimStatus, srpe } from '../lib/status'
-import { isDetailedSection, plannedSwimSets } from '../lib/swimPlan'
+import { plannedSwimSets } from '../lib/swimPlan'
 import { addDays, type IsoDate } from '../lib/dates'
 import { db } from './db'
 import { patch, save, transact } from './repo'
@@ -24,9 +24,9 @@ export const sessionIdFor = (plannedSessionId: string) => `s-${plannedSessionId}
 export const exerciseLogIdFor = (sessionId: string, templateExerciseId: string) =>
   `${sessionId}-${templateExerciseId}`
 export const setLogIdFor = (exerciseLogId: string, setNo: number) => `${exerciseLogId}-${setNo}`
-/** A whole non-main swim section (warm-up, technique, kick, cool-down). */
+/** A whole swim section, as logged before blocks (warm-up, technique, kick, cool-down): read only. */
 export const sectionLogIdFor = (sessionId: string, section: SwimSection) => `${sessionId}-${section}`
-/** A planned speed / main swim set. */
+/** A planned swim block. */
 export const swimSetLogIdFor = (sessionId: string, templateSwimSetId: string) => `${sessionId}-${templateSwimSetId}`
 export const swimRepIdFor = (swimSetLogId: string, repNo: number) => `${swimSetLogId}-${repNo}`
 
@@ -237,7 +237,8 @@ export async function refreshStatus(sessionId: string): Promise<void> {
       finished: true,
       planned: sets,
       logFor: (p) =>
-        byId.get(isDetailedSection(p.section) ? swimSetLogIdFor(sessionId, p.id) : sectionLogIdFor(sessionId, p.section)),
+        // Before blocks, warm-up, technique, kick and cool-down were logged once per section.
+        byId.get(swimSetLogIdFor(sessionId, p.id)) ?? byId.get(sectionLogIdFor(sessionId, p.section)),
       reps: await db.swimReps.where('sessionId').equals(sessionId).toArray(),
     })
     if (status !== planned.status) await patch('plannedSessions', planned.id, { status })

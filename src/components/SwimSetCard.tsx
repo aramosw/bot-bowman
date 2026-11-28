@@ -1,49 +1,71 @@
 import { useState } from 'react'
-import type { SessionKey } from '../db/logging'
+import { sectionLogIdFor, type SessionKey } from '../db/logging'
 import { removeSwimSet, saveSwimRep, saveSwimSet, setSwimStatus, SOURCE_OPTIONS } from '../db/swimLogging'
-import type { SwimRep, SwimSetLog } from '../db/types'
+import type { SwimDetailLevel, SwimRep, SwimSetLog } from '../db/types'
 import type { SwimSetRow } from '../hooks/useSwimLog'
 import { formatDayMonth } from '../lib/dates'
 import { summariseSwimSet } from '../lib/swimHistory'
-import { formatSwimSet, SECTION_LABEL } from '../lib/swimPlan'
+import { blockLabel, formatSwimSet, formatVolume, isTimedBlock } from '../lib/swimPlan'
 import { DEFAULT_TIME_SOURCE, formatSwimTime } from '../lib/swimTime'
+import { Icon } from './Icon'
 import { NumberInput, TextInput, TimeInput } from './inputs'
+import { StatusMark } from './StatusMark'
 import { SwimOverridePanel } from './SwimOverridePanel'
 
 const RPE = [1, 2, 3, 4, 5, 6, 7, 8, 9, 10]
 
-/** A speed or main set (or an added one): summary or per-rep times, set RPE, source (SWIM-2/3/5/6). */
-export function SwimSetCard({ sessionKey, row }: { sessionKey: SessionKey; row: SwimSetRow }) {
+const MODES: Array<[SwimDetailLevel, string]> = [
+  ['summary', 'Summary'],
+  ['per_rep', 'Per rep'],
+  ['as_planned', 'As planned'],
+]
+
+/**
+ * One swim block, whatever its type: one tap "as planned" (SWIM-4), or summary or per-rep times,
+ * set RPE and the timing source (SWIM-2/3/5/6).
+ */
+export function SwimSetCard({ sessionKey, row, number }: { sessionKey: SessionKey; row: SwimSetRow; number?: number }) {
   const { set, log, reps, last } = row
   const [noteOpen, setNoteOpen] = useState(!!log?.note)
   const [editing, setEditing] = useState(false)
   const [extraReps, setExtraReps] = useState(0)
 
-  const mode = log?.detailLevel ?? 'summary'
+  const timed = isTimedBlock(row.section)
+  const done = log?.status === 'done'
   const skipped = log?.status === 'skipped'
+  // Timed blocks open on Summary so times can go straight in; the rest wait for one tap.
+  const mode: SwimDetailLevel | undefined = log ? log.detailLevel : timed ? 'summary' : undefined
+  const isOn = (m: SwimDetailLevel) => mode === m && (m !== 'as_planned' || done)
   const source = log?.source ?? DEFAULT_TIME_SOURCE
   const save = (changes: Partial<SwimSetLog>) => saveSwimSet(sessionKey, row.ref, changes)
-  const label = SECTION_LABEL[row.section]
-  const heading = set ? formatSwimSet(set) : log?.description
+  const label = blockLabel(row.section)
+  const showsTimes = !skipped && (mode === 'summary' || mode === 'per_rep')
 
   return (
-    <li className={`card swim-card swim-card--${row.section}${skipped ? ' swim-card--skipped' : ''}`}>
+    <li className={`card swim-card${done ? ' swim-card--done' : ''}${skipped ? ' swim-card--skipped' : ''}`}>
       <div className="swim-card__head">
-        <h2 className="swim-card__title">
-          {label}
-          {!set && <span className="muted"> · {log?.templateSwimSetId ? 'not planned this week' : 'added'}</span>}
-        </h2>
+        {number !== undefined && <span className="label">{number}</span>}
+        <span className="block-tag">{label}</span>
         {set?.overridden && <span className="pill pill--small">this week</span>}
+        {!set && <span className="muted swim-card__origin">{log?.templateSwimSetId ? 'not planned this week' : 'added'}</span>}
+        <span className="swim-card__state">
+          {skipped ? <StatusMark status="skipped" /> : done ? <StatusMark status="done" showLabel={false} /> : null}
+        </span>
       </div>
-      <p className="swim-card__plan">
-        <strong>{heading}</strong>
-        {set?.description && <span className="muted"> · {set.description}</span>}
-        {set && sessionKey.plannedSessionId && !editing && (
-          <button className="link-button" onClick={() => setEditing(true)}>
-            Edit
-          </button>
+
+      <div className="swim-card__plan">
+        <p className="display swim-card__volume">{set ? formatVolume(set) : log?.description}</p>
+        {set && (
+          <p className="muted swim-card__meta">
+            {[formatSwimSet(set).split(' · ').slice(1).join(' · '), set.description].filter(Boolean).join(' · ')}
+            {sessionKey.plannedSessionId && !editing && (
+              <button className="link-button swim-card__edit" onClick={() => setEditing(true)}>
+                Edit this week
+              </button>
+            )}
+          </p>
         )}
-      </p>
+      </div>
       {editing && set && row.templateSet && sessionKey.plannedSessionId && (
         <SwimOverridePanel
           plannedSessionId={sessionKey.plannedSessionId}
@@ -59,30 +81,23 @@ export function SwimSetCard({ sessionKey, row }: { sessionKey: SessionKey; row: 
       )}
 
       {skipped ? (
-        <p className="log-card__skipped">
-          Skipped{' '}
+        <p className="swim-card__skipped">
           <button className="link-button" onClick={() => setSwimStatus(sessionKey, row.ref, 'done')}>
-            Undo
+            Undo skip
           </button>
         </p>
       ) : (
         <>
           <div className="segmented" role="group" aria-label={`${label} entry mode`}>
-            {(
-              [
-                ['summary', 'Summary'],
-                ['per_rep', 'Per rep'],
-                ['as_planned', 'As planned'],
-              ] as const
-            ).map(([value, text]) => (
+            {MODES.map(([value, text]) => (
               <button
                 key={value}
-                className={`segmented__button${mode === value ? ' segmented__button--on' : ''}`}
-                aria-pressed={mode === value}
+                className={`segmented__button${isOn(value) ? ' segmented__button--on' : ''}`}
+                aria-pressed={isOn(value)}
                 onClick={() =>
-                  // Tapping "As planned" again takes the set back to not done.
-                  value === 'as_planned' && mode === 'as_planned'
-                    ? save({ detailLevel: 'summary', status: 'open' })
+                  // Tapping "As planned" again takes the block back to not done.
+                  value === 'as_planned' && isOn('as_planned')
+                    ? save({ detailLevel: timed ? 'summary' : 'as_planned', status: 'open' })
                     : save({ detailLevel: value, status: 'done' })
                 }
               >
@@ -101,28 +116,29 @@ export function SwimSetCard({ sessionKey, row }: { sessionKey: SessionKey; row: 
               onAdd={() => setExtraReps(extraReps + 1)}
             />
           )}
-          {mode === 'as_planned' && <p className="muted swim-card__note">Done as planned, no times.</p>}
 
-          <div className="field">
-            <span>Set RPE</span>
-            <div className="rpe rpe--big" role="group" aria-label={`${label} set RPE`}>
-              {RPE.map((n) => (
-                <button
-                  key={n}
-                  className={`rpe__button${log?.setRpe === n ? ' rpe__button--on' : ''}`}
-                  aria-pressed={log?.setRpe === n}
-                  onClick={() => save({ setRpe: log?.setRpe === n ? undefined : n })}
-                >
-                  {n}
-                </button>
-              ))}
+          {showsTimes && (
+            <div className="field">
+              <span>Set RPE</span>
+              <div className="rpe rpe--big" role="group" aria-label={`${label} set RPE`}>
+                {RPE.map((n) => (
+                  <button
+                    key={n}
+                    className={`rpe__button${log?.setRpe === n ? ' rpe__button--on' : ''}`}
+                    aria-pressed={log?.setRpe === n}
+                    onClick={() => save({ setRpe: log?.setRpe === n ? undefined : n })}
+                  >
+                    {n}
+                  </button>
+                ))}
+              </div>
             </div>
-          </div>
+          )}
         </>
       )}
 
       <div className="swim-card__footer">
-        {!skipped && mode !== 'as_planned' && (
+        {showsTimes && (
           <div className="segmented segmented--small" role="group" aria-label={`${label} time source`}>
             {SOURCE_OPTIONS.map((o) => (
               <button
@@ -143,26 +159,24 @@ export function SwimSetCard({ sessionKey, row }: { sessionKey: SessionKey; row: 
             aria-expanded={noteOpen}
             onClick={() => setNoteOpen(!noteOpen)}
           >
-            ✎
+            <Icon name="pencil" size={16} />
           </button>
           {!skipped && (
             <button className="small-button" onClick={() => setSwimStatus(sessionKey, row.ref, 'skipped')}>
               Skip
             </button>
           )}
-          {!row.set && log && !log.templateSwimSetId && (
+          {!row.set && log && !log.templateSwimSetId && log.id !== sectionLogIdFor(log.sessionId, log.section) && (
             <button
               className="small-button"
-              onClick={() => window.confirm('Remove this added set?') && removeSwimSet(sessionKey, log.id)}
+              onClick={() => window.confirm('Remove this added block?') && removeSwimSet(sessionKey, log.id)}
             >
               Remove
             </button>
           )}
         </div>
       </div>
-      {noteOpen && (
-        <TextInput label={`${label} note`} placeholder="Note" value={log?.note} onChange={(note) => save({ note })} />
-      )}
+      {noteOpen && <TextInput label={`${label} note`} placeholder="Note" value={log?.note} onChange={(note) => save({ note })} />}
     </li>
   )
 }
@@ -224,8 +238,8 @@ function RepRows({
     <div className="rep-rows">
       <div className="rep-row rep-row--head" aria-hidden="true">
         <span />
-        <span>Time</span>
-        <span>SC</span>
+        <span className="label">Time (s)</span>
+        <span className="label">Strokes</span>
         <span />
       </div>
       {Array.from({ length: count }, (_, i) => i + 1).map((n) => {
@@ -257,7 +271,7 @@ function RepRows({
         )
       })}
       <button className="small-button" onClick={onAdd}>
-        + Rep
+        <Icon name="plus" size={14} /> Rep
       </button>
     </div>
   )

@@ -1,35 +1,25 @@
 import { useLiveQuery } from 'dexie-react-hooks'
 import { db } from '../db/db'
-import { sectionLogIdFor, swimSetLogIdFor, type SessionKey } from '../db/logging'
+import { swimSetLogIdFor, type SessionKey } from '../db/logging'
 import type { SwimRef } from '../db/swimLogging'
 import type { Session, SwimRep, SwimSection, SwimSetLog, SwimSetOverride, TemplateSwimSet } from '../db/types'
 import { lastSwimSet, type PastSwimSet } from '../lib/swimHistory'
-import { isDetailedSection, plannedSwimSets, SECTIONS, type PlannedSwimSet } from '../lib/swimPlan'
+import { orderBlocks, plannedSwimSets, type PlannedSwimSet } from '../lib/swimPlan'
 
-/** A planned set with what's logged for it. */
+/** A block with what's logged for it. */
 export interface SwimSetRow {
   key: string
   ref: SwimRef
   section: SwimSection
-  /** The planned set this week (template + override); absent for added sets. */
+  /** The planned block this week (template + override); absent for added blocks and older logs. */
   set?: PlannedSwimSet
-  /** The template set as written, for the "this week" panel. */
+  /** The template block as written, for the "this week" panel. */
   templateSet?: TemplateSwimSet
   override?: SwimSetOverride
   log?: SwimSetLog
   reps: SwimRep[]
   last?: PastSwimSet
 }
-
-/** A non-main section, logged as a whole. */
-export interface SwimSectionRow {
-  section: SwimSection
-  ref: SwimRef
-  sets: Array<{ set: PlannedSwimSet; templateSet: TemplateSwimSet; override?: SwimSetOverride }>
-  log?: SwimSetLog
-}
-
-export type SwimBlock = { type: 'section'; row: SwimSectionRow } | { type: 'set'; row: SwimSetRow }
 
 /** Everything the swim logger shows for one session, kept live from Dexie. */
 export function useSwimLog(key: SessionKey) {
@@ -69,60 +59,37 @@ export function useSwimLog(key: SessionKey) {
   const repsFor = (log?: SwimSetLog) =>
     log ? reps.filter((r) => r.swimSetLogId === log.id).sort((a, b) => a.repNo - b.repNo) : []
 
-  const plannedIds = new Set(sets.map((s) => s.id))
-  const sectionIds = new Set(SECTIONS.map((s) => sectionLogIdFor(sessionId, s)))
-  // Added sets, and logs for sets no longer planned this week (kept so nothing logged disappears).
-  const extras = logs.filter(
-    (l) => !sectionIds.has(l.id) && !(l.templateSwimSetId && plannedIds.has(l.templateSwimSetId)),
-  )
-
-  const blocks: SwimBlock[] = []
-  for (const section of SECTIONS) {
-    const inSection = sets.filter((s) => s.section === section)
-    if (isDetailedSection(section)) {
-      for (const set of inSection) {
-        const log = logById.get(swimSetLogIdFor(sessionId, set.id))
-        blocks.push({
-          type: 'set',
-          row: {
-            key: set.id,
-            ref: { set },
-            section,
-            set,
-            templateSet: raw.get(set.id),
-            override: planned?.swimOverrides?.[set.id],
-            log,
-            reps: repsFor(log),
-            last: lastSwimSet(set.id, history.logs, history.sessions, history.reps, { sessionId, date }),
-          },
-        })
-      }
-    } else if (inSection.length) {
-      blocks.push({
-        type: 'section',
-        row: {
-          section,
-          ref: { section, sets: inSection },
-          sets: inSection.map((set) => ({ set, templateSet: raw.get(set.id)!, override: planned?.swimOverrides?.[set.id] })),
-          log: logById.get(sectionLogIdFor(sessionId, section)),
-        },
-      })
+  const blocks: SwimSetRow[] = sets.map((set) => {
+    const log = logById.get(swimSetLogIdFor(sessionId, set.id))
+    return {
+      key: set.id,
+      ref: { set },
+      section: set.section,
+      set,
+      templateSet: raw.get(set.id),
+      override: planned?.swimOverrides?.[set.id],
+      log,
+      reps: repsFor(log),
+      last: lastSwimSet(set.id, history.logs, history.sessions, history.reps, { sessionId, date }),
     }
-    for (const log of extras.filter((l) => l.section === section).sort((a, b) => a.order - b.order)) {
-      blocks.push({ type: 'set', row: { key: log.id, ref: { logId: log.id }, section, log, reps: repsFor(log) } })
-    }
-  }
+  })
 
-  const omitted = templateSets
-    .filter((s) => planned?.swimOverrides?.[s.id]?.omit)
-    .sort((a, b) => SECTIONS.indexOf(a.section) - SECTIONS.indexOf(b.section) || a.order - b.order)
+  // Added blocks, logs of blocks not planned this week, and whole-section logs from before blocks:
+  // kept after the plan so nothing logged disappears.
+  const plannedLogIds = new Set(sets.map((s) => swimSetLogIdFor(sessionId, s.id)))
+  const extras = logs
+    .filter((l) => !plannedLogIds.has(l.id))
+    .sort((a, b) => a.order - b.order)
+    .map<SwimSetRow>((log) => ({ key: log.id, ref: { logId: log.id }, section: log.section, log, reps: repsFor(log) }))
+
+  const omitted = orderBlocks(templateSets).filter((s) => planned?.swimOverrides?.[s.id]?.omit)
 
   return {
     loading: false as const,
     template,
     planned,
     session: session ?? undefined,
-    blocks,
+    blocks: [...blocks, ...extras],
     omitted,
     templateEmpty: templateSets.length === 0,
   }

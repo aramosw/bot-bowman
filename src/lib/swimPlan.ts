@@ -1,5 +1,5 @@
 // Planned swim sets for one session: the template, with this week's changes applied (SWIM-1).
-import type { PlannedSession, SwimBlockType, SwimSection, SwimSetOverride, TemplateSwimSet } from '../db/types'
+import type { PlannedSession, SwimBlockType, SwimSetOverride, TemplateSwimSet } from '../db/types'
 import { formatSwimTime } from './swimTime'
 
 /** Block types, in the order the type picker offers them. */
@@ -27,11 +27,6 @@ export function blockLabel(section: string): string {
   return BLOCK_LABEL[blockType(section)]
 }
 
-/** Interim: the logger still groups by type until it logs every block the same way. */
-export const SECTIONS: SwimSection[] = BLOCK_TYPES
-
-export const SECTION_LABEL: Record<SwimSection, string> = { ...BLOCK_LABEL, main: BLOCK_LABEL.aerobic }
-
 // Before blocks, sets were numbered within each section and shown in this section order.
 const LEGACY_ORDER: string[] = ['warmup', 'technique', 'speed', 'main', 'kick', 'cooldown']
 const legacyIndex = (section: string) => {
@@ -55,9 +50,6 @@ export function isTimedBlock(section: string): boolean {
   const t = blockType(section)
   return t === 'speed' || t === 'aerobic' || t === 'anaerobic'
 }
-
-/** Interim name, until every block is logged the same way. */
-export const isDetailedSection = isTimedBlock
 
 export interface PlannedSwimSet extends TemplateSwimSet {
   /** True when this planned session changes the template set. */

@@ -10,7 +10,6 @@ import type {
   SwimSetLog,
 } from '../db/types'
 import { hasValues } from './history'
-import { isDetailedSection } from './swimPlan'
 
 export interface StatusInput {
   finished: boolean
@@ -56,23 +55,23 @@ export function hasSwimValues(
 
 export interface SwimStatusInput {
   finished: boolean
-  /** Planned sets this week: speed / main sets by template set id; the other sections by section. */
+  /** This week's planned blocks. */
   planned: Array<{ id: string; section: SwimSection }>
-  /** Log for a planned speed / main set, or for a whole section. */
+  /** The log for a planned block. */
   logFor: (set: { id: string; section: SwimSection }) => SwimSetLog | undefined
   reps: SwimRep[]
 }
 
 /**
- * done = finished with every planned section and speed / main set logged and none skipped;
- * partial = finished with something skipped or not logged.
+ * done = finished with every planned block logged, none skipped, and each one either "as planned"
+ * or with some times entered; partial = finished with something skipped, missing or empty.
  */
 export function deriveSwimStatus({ finished, planned, logFor, reps }: SwimStatusInput): SessionStatus {
   if (!finished) return 'planned'
   const short = planned.some((p) => {
     const log = logFor(p)
     if (!log || log.status !== 'done') return true
-    if (!isDetailedSection(p.section) || log.detailLevel === 'as_planned') return false
+    if (log.detailLevel === 'as_planned') return false
     return !hasSwimValues(log, reps.filter((r) => r.swimSetLogId === log.id))
   })
   return short ? 'partial' : 'done'

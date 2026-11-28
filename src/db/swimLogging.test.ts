@@ -37,28 +37,55 @@ beforeEach(async () => {
 
 const status = async () => (await db.plannedSessions.get(PS))?.status
 const set = (id: string) => sets.find((s) => s.id === id)!
-const warmup = () => ({ section: 'warmup' as const, sets: sets.filter((s) => s.section === 'warmup') })
+/** The two warm-up blocks, done as planned. */
+async function warmUpDone(status: 'done' | 'open' = 'done') {
+  await setSwimStatus(key, { set: set('tss-wu') }, status)
+  await setSwimStatus(key, { set: set('tss-kick') }, status)
+}
 
 async function logAll() {
-  await setSwimStatus(key, warmup(), 'done')
+  await warmUpDone()
   await saveSwimSet(key, { set: set('tss-speed') }, { firstS: 8, lastS: 9 })
   await saveSwimSet(key, { set: set('tss-main') }, { firstS: 45, lastS: 47, scFirst: 8, scLast: 9, setRpe: 7 })
 }
 
 describe('swim logging', () => {
-  it('logs a whole section as planned in one row', async () => {
-    await setSwimStatus(key, warmup(), 'done')
-    await setSwimStatus(key, warmup(), 'done')
+  it('logs a block as planned in one tap, one row per block', async () => {
+    await setSwimStatus(key, { set: set('tss-wu') }, 'done')
+    await setSwimStatus(key, { set: set('tss-wu') }, 'done')
     const logs = await db.swimSetLogs.toArray()
     expect(logs).toHaveLength(1)
     expect(logs[0]).toMatchObject({
-      id: 's-ps-2026-12-09-pm-warmup',
+      id: 's-ps-2026-12-09-pm-tss-wu',
       section: 'warmup',
       detailLevel: 'as_planned',
       status: 'done',
-      description: '300 m free | 4 × 50 m breast · kick on back',
+      description: '300 m free',
     })
     expect(await db.sessions.get(key.sessionId)).toMatchObject({ kind: 'swim', plannedSessionId: PS })
+  })
+
+  it('opens a timed block in summary entry and an old main set as aerobic', async () => {
+    await saveSwimSet(key, { set: set('tss-main') }, { firstS: 45 })
+    expect(await db.swimSetLogs.get('s-ps-2026-12-09-pm-tss-main')).toMatchObject({ section: 'aerobic', detailLevel: 'summary' })
+  })
+
+  it('still counts a warm-up logged as a whole section before blocks', async () => {
+    await saveSwimSet(key, { set: set('tss-speed') }, { firstS: 8, lastS: 9 })
+    await saveSwimSet(key, { set: set('tss-main') }, { firstS: 45 })
+    await db.swimSetLogs.put({
+      id: 's-ps-2026-12-09-pm-warmup',
+      sessionId: key.sessionId,
+      section: 'warmup',
+      order: 0,
+      description: '300 m free | 4 × 50 m breast · kick on back',
+      detailLevel: 'as_planned',
+      status: 'done',
+      source: 'pace_clock',
+      precisionS: 1,
+    })
+    await finishSession(key, { sessionRpe: 6, durationMin: 90 })
+    expect(await status()).toBe('done')
   })
 
   it('stores a summary with source and precision (SWIM-3, SWIM-6)', async () => {
@@ -94,7 +121,7 @@ describe('swim logging', () => {
     expect(tables).toEqual(new Set(['sessions', 'swimSetLogs', 'swimReps', 'templateSwimSets']))
   })
 
-  it('marks the session done when every section and main set is logged', async () => {
+  it('marks the session done when every block is logged', async () => {
     await logAll()
     expect(await status()).toBe('planned')
     await finishSession(key, { sessionRpe: 6, durationMin: 90 })
@@ -109,20 +136,20 @@ describe('swim logging', () => {
     expect(await status()).toBe('partial')
     await saveSwimSet(key, { set: set('tss-speed') }, { status: 'done' })
     expect(await status()).toBe('done')
-    await setSwimStatus(key, warmup(), 'open')
+    await setSwimStatus(key, { set: set('tss-kick') }, 'open')
     expect(await status()).toBe('partial')
   })
 
-  it('counts an empty speed / main set as not logged', async () => {
-    await setSwimStatus(key, warmup(), 'done')
+  it('counts an empty timed block as not logged', async () => {
+    await warmUpDone()
     await saveSwimSet(key, { set: set('tss-speed') }, { detailLevel: 'per_rep' })
     await saveSwimSet(key, { set: set('tss-main') }, { firstS: 45 })
     await finishSession(key, { sessionRpe: 6, durationMin: 90 })
     expect(await status()).toBe('partial')
   })
 
-  it('ignores sets left out this week', async () => {
-    await setSwimStatus(key, warmup(), 'done')
+  it('ignores blocks left out this week', async () => {
+    await warmUpDone()
     await saveSwimSet(key, { set: set('tss-main') }, { firstS: 45 })
     await setSwimOverride(PS, 'tss-speed', { omit: true })
     await finishSession(key, { sessionRpe: 6, durationMin: 90 })
@@ -142,10 +169,11 @@ describe('swim logging', () => {
     })
   })
 
-  it('adds and removes an unplanned set', async () => {
-    const id = await addSwimSet(key, { section: 'main', reps: 4, distanceM: 100, stroke: 'free', description: 'extra' })
+  it('adds and removes an unplanned block, after the planned ones', async () => {
+    const id = await addSwimSet(key, { section: 'aerobic', reps: 4, distanceM: 100, stroke: 'free', description: 'extra' })
     await saveSwimRep(key, { logId: id }, 1, { timeS: 80 })
-    expect(await db.swimSetLogs.get(id)).toMatchObject({ description: '4 × 100 m free · extra', detailLevel: 'summary' })
+    expect(await db.swimSetLogs.get(id)).toMatchObject({ description: '4 × 100 m free · extra', detailLevel: 'summary', section: 'aerobic' })
+    expect((await db.swimSetLogs.get(id))!.order).toBeGreaterThanOrEqual(10_000)
     await removeSwimSet(key, id)
     expect(await db.swimSetLogs.get(id)).toBeUndefined()
     expect(await db.swimReps.count()).toBe(0)
