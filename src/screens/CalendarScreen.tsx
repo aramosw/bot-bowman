@@ -5,6 +5,7 @@ import { FatiguePanel } from '../components/FatiguePanel'
 import { LoadPanel } from '../components/LoadPanel'
 import { MonthView } from '../components/MonthView'
 import { NoPlan } from '../components/NoPlan'
+import { PendingProposals } from '../components/PendingProposals'
 import { ReadinessCard } from '../components/ReadinessCard'
 import { ReadinessPrompt } from '../components/ReadinessPrompt'
 import { TestChecklist } from '../components/TestChecklist'
@@ -68,6 +69,7 @@ export function CalendarScreen({ view = 'week', date }: Props) {
   // Fatigue and load for the week on show, beside the Day and Week views (below them on narrower screens).
   const panels = (
     <>
+      <PendingProposals />
       {fatigue && <FatiguePanel view={fatigue} />}
       <LoadPanel weekStart={week.startDate} today={d.today} isCurrentWeek={d.isCurrentWeek} />
     </>
