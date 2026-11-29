@@ -17,6 +17,12 @@ describe('effectivePrescription', () => {
     expect(p).toMatchObject({ sets: 3, repMin: 4, repMax: 6, targetRir: 2, overridden: true })
   })
 
+  it('takes a target load from the override only', () => {
+    expect(effectivePrescription(te).weightKg).toBeUndefined()
+    const p = effectivePrescription(te, { overrides: { 'te-1': { weightKg: 62.5 } } })
+    expect(p).toMatchObject({ weightKg: 62.5, overridden: true })
+  })
+
   it('ignores overrides for other exercises', () => {
     expect(effectivePrescription(te, { overrides: { other: { sets: 1 } } }).overridden).toBe(false)
   })
@@ -25,6 +31,12 @@ describe('effectivePrescription', () => {
 describe('formatTarget', () => {
   it('formats sets, rep range and RIR', () => {
     expect(formatTarget(te, 'kg')).toBe('4 × 4–6 @ RIR 3')
+  })
+
+  it('adds a target load for loaded and bodyweight lifts', () => {
+    expect(formatTarget({ sets: 3, repMin: 8, repMax: 8, weightKg: 62, targetRir: 2 }, 'kg')).toBe('3 × 8 @ 62 kg, RIR 2')
+    expect(formatTarget({ sets: 3, repMin: 6, repMax: 8, weightKg: 10 }, 'bw')).toBe('3 × 6–8 @ +10 kg')
+    expect(formatTarget({ sets: 3, repMin: 2, repMax: 2, weightKg: 10 }, 'cm')).toBe('3 × 2')
   })
 
   it('collapses equal ranges and adds seconds for holds', () => {

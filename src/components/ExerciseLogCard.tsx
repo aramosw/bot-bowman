@@ -50,7 +50,7 @@ export function ExerciseLogCard({ sessionKey, row, exercises, number }: Props) {
     if (unit === 's') changes.value = target?.repMax
     else {
       changes.reps = target?.repMax
-      changes.weight = before?.weight ?? lastTime?.weight
+      changes.weight = before?.weight ?? target?.weightKg ?? lastTime?.weight
     }
     save(nextEmpty, changes)
   }

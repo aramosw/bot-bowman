@@ -145,6 +145,8 @@ export interface PrescriptionOverride {
   repMin?: number
   repMax?: number
   targetRir?: number
+  /** Target load in kg (added kg for bodyweight exercises). */
+  weightKg?: number
   note?: string
 }
 

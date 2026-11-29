@@ -43,6 +43,10 @@ export function OverridePanel({ plannedSessionId, item, override, onClose }: Pro
         </label>
       </div>
       <label className="field">
+        <span>Load (kg)</span>
+        <NumberInput label="Target load this week" placeholder="–" decimal value={override?.weightKg} onChange={(weightKg) => set({ weightKg })} />
+      </label>
+      <label className="field">
         <span>Note</span>
         <TextInput label="Note this week" placeholder={item.notes} value={override?.note} onChange={(note) => set({ note })} />
       </label>
