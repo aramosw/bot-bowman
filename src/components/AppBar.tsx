@@ -6,6 +6,7 @@ import { SyncDot } from './SyncStatus'
 const LINKS: Array<{ label: string; route: Route; icon: IconName }> = [
   { label: 'Calendar', route: { name: 'home' }, icon: 'calendar' },
   { label: 'Plan', route: { name: 'plan' }, icon: 'list' },
+  { label: 'Coach', route: { name: 'coach' }, icon: 'chat' },
   { label: 'Settings', route: { name: 'settings' }, icon: 'sliders' },
 ]
 
@@ -22,6 +23,10 @@ const SECTION: Record<Route['name'], Route['name']> = {
   template: 'plan',
   block: 'plan',
   settings: 'settings',
+  coach: 'coach',
+  chat: 'coach',
+  debrief: 'coach',
+  evidence: 'coach',
 }
 
 export function AppBar({ route }: { route: Route }) {

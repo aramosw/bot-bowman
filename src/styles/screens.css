@@ -697,3 +697,140 @@
   font: inherit;
   line-height: 1.4;
 }
+
+/* Coach (S6) */
+.coach,
+.coach-chat,
+.evidence {
+  max-width: 720px;
+  margin: 0 auto;
+}
+
+.coach__proposals,
+.coach__list,
+.evidence__list {
+  display: grid;
+  gap: 10px;
+}
+
+.coach__head {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 12px;
+}
+
+.coach__row {
+  display: flex;
+  justify-content: space-between;
+  gap: 12px;
+  color: inherit;
+  text-decoration: none;
+}
+
+.coach__foot {
+  margin-top: 24px;
+}
+
+.proposal {
+  display: grid;
+  gap: 6px;
+}
+
+.proposal p {
+  margin: 0;
+}
+
+.proposal__diff {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: 8px;
+  overflow-wrap: anywhere;
+}
+
+.proposal__meta {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px 12px;
+  font-size: 0.8rem;
+}
+
+.proposal__check {
+  font-size: 0.9rem;
+}
+
+.proposal__warning {
+  font-size: 0.8rem;
+}
+
+.proposal--rejected,
+.proposal--stale {
+  opacity: 0.7;
+}
+
+.grade {
+  font-family: var(--font-mono);
+  letter-spacing: 0.03em;
+}
+
+.coach-chat__messages {
+  display: grid;
+  gap: 12px;
+  margin: 16px 0;
+}
+
+.coach-msg {
+  display: grid;
+  gap: 8px;
+}
+
+.coach-msg__text {
+  margin: 0;
+  padding: 10px 14px;
+  border-radius: var(--radius);
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+}
+
+.coach-msg--assistant .coach-msg__text {
+  background: var(--card);
+  border: 1px solid var(--hair);
+}
+
+.coach-msg--user .coach-msg__text {
+  justify-self: end;
+  max-width: 85%;
+  background: var(--tint);
+}
+
+.coach-chat__form {
+  display: grid;
+  gap: 8px;
+}
+
+.coach-chat__input,
+.evidence__form textarea {
+  resize: vertical;
+  font: inherit;
+  line-height: 1.4;
+}
+
+.evidence__form {
+  display: grid;
+  gap: 10px;
+}
+
+.evidence__item p {
+  margin: 0 0 6px;
+}
+
+.evidence__unverified {
+  color: var(--muted);
+}
+
+.evidence__verified {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}

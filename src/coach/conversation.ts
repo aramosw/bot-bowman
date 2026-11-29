@@ -8,7 +8,7 @@ import { resolveFatigueSettings, SETTINGS_ID } from '../db/settings'
 import type { CoachMessage, Conversation, ConversationKind } from '../db/types'
 import { appToday } from '../lib/clock'
 import { contextJson, sentEvidenceIds, type CoachRows } from '../lib/coachContext'
-import { addDays, type IsoDate } from '../lib/dates'
+import { addDays, formatDayMonth, type IsoDate } from '../lib/dates'
 import { newId } from '../lib/exercises'
 import { fatigueEngine } from '../lib/fatigue'
 import { resolveThresholds } from '../lib/fatigueThresholds'
@@ -54,7 +54,9 @@ export async function ensureDebrief(sessionId: string, now = Date.now()): Promis
     const id = debriefId(sessionId)
     const existing = await db.conversations.get(id)
     if (existing) return existing
-    const row: Conversation = { id, kind: 'debrief', sessionId, title: `Debrief: ${tpl?.name ?? 'session'}`, createdAt: now }
+    const name = tpl?.name ?? (session?.kind === 'swim' ? 'Swim Session' : 'Gym Session')
+    const when = session ? ` · ${formatDayMonth(session.date)}` : ''
+    const row: Conversation = { id, kind: 'debrief', sessionId, title: `Debrief: ${name}${when}`, createdAt: now }
     await save('conversations', row)
     return (await db.conversations.get(id))!
   })

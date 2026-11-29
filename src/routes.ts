@@ -18,6 +18,12 @@ export type Route =
   | { name: 'tests'; weekPlanId: string }
   | { name: 'settings' }
   | { name: 'niggles' }
+  /** The coach: pending proposals and conversations (S6). */
+  | { name: 'coach' }
+  | { name: 'chat'; conversationId: string }
+  /** The debrief of a logged session (COACH-1). */
+  | { name: 'debrief'; sessionId: string }
+  | { name: 'evidence' }
 
 export function parseHash(hash: string): Route {
   const parts = hash.replace(/^#\/?/, '').split('/').filter(Boolean).map(decodeURIComponent)
@@ -46,6 +52,14 @@ export function parseHash(hash: string): Route {
       return { name: 'settings' }
     case 'niggles':
       return { name: 'niggles' }
+    case 'coach':
+      return { name: 'coach' }
+    case 'chat':
+      return second ? { name: 'chat', conversationId: second } : { name: 'coach' }
+    case 'debrief':
+      return second ? { name: 'debrief', sessionId: second } : { name: 'coach' }
+    case 'evidence':
+      return { name: 'evidence' }
     default:
       return { name: 'home' }
   }
@@ -77,6 +91,10 @@ export function href(route: Route): string {
       return `#/tests/${encodeURIComponent(route.weekPlanId)}`
     case 'block':
       return `#/block/${encodeURIComponent(route.blockId)}`
+    case 'chat':
+      return `#/chat/${encodeURIComponent(route.conversationId)}`
+    case 'debrief':
+      return `#/debrief/${encodeURIComponent(route.sessionId)}`
     default:
       return `#/${route.name}`
   }

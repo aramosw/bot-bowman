@@ -16,6 +16,11 @@ describe('routes', () => {
     ['#/block/new', { name: 'block', blockId: 'new' }],
     ['#/block', { name: 'plan' }],
     ['#/niggles', { name: 'niggles' }],
+    ['#/coach', { name: 'coach' }],
+    ['#/chat/chat-1', { name: 'chat', conversationId: 'chat-1' }],
+    ['#/chat', { name: 'coach' }],
+    ['#/debrief/s-ps-1', { name: 'debrief', sessionId: 's-ps-1' }],
+    ['#/evidence', { name: 'evidence' }],
     ['#/nowhere', { name: 'home' }],
     ['#/day/2026-12-09', { name: 'calendar', view: 'day', date: '2026-12-09' }],
     ['#/week/2026-12-09', { name: 'calendar', view: 'week', date: '2026-12-07' }],
@@ -29,6 +34,8 @@ describe('routes', () => {
 
   it.each<Route>([
     { name: 'log', plannedSessionId: 'ps-2026-12-07-am' },
+    { name: 'chat', conversationId: 'chat-1' },
+    { name: 'debrief', sessionId: 's-ps-1' },
     { name: 'calendar', view: 'day', date: '2026-12-09' },
     { name: 'calendar', view: 'week', date: '2026-12-07' },
     { name: 'calendar', view: 'month', date: '2026-12-01' },

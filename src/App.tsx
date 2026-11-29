@@ -6,6 +6,9 @@ import { useSeed } from './hooks/useSeed'
 import { isFocusRoute, useRoute } from './routes'
 import { useSyncRunner } from './sync/useSync'
 import { CalendarScreen } from './screens/CalendarScreen'
+import { CoachScreen } from './screens/CoachScreen'
+import { ConversationScreen, DebriefScreen } from './screens/ConversationScreen'
+import { EvidenceScreen } from './screens/EvidenceScreen'
 import { GymLogger } from './screens/GymLogger'
 import { NewLogScreen } from './screens/NewLogScreen'
 import { NigglesScreen } from './screens/NigglesScreen'
@@ -52,6 +55,18 @@ export default function App() {
       break
     case 'niggles':
       screen = <NigglesScreen />
+      break
+    case 'coach':
+      screen = <CoachScreen />
+      break
+    case 'chat':
+      screen = <ConversationScreen key={route.conversationId} conversationId={route.conversationId} />
+      break
+    case 'debrief':
+      screen = <DebriefScreen key={route.sessionId} sessionId={route.sessionId} />
+      break
+    case 'evidence':
+      screen = <EvidenceScreen />
       break
     case 'calendar':
       screen = <CalendarScreen view={route.view} date={route.date} />

@@ -79,5 +79,7 @@ export async function fakeCoach(mode: CoachMode, context: string, messages: Coac
     return { ...meta, output: { reply: 'Fake summary: the session was logged and nothing looks alarming.', proposals: proposals(c) } }
   }
   const last = messages.filter((m) => m.role === 'user').at(-1)?.content ?? ''
-  return { ...meta, output: { reply: `Fake coach: you said "${last.slice(0, 80)}". Fatigue today is ${c.fatigue?.today ?? 'unknown'}.`, proposals: [] } }
+  // A chat message containing "propose" gets the canned proposals, to test the cards from chat.
+  const lines = /propose/i.test(last) ? proposals(c) : []
+  return { ...meta, output: { reply: `Fake coach: you said "${last.slice(0, 80)}". Fatigue today is ${c.fatigue?.today ?? 'unknown'}.`, proposals: lines } }
 }

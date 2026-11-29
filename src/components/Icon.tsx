@@ -29,6 +29,7 @@ const PATHS = {
       <path d="M3 9.5h18M8 2.5v4M16 2.5v4" />
     </>
   ),
+  chat: <path d="M4 5.5h16v10H10l-4.5 4v-4H4z" />,
   list: <path d="M8 6h12M8 12h12M8 18h8M4 6h.01M4 12h.01M4 18h.01" />,
   sliders: (
     <>

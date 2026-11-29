@@ -126,6 +126,11 @@ export function FinishPanel({ sessionKey, session, onDone, guessDuration = true,
         <a className="button" href={href({ name: 'niggles' })}>
           Flag a Niggle
         </a>
+        {finished && session && (
+          <a className="button" href={href({ name: 'debrief', sessionId: session.id })}>
+            Debrief With Coach
+          </a>
+        )}
       </div>
     </section>
   )
