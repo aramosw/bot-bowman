@@ -19,7 +19,7 @@ import {
 import { db } from '../db/db'
 import { sortTemplates } from '../db/templates'
 import type { Block, LayoutEntry, SessionTemplate, Slot, WeekLayouts, WeekPlan, WeekType } from '../db/types'
-import { isMonday, sortBlocks, WEEK_TYPE_LABEL, WEEK_TYPES, weeksOf } from '../lib/blocks'
+import { isMonday, sortBlocks, upcomingMonday, WEEK_TYPE_LABEL, WEEK_TYPES, weeksOf } from '../lib/blocks'
 import { appToday } from '../lib/clock'
 import { confirmAction } from '../lib/confirm'
 import { addDays, dayShort, formatDayMonth, formatRange, mondayOf } from '../lib/dates'
@@ -58,11 +58,11 @@ function BackToPlan() {
   )
 }
 
-/** The first free Monday: this week's, or the one after the last block. */
+/** The first free Monday: the coming one, or the one after the last block. */
 function suggestedStart(blocks: Block[]): string {
-  const thisMonday = mondayOf(appToday())
+  const monday = upcomingMonday(appToday())
   const last = sortBlocks(blocks).at(-1)
-  if (!last || last.endDate < thisMonday) return thisMonday
+  if (!last || last.endDate < monday) return monday
   return addDays(last.endDate, 1)
 }
 

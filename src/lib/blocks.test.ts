@@ -12,6 +12,7 @@ import {
   overlapsBlock,
   previousBlockBefore,
   slotLabel,
+  upcomingMonday,
 } from './blocks'
 
 const b1: Block = { id: 'b1', name: 'Block 1', startDate: '2026-11-30', endDate: '2027-01-31' }
@@ -22,6 +23,8 @@ describe('blocks', () => {
     expect(blockEnd('2026-11-30', 9)).toBe('2027-01-31')
     expect(isMonday('2026-11-30')).toBe(true)
     expect(isMonday('2026-12-01')).toBe(false)
+    expect(upcomingMonday('2026-11-29')).toBe('2026-11-30')
+    expect(upcomingMonday('2026-11-30')).toBe('2026-11-30')
   })
 
   it('finds the block of a date, and the blocks either side of a gap', () => {

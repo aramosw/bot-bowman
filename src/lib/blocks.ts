@@ -60,6 +60,11 @@ export function isMonday(date: IsoDate): boolean {
   return mondayOf(date) === date
 }
 
+/** Today if it's a Monday, otherwise the next Monday: the first day a new block can sensibly start. */
+export function upcomingMonday(today: IsoDate): IsoDate {
+  return isMonday(today) ? today : addDays(mondayOf(today), 7)
+}
+
 /** "08:00", or undefined when the slot has no time. */
 export function slotTime(times: SlotTimes | undefined, slot: Slot): string | undefined {
   const t = times?.[slot]?.trim()
