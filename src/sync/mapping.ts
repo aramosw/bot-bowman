@@ -10,15 +10,20 @@ const b = 'boolean' as const
 
 /** Synced fields per table, besides `id` and `updatedAt`. */
 export const COLUMNS: { [K in SyncedTable]: Partial<Record<keyof SyncedRows[K], ColumnType>> } = {
-  blocks: { name: t, startDate: t, endDate: t },
+  blocks: { name: t, startDate: t, endDate: t, slotTimes: 'json', layouts: 'json' },
   weekPlans: { blockId: t, weekNo: n, startDate: t, type: t, notes: t },
-  sessionTemplates: { code: t, name: t, kind: t },
+  sessionTemplates: { code: t, name: t, kind: t, order: n, archived: b },
   templateExercises: {
     templateId: t, exerciseId: t, order: n, sets: n, repMin: n, repMax: n, targetRir: n, restS: n, notes: t,
   },
   templateSwimSets: {
     templateId: t, order: n, section: t, reps: n, distanceM: n, stroke: t, description: t, restS: n, intervalS: n,
     target: t,
+  },
+  templateTests: {
+    templateId: t, order: n, key: t, label: t, kind: t, attempts: n, distanceM: n, stroke: t, splits: 'json',
+    strokes: 'json', breaths: 'json', udk: 'json', breakout: b, pullout: b, stops: b, frames: b, bodyweight: b,
+    hint: t,
   },
   plannedSessions: {
     weekPlanId: t, templateId: t, date: t, slot: t, status: t, movedToDate: t, overrides: 'json',
@@ -64,6 +69,7 @@ export const REMOTE_TABLE: Record<SyncedTable, string> = {
   sessionTemplates: 'session_templates',
   templateExercises: 'template_exercises',
   templateSwimSets: 'template_swim_sets',
+  templateTests: 'template_tests',
   plannedSessions: 'planned_sessions',
   exercises: 'exercises',
   sessions: 'sessions',

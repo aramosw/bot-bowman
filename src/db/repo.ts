@@ -18,6 +18,7 @@ import type {
   SwimSetLog,
   TemplateExercise,
   TemplateSwimSet,
+  TemplateTest,
   TestResult,
   TestSession,
   WeekPlan,
@@ -29,6 +30,7 @@ export interface SyncedRows {
   sessionTemplates: SessionTemplate
   templateExercises: TemplateExercise
   templateSwimSets: TemplateSwimSet
+  templateTests: TemplateTest
   plannedSessions: PlannedSession
   exercises: Exercise
   sessions: Session
@@ -51,6 +53,7 @@ export const SYNCED_TABLES: SyncedTable[] = [
   'sessionTemplates',
   'templateExercises',
   'templateSwimSets',
+  'templateTests',
   'plannedSessions',
   'exercises',
   'sessions',

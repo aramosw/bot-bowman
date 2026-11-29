@@ -12,10 +12,31 @@ export interface Row {
   updatedAt?: number
 }
 
+/** One session in a week layout: which template goes on which day (Mon = 0) and slot. */
+export interface LayoutEntry {
+  day: number
+  slot: Slot
+  templateId: string
+}
+
+/** Per week type; a deload week without its own layout uses the training (`normal`) one. */
+export type WeekLayouts = Partial<Record<WeekType, LayoutEntry[]>>
+
+/** Clock times ("HH:MM") for the AM and PM slots. Blank: cards show just AM / PM. */
+export interface SlotTimes {
+  am?: string
+  pm?: string
+}
+
+/** A run of weeks the user defines (PLAN-4). Blocks don't overlap; gaps between them are allowed. */
 export interface Block extends Row {
   name: string
+  /** A Monday. */
   startDate: IsoDate
+  /** The last week's Sunday. */
   endDate: IsoDate
+  slotTimes?: SlotTimes
+  layouts?: WeekLayouts
 }
 
 export interface WeekPlan extends Row {
@@ -28,10 +49,51 @@ export interface WeekPlan extends Row {
 }
 
 export interface SessionTemplate extends Row {
-  /** Short code, e.g. LA, S1, T1. */
+  /** Short internal code, e.g. LA, S1, T1; generated for templates the user adds. */
   code: string
   name: string
   kind: SessionKind
+  /** Position in the Plan tab's lists. */
+  order?: number
+  /** Hidden from the Plan tab's lists and the pickers; history and planned sessions keep it. */
+  archived?: boolean
+}
+
+export type TestKind = 'swim' | 'jump' | 'lift'
+
+/**
+ * One test in a test session (PLAN-8). A result's array fields (splits, stroke counts, breaths, UDK)
+ * line up with the labels here.
+ */
+export interface TemplateTest extends Row {
+  templateId: string
+  order: number
+  /** Unique within the template; what `TestResult.testKey` holds. */
+  key: string
+  label: string
+  kind: TestKind
+  /** Rows to enter (e.g. three 15 m reps; otherwise one). */
+  attempts: number
+  distanceM?: number
+  /** free, breast, back, fly, IM… */
+  stroke?: string
+  /** Distances (m) of the cumulative splits. */
+  splits?: number[]
+  /** Lengths with a stroke count, e.g. ['L1', 'L2']. */
+  strokes?: string[]
+  /** Lengths with a breath count. */
+  breaths?: string[]
+  /** Walls with an underwater dolphin kick count, e.g. ['push', 'turn']. */
+  udk?: string[]
+  breakout?: boolean
+  pullout?: boolean
+  stops?: boolean
+  /** Jumps: height in cm, or frames + fps (flight time). */
+  frames?: boolean
+  /** Lifts: bodyweight exercise, load is added kg. */
+  bodyweight?: boolean
+  /** Shown under the label. */
+  hint?: string
 }
 
 export interface TemplateExercise extends Row {
@@ -255,7 +317,7 @@ export interface TestSession extends Row {
 
 /**
  * One test (or one 15 m rep), id `<test session>-<test key>-<attempt>`. Array fields line up
- * with the labels in the test battery (lib/testBattery.ts), `null` where left blank.
+ * with the labels of its test (`TemplateTest`), `null` where left blank.
  */
 export interface TestResult extends Row {
   testSessionId: string

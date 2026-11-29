@@ -14,6 +14,7 @@ import type {
   SwimSetLog,
   TemplateExercise,
   TemplateSwimSet,
+  TemplateTest,
   TestResult,
   TestSession,
   WeekPlan,
@@ -41,6 +42,7 @@ export class BotBowmanDb extends Dexie {
   sessionTemplates!: EntityTable<SessionTemplate, 'id'>
   templateExercises!: EntityTable<TemplateExercise, 'id'>
   templateSwimSets!: EntityTable<TemplateSwimSet, 'id'>
+  templateTests!: EntityTable<TemplateTest, 'id'>
   plannedSessions!: EntityTable<PlannedSession, 'id'>
   exercises!: EntityTable<Exercise, 'id'>
   sessions!: EntityTable<Session, 'id'>
@@ -89,6 +91,9 @@ export class BotBowmanDb extends Dexie {
     this.version(6).stores({
       niggles: 'id, startDate',
       settings: 'id',
+    })
+    this.version(7).stores({
+      templateTests: 'id, templateId',
     })
   }
 }
