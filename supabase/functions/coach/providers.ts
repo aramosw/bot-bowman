@@ -90,23 +90,53 @@ export function geminiBody(req: CompletionRequest) {
   }
 }
 
-export function geminiProvider(apiKey: string): Provider {
+/** HTTP statuses Gemini uses when a model is overloaded or rate limited: worth a retry. */
+const GEMINI_RETRY = [429, 500, 503, 504]
+
+/**
+ * The models to try, in order: the chosen one twice (free-tier models are often briefly overloaded,
+ * "high demand" 503s), then each fallback once.
+ */
+export function geminiAttempts(model: string, fallbacks: string[]): string[] {
+  return [model, model, ...fallbacks.filter((m) => m !== model)]
+}
+
+type Fetch = (url: string, init: RequestInit) => Promise<Response>
+
+export function geminiProvider(
+  apiKey: string,
+  fallbacks: string[] = [],
+  fetchFn: Fetch = fetch,
+  wait = (ms: number) => new Promise<void>((r) => setTimeout(r, ms)),
+): Provider {
+  async function once(req: CompletionRequest, model: string): Promise<{ result?: Completion; retry: boolean }> {
+    let res: Response
+    try {
+      res = await fetchFn(`https://generativelanguage.googleapis.com/v1beta/models/${encodeURIComponent(model)}:generateContent`, {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json', 'x-goog-api-key': apiKey },
+        body: JSON.stringify(geminiBody(req)),
+      })
+    } catch {
+      return { retry: true }
+    }
+    if (GEMINI_RETRY.includes(res.status)) return { retry: true, result: { outcome: 'busy', model, usage: NO_USAGE, detail: `${res.status} ${(await res.text()).slice(0, 200)}` } }
+    if (res.status === 401 || res.status === 403) return { retry: false, result: { outcome: 'auth', model, usage: NO_USAGE } }
+    if (!res.ok) return { retry: false, result: { outcome: 'error', model, usage: NO_USAGE, detail: `${res.status} ${(await res.text()).slice(0, 300)}` } }
+    return { retry: false, result: readGemini(model, (await res.json()) as GeminiResponse) }
+  }
+
   return {
     async complete(req) {
-      let res: Response
-      try {
-        res = await fetch(`https://generativelanguage.googleapis.com/v1beta/models/${encodeURIComponent(req.model)}:generateContent`, {
-          method: 'POST',
-          headers: { 'Content-Type': 'application/json', 'x-goog-api-key': apiKey },
-          body: JSON.stringify(geminiBody(req)),
-        })
-      } catch {
-        return { outcome: 'error', model: req.model, usage: NO_USAGE }
+      let last: Completion = { outcome: 'error', model: req.model, usage: NO_USAGE }
+      const attempts = geminiAttempts(req.model, fallbacks)
+      for (let i = 0; i < attempts.length; i++) {
+        if (i > 0) await wait(i === 1 ? 1500 : 500)
+        const { result, retry } = await once(req, attempts[i])
+        if (result) last = result
+        if (!retry) return last
       }
-      if (res.status === 429) return { outcome: 'busy', model: req.model, usage: NO_USAGE }
-      if (res.status === 401 || res.status === 403) return { outcome: 'auth', model: req.model, usage: NO_USAGE }
-      if (!res.ok) return { outcome: 'error', model: req.model, usage: NO_USAGE, detail: `${res.status} ${(await res.text()).slice(0, 300)}` }
-      return readGemini(req.model, (await res.json()) as GeminiResponse)
+      return last.outcome === 'error' ? last : { ...last, outcome: 'busy' }
     },
   }
 }

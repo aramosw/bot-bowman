@@ -7,7 +7,7 @@
 // SUPABASE_URL and the project's keys are provided by Supabase.
 import { createClient } from 'npm:@supabase/supabase-js@2'
 import { claudeProvider } from './claude.ts'
-import { canSpend, capGbp, costUsd, gbpRate, monthKey, pickModel, type ProviderId } from './cost.ts'
+import { canSpend, capGbp, costUsd, gbpRate, MODELS, monthKey, pickModel, type ProviderId } from './cost.ts'
 import { EFFORT, MODE_TASK, SCHEMA, SYSTEM_PROMPT, type Mode } from './prompt.ts'
 import { geminiProvider, type Provider } from './providers.ts'
 
@@ -53,13 +53,13 @@ function chooseProvider(setting?: string): ProviderId {
 function providerFor(id: ProviderId): Provider | undefined {
   const key = Deno.env.get(id === 'gemini' ? 'GEMINI_API_KEY' : 'ANTHROPIC_API_KEY')
   if (!key) return undefined
-  return id === 'gemini' ? geminiProvider(key) : claudeProvider(key)
+  return id === 'gemini' ? geminiProvider(key, MODELS.gemini) : claudeProvider(key)
 }
 
 const OUTCOME_ERROR = {
   refusal: ['The coach declined this request.', 422],
   max_tokens: ['The coach’s reply was cut off.', 502],
-  busy: ['The coach is busy (rate limit). Try again in a minute.', 429],
+  busy: ['The coach’s model is busy right now (high demand or a rate limit). Try again in a minute or two.', 503],
   auth: ['The coach’s API key was refused.', 502],
   error: ['The coach failed.', 502],
 } as const

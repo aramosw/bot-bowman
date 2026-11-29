@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest'
-import { geminiBody, readGemini, turns } from './providers'
+import { geminiAttempts, geminiBody, geminiProvider, readGemini, turns } from './providers'
 
 const req = {
   model: 'gemini-3.8-flash',
@@ -39,5 +39,28 @@ describe('coach providers', () => {
     expect(readGemini('m', { candidates: [{ finishReason: 'SAFETY' }] }).outcome).toBe('refusal')
     expect(readGemini('m', { promptFeedback: { blockReason: 'OTHER' } }).outcome).toBe('refusal')
     expect(readGemini('m', { candidates: [{ finishReason: 'MAX_TOKENS' }] }).outcome).toBe('max_tokens')
+  })
+
+  it('retries an overloaded model, then falls back', async () => {
+    expect(geminiAttempts('gemini-3.8-flash', ['gemini-3.8-flash', 'gemini-3.5-flash-lite'])).toEqual(['gemini-3.8-flash', 'gemini-3.8-flash', 'gemini-3.5-flash-lite'])
+    const asked: string[] = []
+    const ok = { candidates: [{ content: { parts: [{ text: '{"reply":"Hi"}' }] }, finishReason: 'STOP' }] }
+    const fetchFn = async (url: string) => {
+      asked.push(url.split('/models/')[1].split(':')[0])
+      return asked.length < 3 ? new Response('{"error":{"code":503}}', { status: 503 }) : new Response(JSON.stringify(ok), { status: 200 })
+    }
+    const p = geminiProvider('k', ['gemini-3.8-flash', 'gemini-3.5-flash-lite'], fetchFn, async () => {})
+    const r = await p.complete(req)
+    expect(asked).toEqual(['gemini-3.8-flash', 'gemini-3.8-flash', 'gemini-3.5-flash-lite'])
+    expect(r).toMatchObject({ outcome: 'ok', model: 'gemini-3.5-flash-lite', text: '{"reply":"Hi"}' })
+  })
+
+  it('reports busy when every attempt is overloaded, and stops on other errors', async () => {
+    const busy = geminiProvider('k', ['gemini-3.5-flash-lite'], async () => new Response('busy', { status: 503 }), async () => {})
+    expect((await busy.complete(req)).outcome).toBe('busy')
+    let calls = 0
+    const bad = geminiProvider('k', ['gemini-3.5-flash-lite'], async () => (calls++, new Response('bad', { status: 400 })), async () => {})
+    expect((await bad.complete(req)).outcome).toBe('error')
+    expect(calls).toBe(1)
   })
 })
