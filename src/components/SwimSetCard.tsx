@@ -171,7 +171,7 @@ export function SwimSetCard({ sessionKey, row, number }: { sessionKey: SessionKe
             <button
               className="small-button"
               onClick={async () => {
-                if (await confirmAction('Remove this added block?', { confirmLabel: 'Remove', danger: true })) {
+                if (await confirmAction('Remove this added exercise?', { confirmLabel: 'Remove', danger: true })) {
                   await removeSwimSet(sessionKey, log.id)
                 }
               }}

@@ -56,7 +56,7 @@ export function CalendarScreen({ view = 'week', date }: Props) {
     const t = d.templates[s.templateId]
     if (t?.kind === 'swim') {
       const lines = swimLines(s, d.templateSwimSets).filter((l) => !l.startsWith('+'))
-      details[s.id] = lines.length ? lines.join(' · ') : 'Sets not set yet'
+      details[s.id] = lines.length ? lines.join(' · ') : 'Exercises not set yet'
     } else if (t?.kind === 'test') {
       details[s.id] = testsLine(d.templateTests, t.id)
     } else if (t?.kind === 'gym') {

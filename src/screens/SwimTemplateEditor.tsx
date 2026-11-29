@@ -41,18 +41,18 @@ export function SwimTemplateEditor({ templateId }: { templateId: string }) {
       <h1 className="visually-hidden">{template.name}</h1>
       <EditableTitle label="Session name" value={template.name} onChange={(name) => patch('sessionTemplates', templateId, { name })} />
       <p className="muted">
-        {blocks.length ? `${blocks.length} block${blocks.length === 1 ? '' : 's'} · ≈ ${totalDistance(blocks).toLocaleString('en-GB')} m. ` : ''}
+        {blocks.length ? `${blocks.length} exercise${blocks.length === 1 ? '' : 's'} · ≈ ${totalDistance(blocks).toLocaleString('en-GB')} m. ` : ''}
         Changes apply to every week; change one week from its session.
       </p>
 
-      {blocks.length === 0 && <p className="rest-card">No blocks yet. Add the first one below.</p>}
+      {blocks.length === 0 && <p className="rest-card">No exercises yet. Add the first one below.</p>}
       <ol className="plain-list editor__list">
         {blocks.map((b, i) => (
           <li key={b.id} className="card editor-row">
             <div className="editor-row__head">
               <span className="editor-row__no">{i + 1}</span>
               <label className="block-type">
-                <span className="visually-hidden">Block Type</span>
+                <span className="visually-hidden">Exercise Type</span>
                 <select
                   className="block-type__select"
                   value={blockType(b.section)}
@@ -138,16 +138,16 @@ export function SwimTemplateEditor({ templateId }: { templateId: string }) {
   )
 }
 
-/** "Add a block": pick its type; reps, distance and the rest are filled in on the new block. */
+/** "Add an exercise": pick its type; reps, distance and the rest are filled in on the new one. */
 function AddBlock({ onAdd, hint = 'Pick a type, then fill in the sets' }: { onAdd: (type: SwimBlockType) => void; hint?: string }) {
   return (
     <section className="add-block" aria-labelledby="add-block-heading">
       <p className="add-block__head">
         <Icon name="plus" size={16} />
-        <strong id="add-block-heading">Add a Block</strong>
+        <strong id="add-block-heading">Add an Exercise</strong>
         <span className="muted">{hint}</span>
       </p>
-      <div className="add-block__types" role="group" aria-label="Block type">
+      <div className="add-block__types" role="group" aria-label="Exercise type">
         {BLOCK_TYPES.map((t) => (
           <button key={t} className="small-button" onClick={() => onAdd(t)}>
             {BLOCK_LABEL[t]}

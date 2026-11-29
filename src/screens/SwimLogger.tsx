@@ -48,7 +48,7 @@ export function SwimLogger({ sessionKey }: { sessionKey: SessionKey }) {
 
       {templateEmpty && (
         <p className="muted">
-          No blocks planned.{' '}
+          No exercises planned.{' '}
           {template && (
             <a className="link-button" href={href({ name: 'template', templateId: template.id })}>
               Fill the Template
@@ -88,7 +88,7 @@ export function SwimLogger({ sessionKey }: { sessionKey: SessionKey }) {
   )
 }
 
-/** "Add a block" for something that wasn't planned: pick the type, then what was swum. */
+/** "Add an exercise" for something that wasn't planned: pick the type, then what was swum. */
 function AddSwimBlock({ sessionKey }: { sessionKey: SessionKey }) {
   const [type, setType] = useState<SwimBlockType>()
   const [reps, setReps] = useState<number | undefined>(1)
@@ -106,10 +106,10 @@ function AddSwimBlock({ sessionKey }: { sessionKey: SessionKey }) {
     <section className="add-block" aria-labelledby="add-swim-block">
       <p className="add-block__head">
         <Icon name="plus" size={16} />
-        <strong id="add-swim-block">Add a Block</strong>
+        <strong id="add-swim-block">Add an Exercise</strong>
         <span className="muted">{type ? BLOCK_LABEL[type] : 'pick a type, then what you swam'}</span>
       </p>
-      <div className="add-block__types" role="group" aria-label="Block type">
+      <div className="add-block__types" role="group" aria-label="Exercise type">
         {BLOCK_TYPES.map((t) => (
           <button
             key={t}
@@ -147,7 +147,7 @@ function AddSwimBlock({ sessionKey }: { sessionKey: SessionKey }) {
           <TextInput label="Description" placeholder="Description (optional)" value={description} onChange={setDescription} />
           <div className="button-row">
             <button className="button button--primary" disabled={!reps || !distanceM} onClick={add}>
-              Add Block
+              Add Exercise
             </button>
             <button className="button" onClick={() => setType(undefined)}>
               Cancel
