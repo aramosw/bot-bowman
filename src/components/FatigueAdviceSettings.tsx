@@ -3,6 +3,8 @@ import { setNiggleAdvice, setStrokeCountStrokes, useFatigueSettings } from '../d
 import type { NiggleAdvice } from '../db/types'
 import { STROKES } from '../lib/swimPlan'
 
+const STROKE_NAME: Record<string, string> = { free: 'Free', breast: 'Breast', back: 'Back', fly: 'Fly', IM: 'IM' }
+
 /** Niggle advice per body area and the strokes stroke_count_rise checks (D15; were fixed in code). */
 export function FatigueAdviceSettings() {
   const fs = useFatigueSettings()
@@ -20,7 +22,7 @@ export function FatigueAdviceSettings() {
         <div className="chips" role="group" aria-label="Strokes checked">
           {STROKES.filter((x) => x !== 'choice').map((x) => (
             <button key={x} className={`rpe__button${strokes.includes(x) ? ' rpe__button--on' : ''}`} aria-pressed={strokes.includes(x)} onClick={() => toggle(x)}>
-              {x}
+              {STROKE_NAME[x] ?? x}
             </button>
           ))}
         </div>

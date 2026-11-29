@@ -90,7 +90,7 @@ export const THRESHOLD_GROUPS: Array<{ title: string; fields: ThresholdField[] }
   },
   { title: 'Gym Harder', fields: [{ key: 'gymRirDrop', label: 'Same Load, RIR Lower By', unit: 'RIR' }] },
   {
-    title: 'Stroke Count Rise (Breast Aerobic)',
+    title: 'Stroke Count Rise (Aerobic Blocks)',
     fields: [
       { key: 'strokeCountRise', label: 'Above Rep 1 By', unit: 'SC' },
       { key: 'strokeCountWithinReps', label: 'Within the First … Reps' },
