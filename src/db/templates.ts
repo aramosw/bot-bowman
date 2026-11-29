@@ -1,6 +1,6 @@
 // Session templates and the tests in test sessions, as the user makes them (PLAN-7, PLAN-8).
 import { sortTests } from '../lib/testBattery'
-import { newId } from '../lib/exercises'
+import { newId, randomUuid } from '../lib/exercises'
 import { db } from './db'
 import { save, saveMany, transact } from './repo'
 import type { SessionKind, SessionTemplate, TemplateTest, TestKind } from './types'
@@ -20,7 +20,7 @@ export function sortTemplates(templates: SessionTemplate[]): SessionTemplate[] {
 }
 
 /** A short internal code for a template the user adds (LA, S1, T1 were the seeded ones). */
-const shortCode = (kind: SessionKind) => `${kind[0].toUpperCase()}-${crypto.randomUUID().slice(0, 6)}`
+const shortCode = (kind: SessionKind) => `${kind[0].toUpperCase()}-${randomUuid().slice(0, 6)}`
 
 /** A new, empty template at the end of the Plan tab's list. Returns its id. */
 export async function addTemplate(kind: SessionKind, name = KIND_NEW_NAME[kind]): Promise<string> {
@@ -50,7 +50,7 @@ export async function addTemplateTest(templateId: string, kind: TestKind): Promi
   await transact(['templateTests'], async () => {
     const tests = await db.templateTests.where('templateId').equals(templateId).toArray()
     const order = tests.length ? Math.max(...tests.map((t) => t.order)) + 1 : 0
-    await save('templateTests', { ...NEW_TEST[kind], id, templateId, order, key: `t-${crypto.randomUUID().slice(0, 8)}` })
+    await save('templateTests', { ...NEW_TEST[kind], id, templateId, order, key: `t-${randomUuid().slice(0, 8)}` })
   })
   return id
 }
