@@ -1,0 +1,104 @@
+// Pure helpers for blocks the user defines (PLAN-4–6): weeks, layouts, and which sessions may be replaced.
+import type { Block, LayoutEntry, LoggedState, PlannedSession, Slot, SlotTimes, WeekLayouts, WeekPlan, WeekType } from '../db/types'
+import { addDays, mondayOf, type IsoDate } from './dates'
+
+export const WEEK_TYPES: WeekType[] = ['normal', 'deload', 'test']
+
+export const WEEK_TYPE_LABEL: Record<WeekType, string> = { normal: 'Training', deload: 'Deload', test: 'Test' }
+
+/** The layout used for a week type: a deload without its own layout uses the training one. */
+export function layoutFor(layouts: WeekLayouts | undefined, type: WeekType): LayoutEntry[] {
+  return layouts?.[type] ?? (type === 'deload' ? layouts?.normal : undefined) ?? []
+}
+
+/** The block's last Sunday for a start Monday and a number of weeks. */
+export function blockEnd(startDate: IsoDate, weeks: number): IsoDate {
+  return addDays(startDate, Math.max(1, weeks) * 7 - 1)
+}
+
+/** Planned sessions for one week from a layout, in day and slot order. */
+export function layoutWeek(week: WeekPlan, layout: LayoutEntry[], newId: () => string): PlannedSession[] {
+  const slotRank: Record<Slot, number> = { am: 0, pm: 1 }
+  return [...layout]
+    .filter((e) => e.day >= 0 && e.day <= 6 && e.templateId)
+    .sort((a, b) => a.day - b.day || slotRank[a.slot] - slotRank[b.slot])
+    .map((e) => ({
+      id: newId(),
+      weekPlanId: week.id,
+      templateId: e.templateId,
+      date: addDays(week.startDate, e.day),
+      slot: e.slot,
+      status: 'planned' as const,
+    }))
+}
+
+/**
+ * Touched: logged, skipped, moved, or changed for its week. Re-layouts and block edits never replace it.
+ * `logged` holds the planned session ids that have a logged session or a test session.
+ */
+export function isTouched(planned: PlannedSession, logged: Set<string>): boolean {
+  return (
+    planned.status !== 'planned' ||
+    logged.has(planned.id) ||
+    !!planned.movedFromDate ||
+    Object.keys(planned.overrides ?? {}).length > 0 ||
+    Object.keys(planned.swimOverrides ?? {}).length > 0
+  )
+}
+
+/** Planned session ids with a logged session or a test session. */
+export function loggedPlannedIds(sessions: Array<{ plannedSessionId?: string } & LoggedState>): Set<string> {
+  return new Set(sessions.flatMap((s) => (s.plannedSessionId ? [s.plannedSessionId] : [])))
+}
+
+/** Whether a block from `start` to `end` would overlap another block (ignoring `exceptId`). */
+export function overlapsBlock(blocks: Block[], start: IsoDate, end: IsoDate, exceptId?: string): Block | undefined {
+  return blocks.find((b) => b.id !== exceptId && start <= b.endDate && end >= b.startDate)
+}
+
+export function isMonday(date: IsoDate): boolean {
+  return mondayOf(date) === date
+}
+
+/** "08:00", or undefined when the slot has no time. */
+export function slotTime(times: SlotTimes | undefined, slot: Slot): string | undefined {
+  const t = times?.[slot]?.trim()
+  return t ? t : undefined
+}
+
+/** "AM · 08:00", or "AM" when the block gives no time. */
+export function slotLabel(times: SlotTimes | undefined, slot: Slot): string {
+  const t = slotTime(times, slot)
+  return t ? `${slot.toUpperCase()} · ${t}` : slot.toUpperCase()
+}
+
+export function sortBlocks(blocks: Block[]): Block[] {
+  return [...blocks].sort((a, b) => a.startDate.localeCompare(b.startDate))
+}
+
+/** The block holding `date`, if any. */
+export function blockAt(blocks: Block[], date: IsoDate): Block | undefined {
+  return blocks.find((b) => date >= b.startDate && date <= b.endDate)
+}
+
+/** The first block starting after `date`. */
+export function nextBlockAfter(blocks: Block[], date: IsoDate): Block | undefined {
+  return sortBlocks(blocks).find((b) => b.startDate > date)
+}
+
+/** The last block ending before `date`. */
+export function previousBlockBefore(blocks: Block[], date: IsoDate): Block | undefined {
+  return sortBlocks(blocks)
+    .reverse()
+    .find((b) => b.endDate < date)
+}
+
+/** The block's weeks, in order. */
+export function weeksOf(weeks: WeekPlan[], blockId: string): WeekPlan[] {
+  return weeks.filter((w) => w.blockId === blockId).sort((a, b) => a.startDate.localeCompare(b.startDate))
+}
+
+/** "of N" for a block: its highest week number. */
+export function lastWeekNo(weeks: WeekPlan[], blockId: string): number {
+  return Math.max(0, ...weeksOf(weeks, blockId).map((w) => w.weekNo))
+}

@@ -2,7 +2,7 @@ import { useState } from 'react'
 import { FinishPanel } from '../components/FinishPanel'
 import { BackToCalendar } from '../components/BackToCalendar'
 import { Icon } from '../components/Icon'
-import { SLOT_TIME } from '../components/kinds'
+import { useSlotTimes } from '../hooks/useSlotTimes'
 import { NumberInput, TextInput } from '../components/inputs'
 import { MovePanel } from '../components/MovePanel'
 import { StatusMark } from '../components/StatusMark'
@@ -19,6 +19,7 @@ const DURATION_CHIPS = [60, 75, 90, 105]
 
 /** S4: the swim's blocks in order (SWIM-1), each logged the same way, after the swim in ≤ 90 s. */
 export function SwimLogger({ sessionKey }: { sessionKey: SessionKey }) {
+  const slots = useSlotTimes()
   const log = useSwimLog(sessionKey)
   if (log.loading) return <p className="muted">Loading…</p>
 
@@ -31,7 +32,7 @@ export function SwimLogger({ sessionKey }: { sessionKey: SessionKey }) {
       <BackToCalendar date={sessionKey.date} />
       <header className="logger__head">
         <p className="label logger__kicker">
-          {sessionKey.slot.toUpperCase()} · {SLOT_TIME[sessionKey.slot]} · Swim
+          {slots.label(sessionKey.date, sessionKey.slot)} · Swim
           <StatusMark status={status} />
         </p>
         <h1 className="screen-title">{template?.name ?? 'Swim Session'}</h1>

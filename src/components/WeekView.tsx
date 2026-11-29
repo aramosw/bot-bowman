@@ -5,7 +5,7 @@ import { sessionsByDay } from '../lib/calendar'
 import { dayLong, dayOfMonth, dayShort, formatDayMonth, type IsoDate } from '../lib/dates'
 import { shownStatus } from '../lib/status'
 import { href } from '../routes'
-import { SLOT_TIME } from './kinds'
+import { useSlotTimes } from '../hooks/useSlotTimes'
 import { StatusMark } from './StatusMark'
 
 interface Props {
@@ -27,6 +27,7 @@ interface Props {
  * The day opens the Day view; a session opens its logger.
  */
 export function WeekView({ week, sessions, templates, today, logged, fatigue = [], checks = {}, details = {} }: Props) {
+  const slotTimes = useSlotTimes()
   const days = sessionsByDay(week, sessions)
   const levels = new Map(fatigue.map((f) => [f.date, f]))
 
@@ -64,7 +65,7 @@ export function WeekView({ week, sessions, templates, today, logged, fatigue = [
                       <span className="day-item__meta">
                         <span className={`dot dot--${kind}`} />
                         <span className="day-item__slot">{s.slot.toUpperCase()} </span>
-                        {SLOT_TIME[s.slot]}
+                        {slotTimes.time(s.date, s.slot)}
                       </span>
                       <span className="day-item__name">{t?.name ?? 'Unknown'}</span>
                       {checks[s.id] && (

@@ -2,7 +2,7 @@ import { useLiveQuery } from 'dexie-react-hooks'
 import { AddExerciseButton, ExerciseLogCard } from '../components/ExerciseLogCard'
 import { FinishPanel } from '../components/FinishPanel'
 import { BackToCalendar } from '../components/BackToCalendar'
-import { SLOT_TIME } from '../components/kinds'
+import { useSlotTimes } from '../hooks/useSlotTimes'
 import { MovePanel } from '../components/MovePanel'
 import { StatusMark } from '../components/StatusMark'
 import { db } from '../db/db'
@@ -70,6 +70,7 @@ function LoggerSwitch({ sessionKey, planned }: { sessionKey: SessionKey; planned
 }
 
 function LoggerBody({ sessionKey }: { sessionKey: SessionKey }) {
+  const slots = useSlotTimes()
   const log = useGymLog(sessionKey)
   if (log.loading) return <p className="muted">Loading…</p>
 
@@ -82,7 +83,7 @@ function LoggerBody({ sessionKey }: { sessionKey: SessionKey }) {
       <BackToCalendar date={sessionKey.date} />
       <header className="logger__head">
         <p className="label logger__kicker">
-          {sessionKey.slot.toUpperCase()} · {SLOT_TIME[sessionKey.slot]} · Gym
+          {slots.label(sessionKey.date, sessionKey.slot)} · Gym
           <StatusMark status={status} />
         </p>
         <h1 className="screen-title">{template?.name ?? 'Gym Session'}</h1>

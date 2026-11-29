@@ -3,7 +3,8 @@ import type { LoggedState, PlannedSession, SessionKind, SessionTemplate } from '
 import { shownStatus } from '../lib/status'
 import { href } from '../routes'
 import { Icon } from './Icon'
-import { KIND_ICON, KIND_LABEL, SLOT_TIME } from './kinds'
+import { useSlotTimes } from '../hooks/useSlotTimes'
+import { KIND_ICON, KIND_LABEL } from './kinds'
 import { MovePanel } from './MovePanel'
 import { StatusMark } from './StatusMark'
 
@@ -34,6 +35,7 @@ function splitLine(line: string): [string | undefined, string] {
 }
 
 export function SessionCard({ session, template, lines = [], notes = [], logged }: Props) {
+  const slots = useSlotTimes()
   const kind = template?.kind ?? 'gym'
   const status = shownStatus(session, logged)
   const logLabel = logged
@@ -53,7 +55,7 @@ export function SessionCard({ session, template, lines = [], notes = [], logged 
           <Icon name={KIND_ICON[kind]} />
         </span>
         <span className="label label--ink">
-          {session.slot.toUpperCase()} · {SLOT_TIME[session.slot]} · {KIND_LABEL[kind]}
+          {slots.label(session.date, session.slot)} · {KIND_LABEL[kind]}
         </span>
         <StatusMark status={status} />
       </div>

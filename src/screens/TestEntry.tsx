@@ -2,7 +2,7 @@ import { useLiveQuery } from 'dexie-react-hooks'
 import type { ReactNode } from 'react'
 import { BackToCalendar } from '../components/BackToCalendar'
 import { Icon } from '../components/Icon'
-import { SLOT_TIME } from '../components/kinds'
+import { useSlotTimes } from '../hooks/useSlotTimes'
 import { MovePanel } from '../components/MovePanel'
 import { StatusMark } from '../components/StatusMark'
 import { TextInput } from '../components/inputs'
@@ -23,6 +23,7 @@ import { href, navigate } from '../routes'
 /** S5: the results template (TRAINING_PLAN §7.5) for one test session, saved as it's typed. */
 export function TestEntry({ planned }: { planned: PlannedSession }) {
   const template = useLiveQuery(() => db.sessionTemplates.get(planned.templateId), [planned.templateId], null)
+  const slots = useSlotTimes()
   const week = useTestWeek(planned.weekPlanId)
   const weekPlan = useLiveQuery(() => db.weekPlans.get(planned.weekPlanId), [planned.weekPlanId])
   const sessionDate = week?.sessions.find((s) => s.id === testSessionIdFor(planned.id))?.date ?? planned.date
@@ -55,7 +56,7 @@ export function TestEntry({ planned }: { planned: PlannedSession }) {
       <header className="logger__head">
         <p className="label logger__kicker">
           {weekPlan ? `Test week ${weekPlan.weekNo} · ` : ''}
-          {planned.slot.toUpperCase()} · {SLOT_TIME[planned.slot]}
+          {slots.label(planned.date, planned.slot)}
           {date !== planned.date && ` · done ${dayShort(date)} ${formatDayMonth(date)}`}
           <StatusMark status={planned.status} />
         </p>
