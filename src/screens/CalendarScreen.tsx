@@ -88,6 +88,7 @@ export function CalendarScreen({ view = 'week', date }: Props) {
         views={VIEWS}
         weeks={d.weeks}
         block={d.block}
+        blocks={d.blocks}
         week={d.week}
         position={d.position}
       />

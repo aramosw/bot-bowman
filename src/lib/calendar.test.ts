@@ -125,6 +125,12 @@ describe('resolveWeek', () => {
     expect(resolved?.position).toBe(position)
   })
 
+  it('finds a gap between blocks', () => {
+    const block2 = { id: 'w2-1', blockId: 'b2', weekNo: 1, startDate: '2027-02-15', type: 'normal' as const }
+    expect(resolveWeek([...weekPlans, block2], '2027-02-03')).toMatchObject({ position: 'gap', week: { weekNo: 8 } })
+    expect(resolveWeek([...weekPlans, block2], '2027-02-16')).toMatchObject({ position: 'within', week: { id: 'w2-1' } })
+  })
+
   it('returns undefined with no weeks', () => {
     expect(resolveWeek([], '2026-12-01')).toBeUndefined()
   })
@@ -153,18 +159,19 @@ describe('nextTestWeek and labels', () => {
     const c = nextTestWeek(weekPlans, '2026-11-27')
     expect(c?.week.weekNo).toBe(0)
     expect(c?.daysUntil).toBe(3)
-    expect(countdownLabel(c!)).toBe('Baseline Tests in 3 days')
+    expect(countdownLabel(c!)).toBe('Baseline tests in 3 days')
   })
 
   it('reports the current test week as now', () => {
     const c = nextTestWeek(weekPlans, '2026-12-02')
-    expect(countdownLabel(c!)).toBe('Baseline Tests now')
+    expect(countdownLabel(c!)).toBe('Baseline tests now')
+    expect(countdownLabel({ ...c!, week: { ...c!.week, notes: undefined } })).toBe('Test Week now')
   })
 
   it('counts down to the retest in weeks', () => {
     const c = nextTestWeek(weekPlans, '2026-12-07')
     expect(c?.week.weekNo).toBe(8)
-    expect(countdownLabel(c!)).toBe('Retest Week in 7 weeks')
+    expect(countdownLabel(c!)).toBe('Retest in 7 weeks')
   })
 
   it('has no countdown after the block', () => {
@@ -172,8 +179,9 @@ describe('nextTestWeek and labels', () => {
   })
 
   it('labels weeks by number and type', () => {
-    expect(weekLabel(weekPlans[4])).toBe('Week 4/8 · Deload')
-    expect(weekLabel(weekPlans[0])).toBe('Week 0/8 · Test Week')
-    expect(weekMeta(weekPlans[1])).toBe('Week 1 of 8 · Training')
+    expect(weekLabel(weekPlans[4], 8)).toBe('Week 4/8 · Deload')
+    expect(weekLabel(weekPlans[0], 8)).toBe('Week 0/8 · Test Week')
+    expect(weekMeta(weekPlans[1], 8)).toBe('Week 1 of 8 · Training')
+    expect(weekMeta(weekPlans[1])).toBe('Week 1 · Training')
   })
 })

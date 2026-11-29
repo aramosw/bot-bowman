@@ -7,6 +7,7 @@ import { readinessId } from '../db/readiness'
 import { hasMainValue, testSessionIdFor } from '../db/testing'
 import type { PlannedSession, Readiness, SessionTemplate, TestResult, TestSession } from '../db/types'
 import { useTestWeek } from '../hooks/useTestWeek'
+import { lastWeekNo } from '../lib/blocks'
 import { weekLabel } from '../lib/calendar'
 import { dayShort, formatDayMonth } from '../lib/dates'
 import { formatSwimTime } from '../lib/swimTime'
@@ -17,6 +18,10 @@ import { href } from '../routes'
 /** A test week's results on one page, with the derived metrics (S5, TEST-2). Laptop-friendly. */
 export function TestWeekScreen({ weekPlanId }: { weekPlanId: string }) {
   const week = useLiveQuery(() => db.weekPlans.get(weekPlanId), [weekPlanId], null)
+  const blockWeeks = useLiveQuery(async () => {
+    const w = await db.weekPlans.get(weekPlanId)
+    return w ? db.weekPlans.where('blockId').equals(w.blockId).toArray() : []
+  }, [weekPlanId])
   const planned = useLiveQuery(() => db.plannedSessions.where('weekPlanId').equals(weekPlanId).sortBy('date'), [weekPlanId])
   const templates = useLiveQuery(async () => (await db.sessionTemplates.toArray()).filter((t) => t.kind === 'test'), [])
   const data = useTestWeek(weekPlanId)
@@ -35,7 +40,7 @@ export function TestWeekScreen({ weekPlanId }: { weekPlanId: string }) {
         Week {week.weekNo}
       </a>
       <p className="label">
-        {weekLabel(week)}
+        {weekLabel(week, blockWeeks ? lastWeekNo(blockWeeks, week.blockId) : undefined)}
         {week.notes ? ` · ${week.notes}` : ''}
       </p>
       <h1 className="screen-title">Test Results</h1>

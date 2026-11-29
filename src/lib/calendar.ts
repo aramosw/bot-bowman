@@ -1,4 +1,4 @@
-// Pure calendar queries over the block's weeks and planned sessions.
+// Pure calendar queries over the plan's weeks (from any number of blocks, with gaps) and planned sessions.
 import type { PlannedSession, Slot, WeekPlan } from '../db/types'
 import {
   addDays,
@@ -20,7 +20,7 @@ export interface DateRange {
   end: IsoDate
 }
 
-/** Week 0's Monday to the last week's Sunday. */
+/** The first plan week's Monday to the last one's Sunday, across all blocks. */
 export function blockRange(weeks: WeekPlan[]): DateRange | undefined {
   const sorted = sortWeeks(weeks)
   if (sorted.length === 0) return undefined
@@ -91,7 +91,8 @@ export function monthGrid(month: IsoMonth): IsoDate[][] {
   return rows
 }
 
-export type WeekPosition = 'before' | 'within' | 'after'
+/** Where a date sits against the plan: in a week, before the first, after the last, or between blocks. */
+export type WeekPosition = 'before' | 'within' | 'gap' | 'after'
 
 export interface ResolvedWeek {
   week: WeekPlan
@@ -103,7 +104,7 @@ function sortWeeks(weeks: WeekPlan[]): WeekPlan[] {
   return [...weeks].sort((a, b) => a.startDate.localeCompare(b.startDate))
 }
 
-/** The week containing `date`; before the block → first week, after → last week. */
+/** The week containing `date`; before the plan → first week, after → last week, between blocks → the week before the gap. */
 export function resolveWeek(weeks: WeekPlan[], date: IsoDate): ResolvedWeek | undefined {
   const sorted = sortWeeks(weeks)
   if (sorted.length === 0) return undefined
@@ -112,7 +113,8 @@ export function resolveWeek(weeks: WeekPlan[], date: IsoDate): ResolvedWeek | un
   if (date < first.startDate) return { week: first, position: 'before' }
   if (date > weekEnd(last)) return { week: last, position: 'after' }
   const week = sorted.find((w) => date >= w.startDate && date <= weekEnd(w))
-  return week ? { week, position: 'within' } : undefined
+  if (week) return { week, position: 'within' }
+  return { week: [...sorted].reverse().find((w) => w.startDate < date)!, position: 'gap' }
 }
 
 export function weekEnd(week: WeekPlan): IsoDate {
@@ -158,19 +160,19 @@ export function nextTestWeek(weeks: WeekPlan[], date: IsoDate): TestCountdown | 
 
 const TYPE_LABEL = { normal: 'Training', deload: 'Deload', test: 'Test Week' } as const
 
-/** "Week 3 of 8 · Training" */
-export function weekMeta(week: WeekPlan, totalWeeks = 8): string {
-  return `Week ${week.weekNo} of ${totalWeeks} · ${TYPE_LABEL[week.type]}`
+/** "Week 3 of 8 · Training", where 8 is the block's last week number (DASH-12). */
+export function weekMeta(week: WeekPlan, lastWeekNo?: number): string {
+  return `Week ${week.weekNo}${lastWeekNo === undefined ? '' : ` of ${lastWeekNo}`} · ${TYPE_LABEL[week.type]}`
 }
 
 /** "Week 3/8 · Training" */
-export function weekLabel(week: WeekPlan, totalWeeks = 8): string {
-  return `Week ${week.weekNo}/${totalWeeks} · ${TYPE_LABEL[week.type]}`
+export function weekLabel(week: WeekPlan, lastWeekNo?: number): string {
+  return `Week ${week.weekNo}${lastWeekNo === undefined ? '' : `/${lastWeekNo}`} · ${TYPE_LABEL[week.type]}`
 }
 
-/** "Retest week in 5 weeks" / "in 3 days" / "Test week now" */
+/** "Retest in 5 weeks" / "Test Week in 3 days" / "Baseline tests now": named by the week's note. */
 export function countdownLabel(countdown: TestCountdown): string {
-  const name = countdown.week.weekNo === 0 ? 'Baseline Tests' : 'Retest Week'
+  const name = countdown.week.notes?.trim() || 'Test Week'
   const d = countdown.daysUntil
   if (d === 0) return `${name} now`
   if (d < 14) return `${name} in ${d} day${d === 1 ? '' : 's'}`
