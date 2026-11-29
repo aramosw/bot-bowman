@@ -24,6 +24,7 @@ beforeEach(async () => {
   await db.delete()
   await db.open()
   await seedIfEmpty(db)
+  await db.outbox.clear()
   await saveMany('templateSwimSets', [
     { id: 'tss-wu', templateId: 'tpl-S2', section: 'warmup', order: 0, reps: 1, distanceM: 300, stroke: 'free', description: '' },
     { id: 'tss-kick', templateId: 'tpl-S2', section: 'warmup', order: 1, reps: 4, distanceM: 50, stroke: 'breast', description: 'kick on back' },

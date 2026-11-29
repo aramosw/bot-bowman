@@ -1,5 +1,6 @@
 import { useEffect, useState } from 'react'
 import { db } from '../db/db'
+import { migratePlan } from '../db/planMigration'
 import { seedIfEmpty } from '../db/seed'
 import { fixSeededNames } from '../db/seedFixes'
 
@@ -9,6 +10,7 @@ export function useSeed(): string | undefined {
   useEffect(() => {
     seedIfEmpty(db)
       .then(fixSeededNames)
+      .then(migratePlan)
       .catch((e: unknown) => setError(String(e)))
   }, [])
   return error

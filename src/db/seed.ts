@@ -1,50 +1,26 @@
-// Seed data from TRAINING_PLAN.md: Week 0 baseline tests + block 1 (weeks 1–8).
-// Templates have names only; exercises and swim sets are filled in by the user later.
+// The plan as devices were seeded before 29 Nov 2026 (Week 0 baseline tests + block 1, weeks 1–8),
+// with the ids those devices hold. The app no longer seeds by itself (SPEC D15): this is what
+// db/planMigration.ts upgrades in place, and the fixture most tests start from.
 import { addDays, type IsoDate } from '../lib/dates'
+import { STARTER_LAYOUTS, STARTER_TEMPLATES } from '../lib/starterPlan'
 import type { BotBowmanDb } from './db'
-import type { Block, PlannedSession, SessionTemplate, Slot, WeekPlan, WeekType } from './types'
+import { migratePlan } from './planMigration'
+import type { Block, PlannedSession, SessionTemplate, WeekPlan, WeekType } from './types'
 
 export const SEED_VERSION = '1'
 
-const BLOCK_ID = 'block-1'
+export const LEGACY_BLOCK_ID = 'block-1'
 const WEEK0_START: IsoDate = '2026-11-30'
 
-export const TEMPLATES: SessionTemplate[] = [
-  { id: 'tpl-LA', code: 'LA', name: 'Lower A', kind: 'gym' },
-  { id: 'tpl-LB', code: 'LB', name: 'Lower B', kind: 'gym' },
-  { id: 'tpl-UA', code: 'UA', name: 'Upper A', kind: 'gym' },
-  { id: 'tpl-UB', code: 'UB', name: 'Upper B', kind: 'gym' },
-  { id: 'tpl-S1', code: 'S1', name: 'Swim 1 · Freestyle', kind: 'swim' },
-  { id: 'tpl-S2', code: 'S2', name: 'Swim 2 · Breaststroke', kind: 'swim' },
-  { id: 'tpl-S3', code: 'S3', name: 'Swim 3 · Skills + Speed', kind: 'swim' },
-  { id: 'tpl-T1', code: 'T1', name: 'T1 · Speed Test', kind: 'test' },
-  { id: 'tpl-T2', code: 'T2', name: 'T2 · 100s Test', kind: 'test' },
-  { id: 'tpl-T3', code: 'T3', name: 'T3 · Aerobic Test', kind: 'test' },
-  { id: 'tpl-T4', code: 'T4', name: 'T4 · Gym Tests', kind: 'test' },
-]
+export const legacyTemplateId = (code: string) => `tpl-${code}`
 
-/** [day index (Mon = 0), slot, template code] */
-type WeekLayout = Array<[number, Slot, string]>
-
-const TRAINING_WEEK: WeekLayout = [
-  [0, 'am', 'LA'],
-  [0, 'pm', 'S1'],
-  [2, 'am', 'UA'],
-  [2, 'pm', 'S2'],
-  [3, 'am', 'LB'],
-  [4, 'am', 'UB'],
-  [4, 'pm', 'S3'],
-]
-
-// TRAINING_PLAN §7.2: no lower-body gym until the Saturday gym tests.
-const TEST_WEEK: WeekLayout = [
-  [0, 'pm', 'T1'],
-  [1, 'am', 'UA'],
-  [2, 'pm', 'T2'],
-  [3, 'am', 'UB'],
-  [4, 'pm', 'T3'],
-  [5, 'am', 'T4'],
-]
+/** The seeded templates as they were stored (no order yet). */
+export const TEMPLATES: SessionTemplate[] = STARTER_TEMPLATES.map((t) => ({
+  id: legacyTemplateId(t.code),
+  code: t.code,
+  name: t.name,
+  kind: t.kind,
+}))
 
 function weekType(weekNo: number): WeekType {
   if (weekNo === 0 || weekNo === 8) return 'test'
@@ -72,17 +48,17 @@ export function buildSeed(): SeedData {
   for (let weekNo = 0; weekNo <= 8; weekNo++) {
     const startDate = addDays(WEEK0_START, weekNo * 7)
     const type = weekType(weekNo)
-    const week: WeekPlan = { id: `week-1-${weekNo}`, blockId: BLOCK_ID, weekNo, startDate, type }
+    const week: WeekPlan = { id: `week-1-${weekNo}`, blockId: LEGACY_BLOCK_ID, weekNo, startDate, type }
     if (WEEK_NOTES[weekNo]) week.notes = WEEK_NOTES[weekNo]
     weekPlans.push(week)
 
-    const layout = type === 'test' ? TEST_WEEK : TRAINING_WEEK
+    const layout = (type === 'test' ? STARTER_LAYOUTS.test : STARTER_LAYOUTS.normal) ?? []
     for (const [day, slot, code] of layout) {
       const date = addDays(startDate, day)
       plannedSessions.push({
         id: `ps-${date}-${slot}`,
         weekPlanId: week.id,
-        templateId: `tpl-${code}`,
+        templateId: legacyTemplateId(code),
         date,
         slot,
         status: 'planned',
@@ -92,7 +68,7 @@ export function buildSeed(): SeedData {
 
   const blocks: Block[] = [
     {
-      id: BLOCK_ID,
+      id: LEGACY_BLOCK_ID,
       name: 'Block 1',
       startDate: WEEK0_START,
       endDate: addDays(WEEK0_START, 9 * 7 - 1),
@@ -102,7 +78,7 @@ export function buildSeed(): SeedData {
   return { blocks, weekPlans, sessionTemplates: TEMPLATES, plannedSessions }
 }
 
-/** Loads the seed once. Later edits by the user are never overwritten. */
+/** Writes the old seed once, as devices seeded before hold it, then upgrades it (test fixture). */
 export async function seedIfEmpty(db: BotBowmanDb): Promise<void> {
   await db.transaction(
     'rw',
@@ -118,4 +94,5 @@ export async function seedIfEmpty(db: BotBowmanDb): Promise<void> {
       await db.meta.put({ key: 'seedVersion', value: SEED_VERSION })
     },
   )
+  await migratePlan()
 }

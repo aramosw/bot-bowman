@@ -103,6 +103,20 @@ export async function saveMany<K extends SyncedTable>(
   })
 }
 
+/**
+ * Writes rows keeping their own `updatedAt` (0 when unset) and queues them at that time, so any
+ * real edit made elsewhere wins over them, on the server and on pull. For migrating seeded data.
+ */
+export async function saveKeepingTime<K extends SyncedTable>(name: K, rows: SyncedRows[K][]): Promise<void> {
+  if (rows.length === 0) return
+  await transact([name], async () => {
+    await table(name).bulkPut(rows.map((r) => ({ ...r, updatedAt: r.updatedAt ?? 0 })))
+    await db.outbox.bulkPut(
+      rows.map((r) => ({ key: outboxKey(name, r.id), table: name, id: r.id, at: r.updatedAt ?? 0, deleted: false })),
+    )
+  })
+}
+
 /** Merges `changes` into an existing row. Returns false if the row doesn't exist. */
 export async function patch<K extends SyncedTable>(
   name: K,
