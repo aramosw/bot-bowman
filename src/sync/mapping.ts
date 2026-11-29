@@ -65,7 +65,7 @@ export const COLUMNS: { [K in SyncedTable]: Partial<Record<keyof SyncedRows[K], 
   messages: { conversationId: t, role: t, content: t, proposalIds: 'json', createdAt: n },
   proposals: {
     createdAt: n, trigger: t, batchId: t, conversationId: t, sessionId: t, targetType: t, targetId: t,
-    change: 'json', before: 'json', rationale: t, evidenceIds: 'json', evidenceGrade: t, source: t,
+    change: 'json', before: 'json', diff: t, warnings: 'json', rationale: t, evidenceIds: 'json', evidenceGrade: t, source: t,
     signals: 'json', checkText: t, status: t, decidedAt: n,
   },
   planChanges: { proposalId: t, targetType: t, targetId: t, before: 'json', after: 'json', at: n },

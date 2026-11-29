@@ -442,6 +442,10 @@ export interface Proposal extends Row {
   change: { kind: string } & Record<string, unknown>
   /** The target's values when the line was made, read from local data. */
   before?: unknown
+  /** The readable change line, drawn when the line was made ("Seated row: 3 × 8 → 3 × 8 @ 62 kg"). */
+  diff: string
+  /** Notes from the checks, e.g. an unverified citation that was dropped. */
+  warnings?: string[]
   rationale: string
   evidenceIds?: string[]
   evidenceGrade: EvidenceGrade

@@ -29,6 +29,8 @@ create table public.proposals (
   target_id text,
   change jsonb,
   before jsonb,
+  diff text,
+  warnings jsonb,
   rationale text,
   evidence_ids jsonb,
   evidence_grade text,
