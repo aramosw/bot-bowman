@@ -684,3 +684,16 @@
 .plan__starter {
   margin: 16px 0;
 }
+
+/* Coach settings */
+.coach-settings {
+  display: grid;
+  gap: 12px;
+}
+
+.coach-settings__text {
+  min-height: 6em;
+  resize: vertical;
+  font: inherit;
+  line-height: 1.4;
+}

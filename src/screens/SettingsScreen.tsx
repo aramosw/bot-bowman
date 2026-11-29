@@ -1,6 +1,7 @@
 import { useLiveQuery } from 'dexie-react-hooks'
 import { useMemo } from 'react'
 import { AccountPanel } from '../components/AccountPanel'
+import { CoachSettings } from '../components/CoachSettings'
 import { FatigueAdviceSettings } from '../components/FatigueAdviceSettings'
 import { ThresholdSettings } from '../components/ThresholdSettings'
 import { TextInput } from '../components/inputs'
@@ -30,6 +31,8 @@ export function SettingsScreen({ auth }: { auth: AuthState }) {
       <div className="card">
         <AccountPanel auth={auth} />
       </div>
+      <h2 className="section-title">Coach</h2>
+      <CoachSettings auth={auth} />
       <h2 className="section-title">Fatigue Thresholds</h2>
       <ThresholdSettings />
       <h2 className="section-title">Niggle Advice and Stroke Count</h2>
