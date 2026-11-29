@@ -26,3 +26,32 @@ export function batteryLine(tests: TestDef[]): string {
     .map((t) => (t.attempts > 1 ? `${t.label} ×${t.attempts}` : t.label))
     .join(' · ')
 }
+
+/** "25, 50 75" → [25, 50, 75]: positive numbers, in the order typed. */
+export function parseNumberList(text?: string): number[] {
+  return (text ?? '')
+    .split(/[\s,;]+/)
+    .map(Number)
+    .filter((n) => Number.isFinite(n) && n > 0)
+}
+
+/** "push, turn" → ['push', 'turn']. */
+export function parseLabels(text?: string): string[] {
+  return (text ?? '')
+    .split(',')
+    .map((l) => l.trim())
+    .filter(Boolean)
+}
+
+/** Lengths typed as numbers, "1, 8" → ['L1', 'L8']. */
+export function parseLengths(text?: string): string[] {
+  return parseNumberList(text).map((n) => `L${Math.round(n)}`)
+}
+
+/** ['L1', 'L8'] → "1, 8"; other labels are shown as they are. */
+export function formatLengths(labels?: string[]): string {
+  return (labels ?? []).map((l) => (/^L\d+$/.test(l) ? l.slice(1) : l)).join(', ')
+}
+
+/** An empty list is stored as nothing. */
+export const listOrUndefined = <T,>(list: T[]): T[] | undefined => (list.length ? list : undefined)

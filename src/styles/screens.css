@@ -92,6 +92,38 @@
   }
 }
 
+/* Test session editor: a test's kind tag, and its fields in two columns on the phone */
+.test-editor__kind {
+  flex: none;
+  min-height: 30px;
+  display: inline-flex;
+  align-items: center;
+  padding: 0 10px;
+  border-radius: 8px;
+  background: color-mix(in srgb, var(--test) 11%, transparent);
+  color: var(--test);
+}
+
+.test-editor__grid {
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+}
+
+@media (min-width: 700px) {
+  .test-editor__grid {
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+  }
+}
+
+.test-editor__flags {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px 20px;
+}
+
+.test-editor__flags:empty {
+  display: none;
+}
+
 .add-block {
   display: grid;
   gap: 10px;

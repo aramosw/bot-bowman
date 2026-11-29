@@ -13,8 +13,9 @@ import { formatRest, formatTarget } from '../lib/prescription'
 import { UNIT_LABEL } from '../lib/units'
 import { href } from '../routes'
 import { SwimTemplateEditor } from './SwimTemplateEditor'
+import { TestTemplateEditor } from './TestTemplateEditor'
 
-/** Fill a gym template with exercises and targets (PLAN-2); swim templates have their own editor. */
+/** Fill a gym template with exercises and targets (PLAN-2); swim and test templates have their own editors. */
 export function TemplateEditor({ templateId }: { templateId: string }) {
   const template = useLiveQuery(() => db.sessionTemplates.get(templateId), [templateId], null)
   const items = useLiveQuery(
@@ -27,6 +28,7 @@ export function TemplateEditor({ templateId }: { templateId: string }) {
   if (template === null || !items || !exercises) return <p className="muted">Loading…</p>
   if (!template) return <p className="banner">Template not found.</p>
   if (template.kind === 'swim') return <SwimTemplateEditor templateId={templateId} />
+  if (template.kind === 'test') return <TestTemplateEditor templateId={templateId} />
 
   const byId = Object.fromEntries(exercises.map((e) => [e.id, e]))
 
