@@ -1,5 +1,6 @@
 import { useLiveQuery } from 'dexie-react-hooks'
 import { useState } from 'react'
+import { confirmAction } from '../lib/confirm'
 import { TextInput } from '../components/inputs'
 import { db } from '../db/db'
 import {
@@ -188,7 +189,11 @@ function NiggleList({ niggles, today }: { niggles: Niggle[]; today: IsoDate }) {
               )}
               <button
                 className="button"
-                onClick={() => window.confirm(`Delete the ${n.bodyArea.toLowerCase()} niggle?`) && deleteNiggle(n.id)}
+                onClick={async () => {
+                  if (await confirmAction(`Delete the ${n.bodyArea.toLowerCase()} niggle?`, { confirmLabel: 'Delete', danger: true })) {
+                    await deleteNiggle(n.id)
+                  }
+                }}
               >
                 Delete
               </button>

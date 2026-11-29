@@ -1,4 +1,5 @@
 import { useLiveQuery } from 'dexie-react-hooks'
+import { confirmAction } from '../lib/confirm'
 import { EditableTitle } from '../components/EditableTitle'
 import { Icon } from '../components/Icon'
 import { NumberInput, TextInput, TimeInput } from '../components/inputs'
@@ -24,7 +25,8 @@ export function SwimTemplateEditor({ templateId }: { templateId: string }) {
   const set = (id: string, changes: Partial<TemplateSwimSet>) => patch('templateSwimSets', id, changes)
 
   async function removeBlock(block: TemplateSwimSet) {
-    if (window.confirm(`Remove "${formatSwimSet(block)}" from ${template!.name}? Past logs are kept.`)) {
+    const message = `Remove "${formatSwimSet(block)}" from ${template!.name}? Past logs are kept.`
+    if (await confirmAction(message, { confirmLabel: 'Remove', danger: true })) {
       await remove('templateSwimSets', [block.id])
     }
   }

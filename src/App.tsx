@@ -1,4 +1,5 @@
 import { AppBar } from './components/AppBar'
+import { ConfirmHost } from './components/ConfirmDialog'
 import { useAuth } from './hooks/useAuth'
 import { useSeed } from './hooks/useSeed'
 import { isFocusRoute, useRoute } from './routes'
@@ -59,6 +60,7 @@ export default function App() {
     <main className={`app${isFocusRoute(route) ? '' : ' app--tabs'}`}>
       <AppBar route={route} />
       {seedError ? <p className="banner">Couldn&apos;t load the plan: {seedError}</p> : screen}
+      <ConfirmHost />
     </main>
   )
 }

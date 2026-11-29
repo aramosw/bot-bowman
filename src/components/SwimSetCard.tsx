@@ -1,4 +1,5 @@
 import { useState } from 'react'
+import { confirmAction } from '../lib/confirm'
 import { sectionLogIdFor, type SessionKey } from '../db/logging'
 import { removeSwimSet, saveSwimRep, saveSwimSet, setSwimStatus, SOURCE_OPTIONS } from '../db/swimLogging'
 import type { SwimDetailLevel, SwimRep, SwimSetLog } from '../db/types'
@@ -169,7 +170,11 @@ export function SwimSetCard({ sessionKey, row, number }: { sessionKey: SessionKe
           {!row.set && log && !log.templateSwimSetId && log.id !== sectionLogIdFor(log.sessionId, log.section) && (
             <button
               className="small-button"
-              onClick={() => window.confirm('Remove this added block?') && removeSwimSet(sessionKey, log.id)}
+              onClick={async () => {
+                if (await confirmAction('Remove this added block?', { confirmLabel: 'Remove', danger: true })) {
+                  await removeSwimSet(sessionKey, log.id)
+                }
+              }}
             >
               Remove
             </button>

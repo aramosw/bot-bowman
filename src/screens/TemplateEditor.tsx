@@ -1,5 +1,6 @@
 import { useLiveQuery } from 'dexie-react-hooks'
 import { useState } from 'react'
+import { confirmAction } from '../lib/confirm'
 import { EditableTitle } from '../components/EditableTitle'
 import { ExercisePicker } from '../components/ExercisePicker'
 import { Icon } from '../components/Icon'
@@ -55,7 +56,7 @@ export function TemplateEditor({ templateId }: { templateId: string }) {
 
   async function removeItem(item: TemplateExercise) {
     const name = byId[item.exerciseId]?.name ?? 'this exercise'
-    if (window.confirm(`Remove ${name} from ${template!.name}? Past logs are kept.`)) {
+    if (await confirmAction(`Remove ${name} from ${template!.name}? Past logs are kept.`, { confirmLabel: 'Remove', danger: true })) {
       await remove('templateExercises', [item.id])
     }
   }
