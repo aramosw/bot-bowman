@@ -1,5 +1,6 @@
 import { useState } from 'react'
 import { FinishPanel } from '../components/FinishPanel'
+import { BackToCalendar } from '../components/BackToCalendar'
 import { Icon } from '../components/Icon'
 import { SLOT_TIME } from '../components/kinds'
 import { NumberInput, TextInput } from '../components/inputs'
@@ -10,8 +11,8 @@ import type { SessionKey } from '../db/logging'
 import { addSwimSet, setSwimOverride } from '../db/swimLogging'
 import type { SwimBlockType } from '../db/types'
 import { useSwimLog } from '../hooks/useSwimLog'
-import { dayShort, formatDayMonth } from '../lib/dates'
 import { BLOCK_LABEL, BLOCK_TYPES, blockLabel, formatSwimSet, STROKES } from '../lib/swimPlan'
+import { returnSpot } from '../lib/calendarReturn'
 import { href, navigate } from '../routes'
 
 const DURATION_CHIPS = [60, 75, 90, 105]
@@ -27,10 +28,7 @@ export function SwimLogger({ sessionKey }: { sessionKey: SessionKey }) {
 
   return (
     <section className="logger swim-logger">
-      <a className="back-link label" href={href({ name: 'calendar', view: 'day', date: sessionKey.date })}>
-        <Icon name="chevronLeft" size={16} />
-        {dayShort(sessionKey.date)} {formatDayMonth(sessionKey.date)}
-      </a>
+      <BackToCalendar date={sessionKey.date} />
       <header className="logger__head">
         <p className="label logger__kicker">
           {sessionKey.slot.toUpperCase()} · {SLOT_TIME[sessionKey.slot]} · Swim
@@ -83,7 +81,7 @@ export function SwimLogger({ sessionKey }: { sessionKey: SessionKey }) {
         session={session}
         guessDuration={false}
         durationChips={DURATION_CHIPS}
-        onDone={() => navigate({ name: 'calendar', view: 'day', date: sessionKey.date })}
+        onDone={() => navigate({ name: 'calendar', ...returnSpot(sessionKey.date) })}
       />
     </section>
   )

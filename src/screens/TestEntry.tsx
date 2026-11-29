@@ -1,5 +1,6 @@
 import { useLiveQuery } from 'dexie-react-hooks'
 import type { ReactNode } from 'react'
+import { BackToCalendar } from '../components/BackToCalendar'
 import { Icon } from '../components/Icon'
 import { SLOT_TIME } from '../components/kinds'
 import { MovePanel } from '../components/MovePanel'
@@ -16,6 +17,7 @@ import { dayShort, formatDayMonth } from '../lib/dates'
 import { testsFor } from '../lib/testBattery'
 import { testChecklist } from '../lib/testChecklist'
 import { weekMetrics } from '../lib/testMetrics'
+import { returnSpot } from '../lib/calendarReturn'
 import { href, navigate } from '../routes'
 
 /** S5: the results template (TRAINING_PLAN §7.5) for one test session, saved as it's typed. */
@@ -45,15 +47,12 @@ export function TestEntry({ planned }: { planned: PlannedSession }) {
 
   async function save() {
     await finishTest(planned)
-    navigate({ name: 'calendar', view: 'day', date: planned.date })
+    navigate({ name: 'calendar', ...returnSpot(planned.date) })
   }
 
   return (
     <section className="logger test-entry">
-      <a className="back-link label" href={href({ name: 'calendar', view: 'day', date: planned.date })}>
-        <Icon name="chevronLeft" size={16} />
-        {dayShort(planned.date)} {formatDayMonth(planned.date)}
-      </a>
+      <BackToCalendar date={planned.date} />
       <header className="logger__head">
         <p className="label logger__kicker">
           {weekPlan ? `Test week ${weekPlan.weekNo} · ` : ''}

@@ -1,7 +1,7 @@
 import { useLiveQuery } from 'dexie-react-hooks'
 import { AddExerciseButton, ExerciseLogCard } from '../components/ExerciseLogCard'
 import { FinishPanel } from '../components/FinishPanel'
-import { Icon } from '../components/Icon'
+import { BackToCalendar } from '../components/BackToCalendar'
 import { SLOT_TIME } from '../components/kinds'
 import { MovePanel } from '../components/MovePanel'
 import { StatusMark } from '../components/StatusMark'
@@ -9,8 +9,8 @@ import { db } from '../db/db'
 import { keyForPlanned, type SessionKey } from '../db/logging'
 import type { PlannedSession } from '../db/types'
 import { useGymLog } from '../hooks/useGymLog'
-import { dayShort, formatDayMonth } from '../lib/dates'
 import { hasValues } from '../lib/history'
+import { returnSpot } from '../lib/calendarReturn'
 import { href, navigate } from '../routes'
 import { SwimLogger } from './SwimLogger'
 import { TestEntry } from './TestEntry'
@@ -60,10 +60,7 @@ function LoggerSwitch({ sessionKey, planned }: { sessionKey: SessionKey; planned
   if (kind !== 'gym') {
     return (
       <section className="logger">
-        <a className="back-link label" href={href({ name: 'calendar', view: 'day', date: sessionKey.date })}>
-          <Icon name="chevronLeft" size={16} />
-          {dayShort(sessionKey.date)} {formatDayMonth(sessionKey.date)}
-        </a>
+        <BackToCalendar date={sessionKey.date} />
         <h1 className="screen-title">{template?.name}</h1>
         <p className="banner">Logging for {kind} sessions comes in a later slice.</p>
       </section>
@@ -82,10 +79,7 @@ function LoggerBody({ sessionKey }: { sessionKey: SessionKey }) {
 
   return (
     <section className="logger">
-      <a className="back-link label" href={href({ name: 'calendar', view: 'day', date: sessionKey.date })}>
-        <Icon name="chevronLeft" size={16} />
-        {dayShort(sessionKey.date)} {formatDayMonth(sessionKey.date)}
-      </a>
+      <BackToCalendar date={sessionKey.date} />
       <header className="logger__head">
         <p className="label logger__kicker">
           {sessionKey.slot.toUpperCase()} · {SLOT_TIME[sessionKey.slot]} · Gym
@@ -127,7 +121,7 @@ function LoggerBody({ sessionKey }: { sessionKey: SessionKey }) {
         key={session?.finishedAt ? 'finished' : 'open'}
         sessionKey={sessionKey}
         session={session}
-        onDone={() => navigate({ name: 'calendar', view: 'day', date: sessionKey.date })}
+        onDone={() => navigate({ name: 'calendar', ...returnSpot(sessionKey.date) })}
       />
     </section>
   )

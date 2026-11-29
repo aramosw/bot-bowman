@@ -1,4 +1,4 @@
-import { useRef } from 'react'
+import { useEffect, useRef } from 'react'
 import { CalendarHeader } from '../components/CalendarHeader'
 import { DaySessions } from '../components/DaySessions'
 import { FatiguePanel } from '../components/FatiguePanel'
@@ -14,6 +14,7 @@ import { useMonth } from '../hooks/useMonth'
 import { usePeriodMotion } from '../hooks/usePeriodMotion'
 import { useTestChecklist } from '../hooks/useTestChecklist'
 import { blockRange, clampDate, periodStart, weekDays, type CalendarView } from '../lib/calendar'
+import { rememberCalendar } from '../lib/calendarReturn'
 import { dayShort, formatDayMonth, monthOf, type IsoDate } from '../lib/dates'
 import { prescriptionLines } from '../lib/prescription'
 import { swimLines } from '../lib/swimPlan'
@@ -40,6 +41,8 @@ export function CalendarScreen({ view = 'week', date }: Props) {
   const month = useMonth(shown === 'month' ? monthOf(anchor) : undefined, d.weeks)
   const body = useRef<HTMLDivElement>(null)
   usePeriodMotion(body, shown, periodStart(shown, anchor))
+  // A session opened from here goes back to this view (Day, Week or Month).
+  useEffect(() => rememberCalendar({ view: shown, date: periodStart(shown, anchor) }), [shown, anchor])
 
   if (d.loading || !d.week) return <p className="muted">Loading…</p>
 
