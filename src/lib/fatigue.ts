@@ -4,6 +4,7 @@
 import type {
   Exercise,
   Niggle,
+  NiggleAdvice,
   Readiness,
   Session,
   SetLog,
@@ -14,6 +15,7 @@ import type {
 import { addDays, formatDayMonth, mondayOf, type IsoDate } from './dates'
 import type { FatigueThresholds } from './fatigueThresholds'
 import { lastPerformance } from './history'
+import { adviceFor, DEFAULT_STROKE_COUNT_STROKES } from './niggleAdvice'
 import { blockType } from './swimPlan'
 import { formatSwimTime } from './swimTime'
 
@@ -80,12 +82,9 @@ export const LEVEL_RULE: Record<FatigueLevel, (types: number) => string> = {
   red: () => 'Signals on most of the last week: consider bringing the deload forward. Suggested, not applied.',
 }
 
-/** §7.2 rule 5 / TRAINING_PLAN §8: cut volume only for the area. */
-export function niggleRule(area: string): string | undefined {
-  const a = area.toLowerCase()
-  if (a.includes('knee')) return 'Cut breaststroke kick volume'
-  if (a.includes('shoulder')) return 'Cut pulling / paddles volume'
-  return undefined
+/** §7.2 rule 5 / TRAINING_PLAN §8: cut volume only for the area. Advice comes from settings. */
+export function niggleRule(area: string, advice?: NiggleAdvice[]): string | undefined {
+  return adviceFor(area, advice)
 }
 
 const round1 = (n: number) => Math.round(n * 10) / 10
@@ -106,7 +105,13 @@ export interface FatigueEngine {
   statusOn(date: IsoDate): DayFatigue
 }
 
-export function fatigueEngine(data: FatigueData, th: FatigueThresholds): FatigueEngine {
+export interface FatigueOptions {
+  /** Strokes whose aerobic blocks stroke_count_rise checks (default breaststroke). */
+  strokeCountStrokes?: string[]
+}
+
+export function fatigueEngine(data: FatigueData, th: FatigueThresholds, options: FatigueOptions = {}): FatigueEngine {
+  const scStrokes = (options.strokeCountStrokes ?? DEFAULT_STROKE_COUNT_STROKES).map((x) => x.toLowerCase())
   const exercises = new Map(data.exercises.map((e) => [e.id, e]))
   const templateSets = new Map(data.templateSwimSets.map((s) => [s.id, s]))
   const sessionsByDate = new Map<IsoDate, Session[]>()
@@ -214,8 +219,8 @@ export function fatigueEngine(data: FatigueData, th: FatigueThresholds): Fatigue
     for (const log of swimBySession.get(session.id) ?? []) {
       if (blockType(log.section) !== 'aerobic' || log.detailLevel !== 'per_rep' || log.status === 'skipped') continue
       const tpl = log.templateSwimSetId ? templateSets.get(log.templateSwimSetId) : undefined
-      const breast = tpl ? tpl.stroke === 'breast' : /breast/i.test(log.description)
-      if (!breast) continue
+      const stroke = tpl ? tpl.stroke.toLowerCase() : scStrokes.find((x) => log.description.toLowerCase().includes(x))
+      if (!stroke || !scStrokes.includes(stroke)) continue
       const reps = sortedReps(log.id).filter((r) => r.strokeCount !== undefined)
       const first = reps[0]
       if (!first) continue

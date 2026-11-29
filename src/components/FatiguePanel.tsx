@@ -73,7 +73,7 @@ export function FatiguePanel({ view }: { view: FatigueView }) {
       ) : (
         <ul className="plain-list fatigue__niggles">
           {view.openNiggles.map((n) => {
-            const rule = niggleRule(n.bodyArea)
+            const rule = niggleRule(n.bodyArea, view.settings.niggleAdvice)
             return (
               <li key={n.id}>
                 <strong>{n.bodyArea}</strong> <span className={`severity-tag severity-tag--${n.severity}`}>{n.severity}/3</span>{' '}

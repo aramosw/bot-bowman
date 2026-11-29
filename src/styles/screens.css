@@ -349,6 +349,18 @@
   }
 }
 
+.advice-list {
+  display: grid;
+  gap: 8px;
+}
+
+.advice-row {
+  display: grid;
+  grid-template-columns: minmax(0, 7em) minmax(0, 1fr) auto;
+  gap: 6px;
+  align-items: center;
+}
+
 /* Niggles */
 .niggles {
   max-width: 720px;

@@ -61,6 +61,7 @@ create table public.evidence_items (
 
 alter table public.settings add column coach jsonb;
 alter table public.settings add column niggle_advice jsonb;
+alter table public.settings add column stroke_count_strokes jsonb;
 
 do $$
 declare

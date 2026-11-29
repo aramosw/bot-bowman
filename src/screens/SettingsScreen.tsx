@@ -1,6 +1,7 @@
 import { useLiveQuery } from 'dexie-react-hooks'
 import { useMemo } from 'react'
 import { AccountPanel } from '../components/AccountPanel'
+import { FatigueAdviceSettings } from '../components/FatigueAdviceSettings'
 import { ThresholdSettings } from '../components/ThresholdSettings'
 import { TextInput } from '../components/inputs'
 import { db } from '../db/db'
@@ -31,6 +32,8 @@ export function SettingsScreen({ auth }: { auth: AuthState }) {
       </div>
       <h2 className="section-title">Fatigue Thresholds</h2>
       <ThresholdSettings />
+      <h2 className="section-title">Niggle Advice and Stroke Count</h2>
+      <FatigueAdviceSettings />
       <h2 className="section-title">Exercises</h2>
       <p className="muted">Fatigue-marker jumps feed the Jump Drop signal; main lifts feed the Gym Harder signal.</p>
       {exercises.length === 0 ? (

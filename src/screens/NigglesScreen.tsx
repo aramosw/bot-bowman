@@ -16,6 +16,7 @@ import type { Niggle, NiggleSeverity } from '../db/types'
 import { appToday } from '../lib/clock'
 import { formatDayMonth, type IsoDate } from '../lib/dates'
 import { niggleRule } from '../lib/fatigue'
+import { useFatigueSettings } from '../db/settings'
 import { href } from '../routes'
 import { Icon } from '../components/Icon'
 
@@ -137,10 +138,11 @@ function NiggleForm({ today }: { today: IsoDate }) {
 }
 
 function NiggleList({ niggles, today }: { niggles: Niggle[]; today: IsoDate }) {
+  const settings = useFatigueSettings()
   return (
     <ul className="plain-list">
       {niggles.map((n) => {
-        const rule = niggleRule(n.bodyArea)
+        const rule = niggleRule(n.bodyArea, settings?.niggleAdvice)
         const isOpen = !n.endDate || n.endDate >= today
         return (
           <li key={n.id} className="card niggle-row">

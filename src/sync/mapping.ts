@@ -60,7 +60,7 @@ export const COLUMNS: { [K in SyncedTable]: Partial<Record<keyof SyncedRows[K], 
     frames: n, fps: n, source: t, precision: n, note: t,
   },
   niggles: { bodyArea: t, severity: n, startDate: t, endDate: t, note: t },
-  settings: { thresholds: 'json', coach: 'json', niggleAdvice: 'json' },
+  settings: { thresholds: 'json', coach: 'json', niggleAdvice: 'json', strokeCountStrokes: 'json' },
   conversations: { sessionId: t, kind: t, title: t, createdAt: n },
   messages: { conversationId: t, role: t, content: t, proposalIds: 'json', createdAt: n },
   proposals: {

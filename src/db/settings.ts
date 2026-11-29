@@ -2,8 +2,10 @@
 import { useLiveQuery } from 'dexie-react-hooks'
 import { useMemo } from 'react'
 import { resolveThresholds, type FatigueThresholds, type ThresholdKey } from '../lib/fatigueThresholds'
+import { DEFAULT_NIGGLE_ADVICE, DEFAULT_STROKE_COUNT_STROKES } from '../lib/niggleAdvice'
 import { db } from './db'
 import { save, transact } from './repo'
+import type { NiggleAdvice, Settings } from './types'
 
 export const SETTINGS_ID = 'settings'
 
@@ -33,4 +35,45 @@ export function useThresholds(): { thresholds: FatigueThresholds; stored: Record
     const stored = row?.thresholds ?? {}
     return { thresholds: resolveThresholds(stored), stored }
   }, [row])
+}
+
+/** Merges `changes` into the settings row inside one transaction. */
+export async function updateSettings(changes: Partial<Omit<Settings, 'id' | 'updatedAt'>>): Promise<void> {
+  await transact(['settings'], async () => {
+    const current = await db.settings.get(SETTINGS_ID)
+    await save('settings', { ...current, ...changes, id: SETTINGS_ID })
+  })
+}
+
+/** Niggle advice per area; `undefined` goes back to the defaults. Blank rows are dropped. */
+export async function setNiggleAdvice(advice: NiggleAdvice[] | undefined): Promise<void> {
+  const kept = advice?.filter((a) => a.area.trim() && a.advice.trim()).map((a) => ({ area: a.area.trim(), advice: a.advice.trim() }))
+  await updateSettings({ niggleAdvice: kept })
+}
+
+export async function setStrokeCountStrokes(strokes: string[] | undefined): Promise<void> {
+  await updateSettings({ strokeCountStrokes: strokes })
+}
+
+export interface FatigueSettings {
+  niggleAdvice: NiggleAdvice[]
+  strokeCountStrokes: string[]
+  /** True when the user changed them from the defaults. */
+  customAdvice: boolean
+  customStrokes: boolean
+}
+
+export function resolveFatigueSettings(row?: Settings | null): FatigueSettings {
+  return {
+    niggleAdvice: row?.niggleAdvice ?? DEFAULT_NIGGLE_ADVICE,
+    strokeCountStrokes: row?.strokeCountStrokes ?? DEFAULT_STROKE_COUNT_STROKES,
+    customAdvice: row?.niggleAdvice !== undefined,
+    customStrokes: row?.strokeCountStrokes !== undefined,
+  }
+}
+
+/** Niggle advice and stroke-count strokes in force; undefined while loading. */
+export function useFatigueSettings(): FatigueSettings | undefined {
+  const row = useLiveQuery(async () => (await db.settings.get(SETTINGS_ID)) ?? null, [])
+  return useMemo(() => (row === undefined ? undefined : resolveFatigueSettings(row)), [row])
 }

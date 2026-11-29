@@ -167,6 +167,16 @@ describe('stroke_count_rise', () => {
     expect(quiet([8, 10, 10], { ...tpl, stroke: 'free' })).toEqual([])
   })
 
+  it('checks the strokes chosen in settings', () => {
+    const run = (strokes?: string[], t = tpl) =>
+      fatigueEngine(data({ sessions: [s], swimSetLogs: [log], swimReps: reps(log, [8, 10, 10], 'strokeCount'), templateSwimSets: [t] }), TH, {
+        strokeCountStrokes: strokes,
+      }).signalsOn('2026-12-09')
+    expect(run(['free', 'breast'], { ...tpl, stroke: 'free' }).map((x) => x.type)).toEqual(['stroke_count_rise'])
+    expect(run(['free'])).toEqual([])
+    expect(run(undefined).map((x) => x.type)).toEqual(['stroke_count_rise'])
+  })
+
   it('reads aerobic blocks, and only those', () => {
     const signals = (section: 'aerobic' | 'kick') => {
       const l = swimSet(s, section, { templateSwimSetId: 'tss-1' })
@@ -257,6 +267,12 @@ describe('niggle', () => {
     expect(niggleRule('left knee')).toBe('Cut breaststroke kick volume')
     expect(niggleRule('Shoulder')).toBe('Cut pulling / paddles volume')
     expect(niggleRule('ankle')).toBeUndefined()
+  })
+
+  it('uses the advice from settings', () => {
+    const advice = [{ area: 'Ankle', advice: 'No fins' }, { area: ' ', advice: 'Ignored' }]
+    expect(niggleRule('right ankle', advice)).toBe('No fins')
+    expect(niggleRule('knee', advice)).toBeUndefined()
   })
 })
 

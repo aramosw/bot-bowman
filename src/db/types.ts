@@ -369,6 +369,8 @@ export interface Settings extends Row {
   coach?: CoachSettings
   /** Advice per body area for open niggles (§7.2 rule 5); defaults in lib/niggleAdvice.ts. */
   niggleAdvice?: NiggleAdvice[]
+  /** Strokes whose aerobic blocks stroke_count_rise checks; default breaststroke. */
+  strokeCountStrokes?: string[]
 }
 
 export interface CoachSettings {
