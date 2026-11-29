@@ -4,6 +4,7 @@ import { DaySessions } from '../components/DaySessions'
 import { FatiguePanel } from '../components/FatiguePanel'
 import { LoadPanel } from '../components/LoadPanel'
 import { MonthView } from '../components/MonthView'
+import { NoPlan } from '../components/NoPlan'
 import { ReadinessCard } from '../components/ReadinessCard'
 import { ReadinessPrompt } from '../components/ReadinessPrompt'
 import { TestChecklist } from '../components/TestChecklist'
@@ -47,6 +48,7 @@ export function CalendarScreen({ view = 'week', date }: Props) {
   useEffect(() => rememberCalendar({ view: shown, date: periodStart(shown, anchor) }), [shown, anchor])
 
   if (d.loading) return <p className="muted">Loading…</p>
+  if (d.blocks.length === 0 && Object.keys(d.templates).length === 0) return <NoPlan />
 
   // One line of contents per session for the laptop week grid.
   const details: Record<string, string> = {}

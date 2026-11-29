@@ -640,3 +640,35 @@
   text-align: center;
   cursor: pointer;
 }
+
+/* No plan yet (PLAN-9): blank start or the starter */
+.no-plan {
+  max-width: 860px;
+  margin: 0 auto;
+}
+
+.no-plan__choices {
+  display: grid;
+  gap: 12px;
+  margin: 16px 0;
+}
+
+@media (min-width: 700px) {
+  .no-plan__choices {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+
+.no-plan__choice {
+  display: grid;
+  gap: 10px;
+  align-content: start;
+}
+
+.no-plan__choice p {
+  margin: 0;
+}
+
+.plan__starter {
+  margin: 16px 0;
+}

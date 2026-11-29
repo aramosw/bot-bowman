@@ -3,6 +3,7 @@ import { db } from '../db/db'
 import { addTemplate, sortTemplates } from '../db/templates'
 import type { SessionKind, SessionTemplate } from '../db/types'
 import { Icon, type IconName } from '../components/Icon'
+import { StarterCard } from '../components/NoPlan'
 import { sortBlocks, weeksOf } from '../lib/blocks'
 import { formatRange } from '../lib/dates'
 import { totalDistance } from '../lib/swimPlan'
@@ -66,6 +67,11 @@ export function PlanScreen() {
     <section className="plan">
       <h1 className="screen-title">Plan</h1>
       <p className="muted">Your blocks and sessions. Open one to change it.</p>
+      {blocks.length === 0 && templates.length === 0 && (
+        <div className="plan__starter">
+          <StarterCard />
+        </div>
+      )}
       <section aria-label="Blocks">
         <h2 className="section-title">Blocks</h2>
         {blocks.length === 0 && <p className="muted">No blocks yet. A block is a run of weeks with their sessions.</p>}
