@@ -1,6 +1,7 @@
 /* Plan editors and the other single-purpose screens. */
 .editor {
   max-width: 860px;
+  margin: 0 auto;
 }
 
 .editor__list {
@@ -122,7 +123,12 @@
   gap: 6px;
 }
 
-/* Plan */
+/* Plan: centred, like the editors it opens */
+.plan {
+  max-width: 1100px;
+  margin: 0 auto;
+}
+
 .plan__list {
   margin: 0;
 }
