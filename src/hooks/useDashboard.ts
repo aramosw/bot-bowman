@@ -2,7 +2,7 @@ import { useLiveQuery } from 'dexie-react-hooks'
 import { useMemo } from 'react'
 import { db } from '../db/db'
 import type { Exercise, SessionTemplate } from '../db/types'
-import { nextTestWeek, resolveWeek, weekEnd } from '../lib/calendar'
+import { containsDate, nextTestWeek, resolveWeek, weekAt, weekEnd } from '../lib/calendar'
 import { appToday } from '../lib/clock'
 import { loggedByPlanned } from '../lib/status'
 import { addDays, type IsoDate } from '../lib/dates'
@@ -19,7 +19,8 @@ export function useDashboard(anchor?: IsoDate) {
   const exerciseList = useLiveQuery(() => db.exercises.toArray(), [])
 
   const current = weeks ? resolveWeek(weeks, today) : undefined
-  const week = weeks ? resolveWeek(weeks, anchor ?? today)?.week : undefined
+  // Only the plan week that holds the date: outside the block there is none, and the calendar shows an empty week.
+  const week = weeks ? weekAt(weeks, anchor ?? today) : undefined
 
   const sessions = useLiveQuery(
     () => (week ? db.plannedSessions.where('weekPlanId').equals(week.id).sortBy('date') : []),
@@ -75,7 +76,7 @@ export function useDashboard(anchor?: IsoDate) {
     exercises,
     logged,
     position: current?.position,
-    isCurrentWeek: !!week && week.id === current?.week.id,
+    isCurrentWeek: !!week && containsDate(week, today),
     countdown: weeks ? nextTestWeek(weeks, today) : undefined,
     canPrev: !!week && week.weekNo > minWeek,
     canNext: !!week && week.weekNo < maxWeek,

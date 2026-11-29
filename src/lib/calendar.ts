@@ -27,6 +27,24 @@ export function blockRange(weeks: WeekPlan[]): DateRange | undefined {
   return { start: sorted[0].startDate, end: weekEnd(sorted[sorted.length - 1]) }
 }
 
+/** The block's dates stretched to take in today, so the calendar can show today's (empty) week before or after the block. */
+export function calendarRange(weeks: WeekPlan[], today: IsoDate): DateRange | undefined {
+  const block = blockRange(weeks)
+  if (!block) return undefined
+  return { start: today < block.start ? today : block.start, end: today > block.end ? today : block.end }
+}
+
+/** The plan week containing `date`, if any (no clamping to the block). */
+export function weekAt(weeks: WeekPlan[], date: IsoDate): WeekPlan | undefined {
+  return weeks.find((w) => containsDate(w, date))
+}
+
+/** A stand-in for a week outside the block: the same dates, no planned sessions. */
+export function emptyWeek(date: IsoDate): WeekPlan {
+  const monday = mondayOf(date)
+  return { id: `off-${monday}`, blockId: '', weekNo: 0, startDate: monday, type: 'normal' }
+}
+
 export function clampDate(date: IsoDate, range: DateRange): IsoDate {
   return date < range.start ? range.start : date > range.end ? range.end : date
 }

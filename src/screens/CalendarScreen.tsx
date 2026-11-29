@@ -13,7 +13,7 @@ import { useFatigue } from '../hooks/useFatigue'
 import { useMonth } from '../hooks/useMonth'
 import { usePeriodMotion } from '../hooks/usePeriodMotion'
 import { useTestChecklist } from '../hooks/useTestChecklist'
-import { blockRange, clampDate, periodStart, weekDays, type CalendarView } from '../lib/calendar'
+import { blockRange, calendarRange, clampDate, emptyWeek, periodStart, weekDays, type CalendarView } from '../lib/calendar'
 import { rememberCalendar } from '../lib/calendarReturn'
 import { dayShort, formatDayMonth, monthOf, type IsoDate } from '../lib/dates'
 import { prescriptionLines } from '../lib/prescription'
@@ -33,10 +33,12 @@ interface Props {
 /** The calendar (S1): Day, Week and Month views of the block with shared navigation. Opens on this week. */
 export function CalendarScreen({ view = 'week', date }: Props) {
   const d = useDashboard(date)
-  const range = blockRange(d.weeks)
+  const range = calendarRange(d.weeks, d.today)
   const anchor = range ? clampDate(date ?? d.today, range) : (date ?? d.today)
   const shown = VIEWS.includes(view) ? view : 'week'
-  const fatigue = useFatigue(d.week ? weekDays(d.week) : [], d.today)
+  // Outside the block (e.g. the days before it starts) the week is shown with its real dates and no sessions.
+  const week = d.week ?? emptyWeek(anchor)
+  const fatigue = useFatigue(weekDays(week), d.today)
   const checks = useTestChecklist(d.week, d.sessions, d.templates)
   const month = useMonth(shown === 'month' ? monthOf(anchor) : undefined, d.weeks)
   const body = useRef<HTMLDivElement>(null)
@@ -44,7 +46,7 @@ export function CalendarScreen({ view = 'week', date }: Props) {
   // A session opened from here goes back to this view (Day, Week or Month).
   useEffect(() => rememberCalendar({ view: shown, date: periodStart(shown, anchor) }), [shown, anchor])
 
-  if (d.loading || !d.week) return <p className="muted">Loading…</p>
+  if (d.loading) return <p className="muted">Loading…</p>
 
   // One line of contents per session for the laptop week grid.
   const details: Record<string, string> = {}
@@ -65,7 +67,7 @@ export function CalendarScreen({ view = 'week', date }: Props) {
   const panels = (
     <>
       {fatigue && <FatiguePanel view={fatigue} />}
-      <LoadPanel weekStart={d.week.startDate} today={d.today} isCurrentWeek={d.isCurrentWeek} />
+      <LoadPanel weekStart={week.startDate} today={d.today} isCurrentWeek={d.isCurrentWeek} />
     </>
   )
 
@@ -120,7 +122,7 @@ export function CalendarScreen({ view = 'week', date }: Props) {
               today={d.today}
               rows={month.rows}
               weeks={d.weeks}
-              range={range}
+              range={blockRange(d.weeks)}
               byDate={month.byDate}
               templates={d.templates}
               logged={month.logged}
@@ -132,7 +134,7 @@ export function CalendarScreen({ view = 'week', date }: Props) {
         {shown === 'week' && (
           <div className="cal-layout">
             <div className="cal-layout__main">
-              {d.week.type === 'test' && checks && (
+              {d.week?.type === 'test' && checks && (
                 <TestChecklist weekPlanId={d.week.id} sessions={d.sessions} templates={d.templates} checks={checks} logged={d.logged} />
               )}
               {d.isCurrentWeek && d.position === 'within' && (
@@ -148,7 +150,7 @@ export function CalendarScreen({ view = 'week', date }: Props) {
                 />
               )}
               <WeekView
-                week={d.week}
+                week={week}
                 sessions={d.sessions}
                 templates={d.templates}
                 today={d.today}

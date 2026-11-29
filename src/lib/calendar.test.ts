@@ -2,14 +2,17 @@ import { describe, expect, it } from 'vitest'
 import { buildSeed } from '../db/seed'
 import {
   blockRange,
+  calendarRange,
   canStep,
   countdownLabel,
+  emptyWeek,
   monthGrid,
   nextTestWeek,
   resolveWeek,
   sessionsByDay,
   stepPeriod,
   switchView,
+  weekAt,
   weekDays,
   weekLabel,
   weekMeta,
@@ -21,6 +24,28 @@ const range = blockRange(weekPlans)!
 describe('blockRange', () => {
   it('runs from Week 0 Monday to Week 8 Sunday', () => {
     expect(range).toEqual({ start: '2026-11-30', end: '2027-01-31' })
+  })
+})
+
+describe('before or after the block', () => {
+  it('stretches the calendar to take in today', () => {
+    expect(calendarRange(weekPlans, '2026-11-29')).toEqual({ start: '2026-11-29', end: '2027-01-31' })
+    expect(calendarRange(weekPlans, '2027-02-10')).toEqual({ start: '2026-11-30', end: '2027-02-10' })
+    expect(calendarRange(weekPlans, '2026-12-09')).toEqual(range)
+  })
+
+  it('finds no plan week outside the block, and an empty one stands in', () => {
+    expect(weekAt(weekPlans, '2026-11-29')).toBeUndefined()
+    expect(weekAt(weekPlans, '2026-11-30')?.weekNo).toBe(0)
+    const off = emptyWeek('2026-11-29')
+    expect(off.startDate).toBe('2026-11-23')
+    expect(sessionsByDay(off, plannedSessions)['2026-11-29']).toEqual({})
+  })
+
+  it('lets today’s week step forward into the block but no further back', () => {
+    const stretched = calendarRange(weekPlans, '2026-11-29')!
+    expect(canStep('week', '2026-11-23', 1, stretched)).toBe(true)
+    expect(canStep('week', '2026-11-23', -1, stretched)).toBe(false)
   })
 })
 

@@ -1,8 +1,8 @@
 import type { Block, WeekPlan } from '../db/types'
 import {
   blockRange,
+  calendarRange,
   canStep,
-  clampDate,
   countdownLabel,
   nextTestWeek,
   periodEnd,
@@ -51,12 +51,12 @@ const link = (view: CalendarView, date: IsoDate) => href({ name: 'calendar', vie
 
 /** Shared navigation for the Day, Week and Month views: switch, step arrows, Today, title. */
 export function CalendarHeader({ view, date, today, views, weeks, block, week, position }: Props) {
-  const range = blockRange(weeks)
+  // The block, stretched to take in today: before the block you can still see today's (empty) week.
+  const range = calendarRange(weeks, today)
+  const planRange = blockRange(weeks)
   const step = (delta: number) =>
     range && canStep(view, date, delta, range) ? link(view, stepPeriod(view, date, delta)) : undefined
-  // Before or after the block, "today" means the block's first or last day.
-  const todayInBlock = range ? clampDate(today, range) : today
-  const showsToday = todayInBlock >= periodStart(view, date) && todayInBlock <= periodEnd(view, date)
+  const showsToday = today >= periodStart(view, date) && today <= periodEnd(view, date)
   const countdown = nextTestWeek(weeks, today)
 
   let kicker: string
@@ -66,9 +66,14 @@ export function CalendarHeader({ view, date, today, views, weeks, block, week, p
     kicker = `${dayLong(date)}${date === today ? ' · Today' : ''}`
     title = formatDayMonthLong(date)
     if (yearOf(date) !== yearOf(today)) sub = String(yearOf(date))
+  } else if (view === 'week' && week) {
+    kicker = [block?.name, formatRange(week.startDate, weekEnd(week)), week.notes].filter(Boolean).join(' · ')
+    title = `Week ${week.weekNo}`
   } else if (view === 'week') {
-    kicker = [block?.name, week && formatRange(week.startDate, weekEnd(week)), week?.notes].filter(Boolean).join(' · ')
-    title = `Week ${week?.weekNo ?? ''}`
+    // A week outside the block: its dates, and which side of the block it's on.
+    kicker = formatRange(periodStart('week', date), periodEnd('week', date))
+    const before = !planRange || date < planRange.start
+    title = block ? `${before ? 'Before' : 'After'} ${block.name}` : 'No Plan'
   } else {
     const inMonth = weeks.filter((w) => monthOf(w.startDate) === monthOf(date) || monthOf(weekEnd(w)) === monthOf(date))
     const lo = Math.min(...inMonth.map((w) => w.weekNo))
@@ -99,7 +104,7 @@ export function CalendarHeader({ view, date, today, views, weeks, block, week, p
         )}
         <span className="cal-head__steps">
           {!showsToday && (
-            <a className="button cal-head__today" href={link(view, todayInBlock)}>
+            <a className="button cal-head__today" href={link(view, today)}>
               Today
             </a>
           )}
@@ -110,7 +115,7 @@ export function CalendarHeader({ view, date, today, views, weeks, block, week, p
 
       {position === 'before' && block && (
         <p className="banner cal-head__banner">
-          Baseline tests start {dayShort(block.startDate)} {formatDayMonth(block.startDate)}
+          {block.name} starts {dayShort(block.startDate)} {formatDayMonth(block.startDate)}
         </p>
       )}
       {position === 'after' && block && <p className="banner cal-head__banner">{block.name} complete</p>}
