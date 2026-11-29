@@ -12,6 +12,7 @@ import { newId } from '../lib/exercises'
 import { formatRest, formatTarget } from '../lib/prescription'
 import { UNIT_LABEL } from '../lib/units'
 import { href } from '../routes'
+import { ArchiveTemplate } from './ArchiveTemplate'
 import { SwimTemplateEditor } from './SwimTemplateEditor'
 import { TestTemplateEditor } from './TestTemplateEditor'
 
@@ -149,6 +150,7 @@ export function TemplateEditor({ templateId }: { templateId: string }) {
           Add Exercise
         </button>
       )}
+      <ArchiveTemplate template={template} />
     </section>
   )
 }

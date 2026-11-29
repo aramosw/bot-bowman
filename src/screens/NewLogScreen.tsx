@@ -1,6 +1,7 @@
 import { useLiveQuery } from 'dexie-react-hooks'
 import { useState } from 'react'
 import { db } from '../db/db'
+import { sortTemplates } from '../db/templates'
 import { ensureSession } from '../db/logging'
 import type { Slot } from '../db/types'
 import { appToday } from '../lib/clock'
@@ -9,16 +10,12 @@ import { newId } from '../lib/exercises'
 import { href, navigate } from '../routes'
 import { Icon } from '../components/Icon'
 
-const GYM_CODES = ['LA', 'UA', 'LB', 'UB']
-const SWIM_CODES = ['S1', 'S2', 'S3']
-const CODES = [...GYM_CODES, ...SWIM_CODES]
-
 /** Log a gym or swim session that isn't on the plan (another day, an extra session, or a past one). */
 export function NewLogScreen() {
   const [date, setDate] = useState(appToday())
   const [slot, setSlot] = useState<Slot>('am')
   const [templateId, setTemplateId] = useState('')
-  const templates = useLiveQuery(() => db.sessionTemplates.where('code').anyOf(CODES).toArray(), [])
+  const templates = useLiveQuery(() => db.sessionTemplates.toArray(), [])
   const planned = useLiveQuery(
     () => db.plannedSessions.where('date').equals(date).toArray(),
     [date],
@@ -26,9 +23,10 @@ export function NewLogScreen() {
   const recent = useLiveQuery(() => db.sessions.orderBy('date').reverse().limit(15).toArray(), [])
   if (!templates || !planned || !recent) return <p className="muted">Loading…</p>
 
-  const sorted = [...templates].sort((a, b) => CODES.indexOf(a.code) - CODES.indexOf(b.code))
+  // Gym and swim templates the user hasn't archived (PLAN-7).
+  const sorted = sortTemplates(templates.filter((t) => (t.kind === 'gym' || t.kind === 'swim') && !t.archived))
   const name = (id?: string) => templates.find((t) => t.id === id)?.name
-  const plannedHere = planned.filter((p) => CODES.some((c) => p.templateId === `tpl-${c}`))
+  const plannedHere = planned.filter((p) => templates.some((t) => t.id === p.templateId && (t.kind === 'gym' || t.kind === 'swim')))
 
   async function start() {
     const sessionId = newId('s')

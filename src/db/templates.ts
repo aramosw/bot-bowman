@@ -12,6 +12,13 @@ export const KIND_NEW_NAME: Record<SessionKind, string> = {
   mobility: 'New Mobility Session',
 }
 
+/** In the user's order; templates without one (none since the migration) go last, by name. */
+export function sortTemplates(templates: SessionTemplate[]): SessionTemplate[] {
+  return [...templates].sort(
+    (a, b) => (a.order ?? Infinity) - (b.order ?? Infinity) || a.name.localeCompare(b.name, 'en-GB'),
+  )
+}
+
 /** A short internal code for a template the user adds (LA, S1, T1 were the seeded ones). */
 const shortCode = (kind: SessionKind) => `${kind[0].toUpperCase()}-${crypto.randomUUID().slice(0, 6)}`
 

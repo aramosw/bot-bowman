@@ -17,6 +17,7 @@ import {
   sortTests,
 } from '../lib/testBattery'
 import { href } from '../routes'
+import { ArchiveTemplate } from './ArchiveTemplate'
 
 const KIND_LABEL: Record<TestKind, string> = { swim: 'Swim', jump: 'Jump', lift: 'Lift' }
 const KINDS = Object.keys(KIND_LABEL) as TestKind[]
@@ -83,6 +84,7 @@ export function TestTemplateEditor({ templateId }: { templateId: string }) {
         </div>
       </section>
 
+      <ArchiveTemplate template={template} />
     </section>
   )
 }

@@ -9,6 +9,7 @@ import { addTemplateBlock, moveTemplateBlock } from '../db/swimLogging'
 import type { SwimBlockType, TemplateSwimSet } from '../db/types'
 import { BLOCK_LABEL, BLOCK_TYPES, blockType, formatSwimSet, orderBlocks, STROKES, totalDistance } from '../lib/swimPlan'
 import { href } from '../routes'
+import { ArchiveTemplate } from './ArchiveTemplate'
 
 /**
  * Fill a swim template with blocks (PLAN-2): any number, in any order, each with a type. Changes
@@ -132,6 +133,7 @@ export function SwimTemplateEditor({ templateId }: { templateId: string }) {
       </ol>
 
       <AddBlock onAdd={(type) => addTemplateBlock(templateId, type)} />
+      <ArchiveTemplate template={template} />
     </section>
   )
 }
