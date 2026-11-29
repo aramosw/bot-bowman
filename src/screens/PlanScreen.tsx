@@ -35,8 +35,8 @@ export function PlanScreen() {
     if (t.kind === 'swim') {
       const list = swimSets!.filter((s) => s.templateId === t.id)
       return list.length === 0
-        ? 'No blocks yet'
-        : `${list.length} block${list.length === 1 ? '' : 's'} · ≈ ${totalDistance(list).toLocaleString('en-GB')} m`
+        ? 'No exercises yet'
+        : `${list.length} exercise${list.length === 1 ? '' : 's'} · ≈ ${totalDistance(list).toLocaleString('en-GB')} m`
     }
     if (t.kind === 'test') return batteryLine(testsOf(tests!, t.id)) || 'No tests yet'
     const list = items!.filter((i) => i.templateId === t.id).sort((a, b) => a.order - b.order)
@@ -78,7 +78,7 @@ export function PlanScreen() {
         <ul className="plain-list plan__list">
           {sortBlocks(blocks).map((b) => {
             const list = weeksOf(weeks, b.id)
-            const special = list.filter((w) => w.type !== 'normal').map((w) => `${w.type === 'test' ? 'test' : 'deload'} week ${w.weekNo}`)
+            const special = list.filter((w) => w.type !== 'normal').map((w) => `${w.type === 'test' ? 'Test' : 'Deload'} Week ${w.weekNo}`)
             return (
               <li key={b.id}>
                 <a className="card plan-card" href={href({ name: 'block', blockId: b.id })}>
