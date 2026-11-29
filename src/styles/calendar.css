@@ -51,6 +51,25 @@ a.segmented__button {
   margin: 0;
 }
 
+/* Narrow phones: the view switch, Today and both arrows must fit one row (375 px overflowed by 16 px). */
+@media (max-width: 420px) {
+  .cal-head__controls {
+    gap: 6px;
+  }
+
+  .cal-head__controls a.segmented__button {
+    padding: 0 10px;
+  }
+
+  .cal-head__steps {
+    gap: 4px;
+  }
+
+  .cal-head__today {
+    padding: 0 10px;
+  }
+}
+
 .cal-head__title {
   display: flex;
   flex-direction: column;
