@@ -13,6 +13,8 @@ export type Route =
   | { name: 'readiness' }
   | { name: 'plan' }
   | { name: 'template'; templateId: string }
+  /** A block's editor; `new` creates one. */
+  | { name: 'block'; blockId: string }
   | { name: 'tests'; weekPlanId: string }
   | { name: 'settings' }
   | { name: 'niggles' }
@@ -38,6 +40,8 @@ export function parseHash(hash: string): Route {
       return second ? { name: 'template', templateId: second } : { name: 'plan' }
     case 'tests':
       return second ? { name: 'tests', weekPlanId: second } : { name: 'home' }
+    case 'block':
+      return second ? { name: 'block', blockId: second } : { name: 'plan' }
     case 'settings':
       return { name: 'settings' }
     case 'niggles':
@@ -71,6 +75,8 @@ export function href(route: Route): string {
       return `#/plan/${encodeURIComponent(route.templateId)}`
     case 'tests':
       return `#/tests/${encodeURIComponent(route.weekPlanId)}`
+    case 'block':
+      return `#/block/${encodeURIComponent(route.blockId)}`
     default:
       return `#/${route.name}`
   }

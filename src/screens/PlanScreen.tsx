@@ -3,6 +3,8 @@ import { db } from '../db/db'
 import { addTemplate, sortTemplates } from '../db/templates'
 import type { SessionKind, SessionTemplate } from '../db/types'
 import { Icon, type IconName } from '../components/Icon'
+import { sortBlocks, weeksOf } from '../lib/blocks'
+import { formatRange } from '../lib/dates'
 import { totalDistance } from '../lib/swimPlan'
 import { batteryLine, testsOf } from '../lib/testBattery'
 import { href, navigate } from '../routes'
@@ -13,14 +15,16 @@ const SECTIONS: Array<{ kind: SessionKind; title: string; add: string; icon: Ico
   { kind: 'test', title: 'Tests', add: 'Add Test Session', icon: 'stopwatch' },
 ]
 
-/** The user's session templates by kind (PLAN-7); each opens in its editor (PLAN-2, PLAN-8). */
+/** The user's blocks (PLAN-4) and session templates by kind (PLAN-7); each opens in its editor. */
 export function PlanScreen() {
   const templates = useLiveQuery(() => db.sessionTemplates.toArray(), [])
   const items = useLiveQuery(() => db.templateExercises.toArray(), [])
   const exercises = useLiveQuery(() => db.exercises.toArray(), [])
   const swimSets = useLiveQuery(() => db.templateSwimSets.toArray(), [])
   const tests = useLiveQuery(() => db.templateTests.toArray(), [])
-  if (!templates || !items || !exercises || !swimSets || !tests) return <p className="muted">Loading…</p>
+  const blocks = useLiveQuery(() => db.blocks.toArray(), [])
+  const weeks = useLiveQuery(() => db.weekPlans.toArray(), [])
+  if (!templates || !items || !exercises || !swimSets || !tests || !blocks || !weeks) return <p className="muted">Loading…</p>
 
   const names = Object.fromEntries(exercises.map((e) => [e.id, e.name]))
   const sorted = sortTemplates(templates)
@@ -61,7 +65,38 @@ export function PlanScreen() {
   return (
     <section className="plan">
       <h1 className="screen-title">Plan</h1>
-      <p className="muted">Open a session to rename it or change what&apos;s in it.</p>
+      <p className="muted">Your blocks and sessions. Open one to change it.</p>
+      <section aria-label="Blocks">
+        <h2 className="section-title">Blocks</h2>
+        {blocks.length === 0 && <p className="muted">No blocks yet. A block is a run of weeks with their sessions.</p>}
+        <ul className="plain-list plan__list">
+          {sortBlocks(blocks).map((b) => {
+            const list = weeksOf(weeks, b.id)
+            const special = list.filter((w) => w.type !== 'normal').map((w) => `${w.type === 'test' ? 'test' : 'deload'} week ${w.weekNo}`)
+            return (
+              <li key={b.id}>
+                <a className="card plan-card" href={href({ name: 'block', blockId: b.id })}>
+                  <span className="kind-tile kind-tile--block">
+                    <Icon name="calendar" />
+                  </span>
+                  <span className="plan-card__text">
+                    <strong className="display">{b.name}</strong>
+                    <span className="muted">
+                      {formatRange(b.startDate, b.endDate)} · {list.length} week{list.length === 1 ? '' : 's'}
+                      {special.length ? ` · ${special.join(', ')}` : ''}
+                    </span>
+                  </span>
+                  <Icon name="chevronRight" size={18} />
+                </a>
+              </li>
+            )
+          })}
+        </ul>
+        <button className="button plan__add" onClick={() => navigate({ name: 'block', blockId: 'new' })}>
+          <Icon name="plus" size={16} />
+          Add Block
+        </button>
+      </section>
       {SECTIONS.map(({ kind, title, add: addLabel, icon }) => (
         <section key={kind} aria-label={title}>
           <h2 className="section-title">{title}</h2>

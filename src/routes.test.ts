@@ -13,6 +13,8 @@ describe('routes', () => {
     ['#/readiness', { name: 'readiness' }],
     ['#/tests/week-1-0', { name: 'tests', weekPlanId: 'week-1-0' }],
     ['#/tests', { name: 'home' }],
+    ['#/block/new', { name: 'block', blockId: 'new' }],
+    ['#/block', { name: 'plan' }],
     ['#/niggles', { name: 'niggles' }],
     ['#/nowhere', { name: 'home' }],
     ['#/day/2026-12-09', { name: 'calendar', view: 'day', date: '2026-12-09' }],

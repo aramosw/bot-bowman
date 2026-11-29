@@ -1,0 +1,400 @@
+import { useLiveQuery } from 'dexie-react-hooks'
+import { useState } from 'react'
+import { EditableTitle } from '../components/EditableTitle'
+import { Icon } from '../components/Icon'
+import { NumberInput, TextInput } from '../components/inputs'
+import {
+  addWeek,
+  createBlock,
+  deleteBlock,
+  moveBlockStart,
+  PlanError,
+  relayoutWeeksNotStarted,
+  removeLastWeek,
+  setWeekNote,
+  setWeekType,
+  updateBlock,
+  weeksNotStarted,
+} from '../db/blocks'
+import { db } from '../db/db'
+import { sortTemplates } from '../db/templates'
+import type { Block, LayoutEntry, SessionTemplate, Slot, WeekLayouts, WeekPlan, WeekType } from '../db/types'
+import { isMonday, sortBlocks, WEEK_TYPE_LABEL, WEEK_TYPES, weeksOf } from '../lib/blocks'
+import { appToday } from '../lib/clock'
+import { confirmAction } from '../lib/confirm'
+import { addDays, dayShort, formatDayMonth, formatRange, mondayOf } from '../lib/dates'
+import { href, navigate } from '../routes'
+
+const DAYS = ['Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat', 'Sun']
+const SLOTS: Slot[] = ['am', 'pm']
+
+/** Runs a plan change, turning a refusal into a message for the screen. */
+function useRunner(): [string | undefined, (fn: () => Promise<unknown>) => Promise<void>] {
+  const [error, setError] = useState<string>()
+  async function run(fn: () => Promise<unknown>) {
+    setError(undefined)
+    try {
+      await fn()
+    } catch (e) {
+      if (e instanceof PlanError) setError(e.message)
+      else throw e
+    }
+  }
+  return [error, run]
+}
+
+/** A block's editor (PLAN-4–6): name, dates, AM / PM times, weeks and their types, and week layouts. */
+export function BlockEditor({ blockId }: { blockId: string }) {
+  if (blockId === 'new') return <NewBlock />
+  return <EditBlock blockId={blockId} />
+}
+
+function BackToPlan() {
+  return (
+    <a className="back-link label" href={href({ name: 'plan' })}>
+      <Icon name="chevronLeft" size={16} />
+      Plan
+    </a>
+  )
+}
+
+/** The first free Monday: this week's, or the one after the last block. */
+function suggestedStart(blocks: Block[]): string {
+  const thisMonday = mondayOf(appToday())
+  const last = sortBlocks(blocks).at(-1)
+  if (!last || last.endDate < thisMonday) return thisMonday
+  return addDays(last.endDate, 1)
+}
+
+function NewBlock() {
+  const blocks = useLiveQuery(() => db.blocks.toArray(), [])
+  if (!blocks) return <p className="muted">Loading…</p>
+  return <NewBlockForm blocks={sortBlocks(blocks)} />
+}
+
+function NewBlockForm({ blocks }: { blocks: Block[] }) {
+  const [name, setName] = useState(`Block ${blocks.length + 1}`)
+  const [startDate, setStartDate] = useState(suggestedStart(blocks))
+  const [weeks, setWeeks] = useState<number | undefined>(8)
+  const [firstWeekNo, setFirstWeekNo] = useState(1)
+  const [copyFrom, setCopyFrom] = useState(blocks.at(-1)?.id ?? '')
+  const [error, run] = useRunner()
+
+  async function create() {
+    const source = blocks.find((b) => b.id === copyFrom)
+    await run(async () => {
+      const id = await createBlock({
+        name,
+        startDate,
+        weeks: weeks ?? 1,
+        firstWeekNo,
+        slotTimes: source?.slotTimes,
+        layouts: source?.layouts,
+      })
+      navigate({ name: 'block', blockId: id })
+    })
+  }
+
+  return (
+    <section className="editor block-editor">
+      <BackToPlan />
+      <h1 className="screen-title">New Block</h1>
+      <div className="card block-editor__form">
+        <label className="field">
+          <span>Name</span>
+          <TextInput label="Block name" value={name} onChange={(v) => setName(v ?? '')} />
+        </label>
+        <label className="field">
+          <span>Starts (a Monday)</span>
+          <input className="input" type="date" value={startDate} onChange={(e) => e.target.value && setStartDate(e.target.value)} />
+        </label>
+        <label className="field">
+          <span>Weeks</span>
+          <NumberInput label="Number of weeks" value={weeks} onChange={setWeeks} />
+        </label>
+        <div className="field">
+          <span>First week</span>
+          <div className="segmented segmented--small" role="group" aria-label="First week number">
+            {[0, 1].map((n) => (
+              <button
+                key={n}
+                className={`segmented__button${firstWeekNo === n ? ' segmented__button--on' : ''}`}
+                aria-pressed={firstWeekNo === n}
+                onClick={() => setFirstWeekNo(n)}
+              >
+                Week {n}
+              </button>
+            ))}
+          </div>
+        </div>
+        {blocks.length > 0 && (
+          <label className="field">
+            <span>Layouts and times</span>
+            <select className="input" value={copyFrom} onChange={(e) => setCopyFrom(e.target.value)}>
+              <option value="">Start empty</option>
+              {blocks.map((b) => (
+                <option key={b.id} value={b.id}>
+                  Copy from {b.name}
+                </option>
+              ))}
+            </select>
+          </label>
+        )}
+        {!isMonday(startDate) && <p className="muted">Starts on Monday {formatDayMonth(mondayOf(startDate))} instead.</p>}
+        {error && <p className="banner">{error}</p>}
+        <div className="button-row">
+          <button
+            className="button button--primary"
+            disabled={!name.trim() || !weeks}
+            onClick={() => {
+              if (!isMonday(startDate)) setStartDate(mondayOf(startDate))
+              else void create()
+            }}
+          >
+            {isMonday(startDate) ? 'Create Block' : 'Use That Monday'}
+          </button>
+        </div>
+        <p className="muted">Weeks start as training weeks; set deload and test weeks next.</p>
+      </div>
+    </section>
+  )
+}
+
+function EditBlock({ blockId }: { blockId: string }) {
+  const block = useLiveQuery(() => db.blocks.get(blockId), [blockId], null)
+  const weekRows = useLiveQuery(() => db.weekPlans.where('blockId').equals(blockId).toArray(), [blockId])
+  const templates = useLiveQuery(() => db.sessionTemplates.toArray(), [])
+  const [error, run] = useRunner()
+  if (block === null || !weekRows || !templates) return <p className="muted">Loading…</p>
+  if (!block) {
+    return (
+      <section className="editor">
+        <BackToPlan />
+        <p className="banner">Block not found.</p>
+      </section>
+    )
+  }
+
+  const weeks = weeksOf(weekRows, blockId)
+  const today = appToday()
+
+  async function remove() {
+    if (await confirmAction(`Delete ${block!.name} with its weeks and planned sessions?`, { confirmLabel: 'Delete', danger: true })) {
+      await run(async () => {
+        await deleteBlock(blockId)
+        navigate({ name: 'plan' })
+      })
+    }
+  }
+
+  return (
+    <section className="editor block-editor">
+      <BackToPlan />
+      <h1 className="visually-hidden">{block.name}</h1>
+      <EditableTitle label="Block name" value={block.name} onChange={(name) => updateBlock(blockId, { name })} />
+      <p className="muted">
+        {formatRange(block.startDate, block.endDate)} · {weeks.length} week{weeks.length === 1 ? '' : 's'}
+      </p>
+      {error && <p className="banner" role="alert">{error}</p>}
+
+      <h2 className="section-title">Dates and Times</h2>
+      <div className="card block-editor__form">
+        <label className="field">
+          <span>Starts (a Monday)</span>
+          <input
+            className="input"
+            type="date"
+            value={block.startDate}
+            onChange={(e) => e.target.value && run(() => moveBlockStart(blockId, mondayOf(e.target.value)))}
+          />
+        </label>
+        {SLOTS.map((slot) => (
+          <label key={slot} className="field">
+            <span>{slot.toUpperCase()} time</span>
+            <input
+              className="input"
+              type="time"
+              aria-label={`${slot.toUpperCase()} time`}
+              value={block.slotTimes?.[slot] ?? ''}
+              onChange={(e) => updateBlock(blockId, { slotTimes: { ...block.slotTimes, [slot]: e.target.value || undefined } })}
+            />
+          </label>
+        ))}
+        <p className="muted block-editor__hint">The start moves only while nothing in the block is logged, skipped, moved or changed.</p>
+      </div>
+
+      <h2 className="section-title">Weeks</h2>
+      <ol className="plain-list block-weeks">
+        {weeks.map((w) => (
+          <WeekRow key={w.id} week={w} onType={(type) => run(() => setWeekType(w.id, type))} />
+        ))}
+      </ol>
+      <div className="button-row">
+        <button className="button" onClick={() => run(() => addWeek(blockId))}>
+          <Icon name="plus" size={16} />
+          Add Week
+        </button>
+        <button className="button" disabled={weeks.length <= 1} onClick={() => run(() => removeLastWeek(blockId))}>
+          Remove Last Week
+        </button>
+      </div>
+      <p className="muted">Changing a week&apos;s type re-plans its sessions from that type&apos;s layout; sessions already logged, skipped, moved or changed stay.</p>
+
+      <h2 className="section-title">Week Layouts</h2>
+      <Layouts
+        block={block}
+        templates={sortTemplates(templates)}
+        notStarted={weeksNotStarted(weeks, blockId, today).length}
+        onApply={() => run(() => relayoutWeeksNotStarted(blockId, today))}
+      />
+
+      <div className="editor__foot">
+        <button className="button" onClick={remove}>
+          Delete Block
+        </button>
+      </div>
+    </section>
+  )
+}
+
+function WeekRow({ week, onType }: { week: WeekPlan; onType: (type: WeekType) => void }) {
+  return (
+    <li className={`card block-week block-week--${week.type}`}>
+      <span className="block-week__name">
+        <strong>Week {week.weekNo}</strong>
+        <span className="label">
+          {dayShort(week.startDate)} {formatDayMonth(week.startDate)}
+        </span>
+      </span>
+      <div className="segmented segmented--small" role="group" aria-label={`Week ${week.weekNo} type`}>
+        {WEEK_TYPES.map((t) => (
+          <button
+            key={t}
+            className={`segmented__button${week.type === t ? ' segmented__button--on' : ''}`}
+            aria-pressed={week.type === t}
+            onClick={() => onType(t)}
+          >
+            {WEEK_TYPE_LABEL[t]}
+          </button>
+        ))}
+      </div>
+      <TextInput
+        className="block-week__note"
+        label={`Week ${week.weekNo} note`}
+        placeholder="Note, e.g. Retest"
+        value={week.notes}
+        onChange={(v) => setWeekNote(week.id, v)}
+      />
+    </li>
+  )
+}
+
+interface LayoutsProps {
+  block: Block
+  templates: SessionTemplate[]
+  notStarted: number
+  onApply: () => void
+}
+
+/** Which session goes on which day and slot, per week type (PLAN-6). */
+function Layouts({ block, templates, notStarted, onApply }: LayoutsProps) {
+  const [type, setType] = useState<WeekType>('normal')
+  const [changed, setChanged] = useState(false)
+  const layouts: WeekLayouts = block.layouts ?? {}
+  const followsTraining = type === 'deload' && !layouts.deload
+  const entries = layouts[type] ?? (type === 'deload' ? layouts.normal : undefined) ?? []
+  const byId = new Map(templates.map((t) => [t.id, t]))
+  const pickable = templates.filter((t) => !t.archived)
+
+  async function setEntries(next: LayoutEntry[] | undefined) {
+    const all: WeekLayouts = { ...layouts }
+    if (next) all[type] = next
+    else delete all[type]
+    await updateBlock(block.id, { layouts: all })
+    setChanged(true)
+  }
+
+  return (
+    <div className="card block-layouts">
+      <div className="segmented segmented--small" role="tablist" aria-label="Week type">
+        {WEEK_TYPES.map((t) => (
+          <button
+            key={t}
+            role="tab"
+            className={`segmented__button${type === t ? ' segmented__button--on' : ''}`}
+            aria-selected={type === t}
+            onClick={() => setType(t)}
+          >
+            {WEEK_TYPE_LABEL[t]}
+          </button>
+        ))}
+      </div>
+      {type === 'deload' && (
+        <label className="check">
+          <input
+            type="checkbox"
+            checked={followsTraining}
+            onChange={(e) => setEntries(e.target.checked ? undefined : [...(layouts.normal ?? [])])}
+          />
+          Same as Training
+        </label>
+      )}
+      <ol className="plain-list layout-grid" aria-label={`${WEEK_TYPE_LABEL[type]} week layout`}>
+        {DAYS.map((day, d) => (
+          <li key={day} className="layout-day">
+            <span className="label layout-day__name">{day}</span>
+            {SLOTS.map((slot) => {
+              const here = entries.filter((e) => e.day === d && e.slot === slot)
+              return (
+                <div key={slot} className="layout-slot">
+                  <span className="layout-slot__label">{slot.toUpperCase()}</span>
+                  {here.map((e, i) => {
+                    const t = byId.get(e.templateId)
+                    return (
+                      <span key={`${e.templateId}-${i}`} className={`layout-chip layout-chip--${t?.kind ?? 'gym'}`}>
+                        {t?.name ?? 'Unknown'}
+                        {!followsTraining && (
+                          <button
+                            className="layout-chip__x"
+                            aria-label={`Remove ${t?.name ?? 'session'} from ${day} ${slot.toUpperCase()}`}
+                            onClick={() => setEntries(entries.filter((x) => x !== e))}
+                          >
+                            <Icon name="x" size={12} />
+                          </button>
+                        )}
+                      </span>
+                    )
+                  })}
+                  {!followsTraining && (
+                    <select
+                      className="layout-slot__add"
+                      aria-label={`Add a session on ${day} ${slot.toUpperCase()}`}
+                      value=""
+                      onChange={(e) => e.target.value && setEntries([...entries, { day: d, slot, templateId: e.target.value }])}
+                    >
+                      <option value="">+</option>
+                      {pickable.map((t) => (
+                        <option key={t.id} value={t.id}>
+                          {t.name}
+                        </option>
+                      ))}
+                    </select>
+                  )}
+                </div>
+              )
+            })}
+          </li>
+        ))}
+      </ol>
+      <div className="button-row">
+        <button className={`button${changed ? ' button--primary' : ''}`} disabled={notStarted === 0} onClick={onApply}>
+          Update {notStarted} Week{notStarted === 1 ? '' : 's'} Not Started
+        </button>
+      </div>
+      <p className="muted">
+        New weeks follow these layouts. Weeks already planned change only when you update them; sessions logged, skipped, moved or
+        changed stay.
+      </p>
+    </div>
+  )
+}

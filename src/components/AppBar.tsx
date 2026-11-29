@@ -20,6 +20,7 @@ const SECTION: Record<Route['name'], Route['name']> = {
   niggles: 'home',
   plan: 'plan',
   template: 'plan',
+  block: 'plan',
   settings: 'settings',
 }
 

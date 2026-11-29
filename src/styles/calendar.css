@@ -235,6 +235,11 @@ a.segmented__button {
   background: color-mix(in srgb, var(--test) 12%, transparent);
 }
 
+.kind-tile--block {
+  color: var(--ink);
+  background: var(--tint);
+}
+
 .kind-tile--mobility {
   color: var(--mobility);
   background: var(--tint);

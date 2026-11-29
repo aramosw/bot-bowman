@@ -1,4 +1,5 @@
 import { AppBar } from './components/AppBar'
+import { BlockEditor } from './screens/BlockEditor'
 import { ConfirmHost } from './components/ConfirmDialog'
 import { useAuth } from './hooks/useAuth'
 import { useSeed } from './hooks/useSeed'
@@ -27,6 +28,9 @@ export default function App() {
       break
     case 'template':
       screen = <TemplateEditor key={route.templateId} templateId={route.templateId} />
+      break
+    case 'block':
+      screen = <BlockEditor key={route.blockId} blockId={route.blockId} />
       break
     case 'log':
       screen = <GymLogger key={route.plannedSessionId} plannedSessionId={route.plannedSessionId} />
