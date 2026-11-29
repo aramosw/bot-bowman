@@ -18,7 +18,7 @@ import { rememberCalendar } from '../lib/calendarReturn'
 import { dayShort, formatDayMonth, monthOf, type IsoDate } from '../lib/dates'
 import { prescriptionLines } from '../lib/prescription'
 import { swimLines } from '../lib/swimPlan'
-import { batteryLine } from '../lib/testBattery'
+import { testsLine } from '../lib/testBattery'
 import { href } from '../routes'
 
 /** Views on offer in the switch. */
@@ -56,7 +56,7 @@ export function CalendarScreen({ view = 'week', date }: Props) {
       const lines = swimLines(s, d.templateSwimSets).filter((l) => !l.startsWith('+'))
       details[s.id] = lines.length ? lines.join(' · ') : 'Sets not set yet'
     } else if (t?.kind === 'test') {
-      details[s.id] = batteryLine(t.code)
+      details[s.id] = testsLine(d.templateTests, t.id)
     } else if (t?.kind === 'gym') {
       const n = prescriptionLines(s, d.templateExercises, d.exercises).length
       details[s.id] = n ? `${n} exercise${n === 1 ? '' : 's'}` : 'Exercises not set yet'
@@ -103,6 +103,7 @@ export function CalendarScreen({ view = 'week', date }: Props) {
                 templates={d.templates}
                 templateExercises={d.templateExercises}
                 templateSwimSets={d.templateSwimSets}
+                templateTests={d.templateTests}
                 exercises={d.exercises}
                 logged={d.logged}
               />
@@ -145,6 +146,7 @@ export function CalendarScreen({ view = 'week', date }: Props) {
                   templates={d.templates}
                   templateExercises={d.templateExercises}
                   templateSwimSets={d.templateSwimSets}
+                  templateTests={d.templateTests}
                   exercises={d.exercises}
                   logged={d.logged}
                 />

@@ -3,6 +3,7 @@ import { db } from '../db/db'
 import { readinessId } from '../db/readiness'
 import { testSessionIdFor } from '../db/testing'
 import type { PlannedSession, SessionTemplate, WeekPlan } from '../db/types'
+import { testsOf } from '../lib/testBattery'
 import { testChecklist, type TestChecklist } from '../lib/testChecklist'
 
 /** Checklist per test planned session of a test week, keyed by planned session id. */
@@ -20,12 +21,13 @@ export function useTestChecklist(
       .where('testSessionId')
       .anyOf(tests.map((s) => testSessionIdFor(s.id)))
       .toArray()
+    const defs = await db.templateTests.where('templateId').anyOf(tests.map((s) => s.templateId)).toArray()
     const out: Record<string, TestChecklist> = {}
     for (const [i, planned] of tests.entries()) {
       const ts = testSessions[i]
       const readiness = await db.readiness.get(readinessId(ts?.date ?? planned.date))
       out[planned.id] = testChecklist(
-        templates[planned.templateId].code,
+        testsOf(defs, planned.templateId),
         ts,
         results.filter((r) => r.testSessionId === testSessionIdFor(planned.id)),
         readiness,

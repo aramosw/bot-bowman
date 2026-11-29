@@ -1,6 +1,7 @@
-// Derived test metrics (SPEC §8, TEST-2), shown under the entry form and on the week summary.
+// Derived test metrics (SPEC §8, TEST-2, TEST-5), shown beside the entry form and on the week summary.
+// Only metrics whose tests are defined show up.
 import { formatSwimTime } from '../lib/swimTime'
-import type { RepStats, WeekMetrics } from '../lib/testMetrics'
+import type { MetricInput, RepStats, WeekMetrics } from '../lib/testMetrics'
 
 const PACE_CLOCK_NOTE = 'includes pace-clock times, ±1 s'
 
@@ -34,82 +35,81 @@ function Reps({ label, stats }: { label: string; stats?: RepStats }) {
   )
 }
 
-function Missing({ items }: { items: string[] }) {
-  return <span className="muted">needs {items.join(' and ')}</span>
+/** "needs 400 Free and 200 Free", naming the inputs without a time. */
+function Missing({ inputs, otherwise }: { inputs: MetricInput[]; otherwise: string }) {
+  const items = inputs.filter((i) => !i.value).map((i) => i.test!.def.label)
+  return <span className="muted">needs {items.length ? items.join(' and ') : otherwise}</span>
 }
 
-const JUMPS = [
-  ['broad', 'Broad Jump'],
-  ['ncm', 'NCM Jump'],
-  ['cmj', 'CMJ'],
-] as const
-
-/** Which groups to show: the session's own (T1, T3, T4), or all of them for the week. */
-export function TestMetrics({ metrics, codes }: { metrics: WeekMetrics; codes: string[] }) {
-  const { css, breastAerobic, missing } = metrics
-  const show = (code: string) => codes.includes(code)
-  if (!['T1', 'T3', 'T4'].some(show)) return null
+/**
+ * `templateId` narrows it to the metrics that use that test session's tests (the entry screen);
+ * without it, the whole week's.
+ */
+export function TestMetrics({ metrics, templateId }: { metrics: WeekMetrics; templateId?: string }) {
+  const mine = (...inputs: Array<{ templateId: string } | undefined>) =>
+    !templateId || inputs.some((t) => t?.templateId === templateId)
+  const reps = metrics.reps.filter((r) => mine(r.test))
+  const jumps = metrics.jumps.filter((j) => mine(j.test))
+  const css = metrics.css && mine(metrics.css.t400.test, metrics.css.t200.test) ? metrics.css : undefined
+  const aerobic =
+    metrics.breastAerobic && mine(metrics.breastAerobic.t200.test, metrics.breastAerobic.best50.test)
+      ? metrics.breastAerobic
+      : undefined
+  if (reps.length === 0 && jumps.length === 0 && !css && !aerobic) return null
 
   return (
     <section className="card test-metrics" aria-label="Derived metrics">
       <h2 className="label">Derived</h2>
       <dl className="metrics">
-        {show('T1') && (
-          <>
-            <Reps label="15 m Free" stats={metrics.free15} />
-            <Reps label="15 m Breast" stats={metrics.breast15} />
-          </>
+        {reps.map((r, i) => (
+          <Reps key={`${r.test.templateId}-${r.test.def.key}-${i}`} label={r.test.def.label} stats={r.stats} />
+        ))}
+        {css && (
+          <div className="metric">
+            <dt>CSS</dt>
+            <dd>
+              {css.value ? (
+                <>
+                  <strong>{css.value.mps.toFixed(3)} m/s</strong> · {formatSwimTime(Math.round(css.value.pace100S * 10) / 10)} /100 m
+                  {css.value.paceClock && <small className="muted"> ({PACE_CLOCK_NOTE})</small>}
+                </>
+              ) : (
+                <Missing inputs={[css.t400, css.t200]} otherwise="a 400 slower than the 200" />
+              )}
+            </dd>
+          </div>
         )}
-        {show('T3') && (
-          <>
-            <div className="metric">
-              <dt>CSS</dt>
-              <dd>
-                {css ? (
-                  <>
-                    <strong>{css.mps.toFixed(3)} m/s</strong> · {formatSwimTime(Math.round(css.pace100S * 10) / 10)} /100 m
-                    {css.paceClock && <small className="muted"> ({PACE_CLOCK_NOTE})</small>}
-                  </>
-                ) : (
-                  <Missing items={missing.css.length ? missing.css : ['a 400 slower than the 200']} />
-                )}
-              </dd>
-            </div>
-            <div className="metric">
-              <dt>Breaststroke Aerobic Index</dt>
-              <dd>
-                {breastAerobic ? (
-                  <>
-                    <strong>{breastAerobic.index.toFixed(3)}</strong> · 200 at {s2(breastAerobic.per50S)} /50
-                    <small className="muted"> (lower is better{breastAerobic.paceClock ? `; ${PACE_CLOCK_NOTE}` : ''})</small>
-                  </>
-                ) : (
-                  <Missing items={missing.breastAerobic} />
-                )}
-              </dd>
-            </div>
-          </>
+        {aerobic && (
+          <div className="metric">
+            <dt>Breaststroke Aerobic Index</dt>
+            <dd>
+              {aerobic.value ? (
+                <>
+                  <strong>{aerobic.value.index.toFixed(3)}</strong> · 200 at {s2(aerobic.value.per50S)} /50
+                  <small className="muted"> (lower is better{aerobic.value.paceClock ? `; ${PACE_CLOCK_NOTE}` : ''})</small>
+                </>
+              ) : (
+                <Missing inputs={[aerobic.t200, aerobic.best50]} otherwise="both times" />
+              )}
+            </dd>
+          </div>
         )}
-        {show('T4') &&
-          JUMPS.map(([key, label]) => {
-            const j = metrics.jumps[key]
-            return (
-              <div key={key} className="metric">
-                <dt>{label}</dt>
-                <dd>
-                  {j ? (
-                    <>
-                      <strong>{j.cm} cm</strong>
-                      {j.precision !== undefined && <small className="muted"> ±{j.precision} cm</small>}
-                      {j.fromFrames && <small className="muted"> (flight time)</small>}
-                    </>
-                  ) : (
-                    <span className="muted">–</span>
-                  )}
-                </dd>
-              </div>
-            )
-          })}
+        {jumps.map((j, i) => (
+          <div key={`${j.test.templateId}-${j.test.def.key}-${i}`} className="metric">
+            <dt>{j.test.def.label}</dt>
+            <dd>
+              {j.cm !== undefined ? (
+                <>
+                  <strong>{j.cm} cm</strong>
+                  {j.precision !== undefined && <small className="muted"> ±{j.precision} cm</small>}
+                  {j.fromFrames && <small className="muted"> (flight time)</small>}
+                </>
+              ) : (
+                <span className="muted">–</span>
+              )}
+            </dd>
+          </div>
+        ))}
       </dl>
     </section>
   )

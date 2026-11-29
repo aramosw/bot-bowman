@@ -10,7 +10,7 @@ import { useTestWeek } from '../hooks/useTestWeek'
 import { weekLabel } from '../lib/calendar'
 import { dayShort, formatDayMonth } from '../lib/dates'
 import { formatSwimTime } from '../lib/swimTime'
-import { testsFor, type TestDef } from '../lib/testBattery'
+import { testsOf, type TestDef } from '../lib/testBattery'
 import { lapTimes, weekMetrics } from '../lib/testMetrics'
 import { href } from '../routes'
 
@@ -40,7 +40,7 @@ export function TestWeekScreen({ weekPlanId }: { weekPlanId: string }) {
       </p>
       <h1 className="screen-title">Test Results</h1>
 
-      <TestMetrics metrics={weekMetrics(data.results)} codes={['T1', 'T3', 'T4']} />
+      <TestMetrics metrics={weekMetrics(data.tests)} />
 
       {tests.length === 0 && <p className="muted">No tests planned this week.</p>}
       <ol className="plain-list test-week__sessions">
@@ -51,6 +51,7 @@ export function TestWeekScreen({ weekPlanId }: { weekPlanId: string }) {
               key={p.id}
               planned={p}
               template={byTemplate.get(p.templateId)!}
+              defs={testsOf(data.defs, p.templateId)}
               session={session}
               readiness={readinessById.get(session?.readinessId ?? readinessId(p.date))}
               results={data.results.filter((r) => r.testSessionId === session?.id)}
@@ -67,11 +68,12 @@ const yn = (v?: boolean) => (v === undefined ? undefined : v ? 'Y' : 'N')
 function SessionSummary(props: {
   planned: PlannedSession
   template: SessionTemplate
+  defs: TestDef[]
   session?: TestSession
   readiness?: Readiness
   results: TestResult[]
 }) {
-  const { planned, template, session, readiness, results } = props
+  const { planned, template, defs, session, readiness, results } = props
   const date = session?.date ?? planned.date
   const conditions = [
     readiness && `readiness ${readiness.sleep}/${readiness.soreness}/${readiness.stress}/${readiness.motivation}`,
@@ -96,7 +98,7 @@ function SessionSummary(props: {
       {conditions.length > 0 && <p className="muted test-week__conditions">{conditions.join(' · ')}</p>}
       {session?.notes && <p className="test-week__conditions">{session.notes}</p>}
       <dl className="metrics">
-        {testsFor(template.code).map((def) => (
+        {defs.map((def) => (
           <div key={def.key} className="metric">
             <dt>{def.label}</dt>
             <dd>{summarise(def, results.filter((r) => r.testKey === def.key))}</dd>

@@ -16,6 +16,7 @@ export function useDashboard(anchor?: IsoDate) {
   const block = useLiveQuery(() => db.blocks.orderBy('startDate').first(), [])
   const templateExercises = useLiveQuery(() => db.templateExercises.toArray(), [])
   const templateSwimSets = useLiveQuery(() => db.templateSwimSets.toArray(), [])
+  const templateTests = useLiveQuery(() => db.templateTests.toArray(), [])
   const exerciseList = useLiveQuery(() => db.exercises.toArray(), [])
 
   const current = weeks ? resolveWeek(weeks, today) : undefined
@@ -64,7 +65,7 @@ export function useDashboard(anchor?: IsoDate) {
 
   return {
     loading:
-      !weeks || !templateList || !sessions || !templateExercises || !templateSwimSets || !exerciseList || !loggedList || !testList,
+      !weeks || !templateList || !sessions || !templateExercises || !templateSwimSets || !templateTests || !exerciseList || !loggedList || !testList,
     today,
     block,
     week,
@@ -73,6 +74,7 @@ export function useDashboard(anchor?: IsoDate) {
     templates,
     templateExercises: templateExercises ?? [],
     templateSwimSets: templateSwimSets ?? [],
+    templateTests: templateTests ?? [],
     exercises,
     logged,
     position: current?.position,

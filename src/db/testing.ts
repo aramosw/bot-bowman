@@ -1,6 +1,6 @@
 // Writes for test results entry (S5, TEST-1). Deterministic ids, as in logging.ts: one test
 // session per planned session, one result per test and attempt, so two devices merge.
-import { testDef, testsFor, type TestDef } from '../lib/testBattery'
+import { sortTests, type TestDef } from '../lib/testBattery'
 import { TIME_PRECISION_S } from '../lib/swimTime'
 import { db } from './db'
 import { readinessId } from './readiness'
@@ -11,7 +11,19 @@ export const testSessionIdFor = (plannedSessionId: string) => `ts-${plannedSessi
 export const testResultIdFor = (testSessionId: string, testKey: string, attempt: number) =>
   `${testSessionId}-${testKey}-${attempt}`
 
-export const TEST_TABLES: SyncedTable[] = ['testSessions', 'testResults', 'plannedSessions', 'sessionTemplates', 'weekPlans']
+export const TEST_TABLES: SyncedTable[] = [
+  'testSessions',
+  'testResults',
+  'plannedSessions',
+  'sessionTemplates',
+  'weekPlans',
+  'templateTests',
+]
+
+/** A test session's tests (PLAN-8), in order. */
+export async function testsForTemplate(templateId: string): Promise<TestDef[]> {
+  return sortTests(await db.templateTests.where('templateId').equals(templateId).toArray())
+}
 
 /** Conditions block fields (and the date, for a postponed test). */
 export type TestConditions = Partial<
@@ -54,8 +66,8 @@ export function blankResult(testSessionId: string, def: TestDef, attempt: number
   return { ...base, unit: 'kg', source: 'manual' }
 }
 
-function requireDef(testKey: string): TestDef {
-  const def = testDef(testKey)
+async function requireDef(planned: PlannedSession, testKey: string): Promise<TestDef> {
+  const def = (await testsForTemplate(planned.templateId)).find((t) => t.key === testKey)
   if (!def) throw new Error(`Unknown test ${testKey}`)
   return def
 }
@@ -77,8 +89,8 @@ export async function saveTestResult(
   attempt: number,
   changes: Partial<TestResult>,
 ): Promise<void> {
-  const def = requireDef(testKey)
   await transact(TEST_TABLES, async () => {
+    const def = await requireDef(planned, testKey)
     const session = await ensureTestSession(planned)
     const id = testResultIdFor(session.id, testKey, attempt)
     const current = (await db.testResults.get(id)) ?? blankResult(session.id, def, attempt)
@@ -100,10 +112,10 @@ export async function saveTestArrayValue(
   index: number,
   value: number | undefined,
 ): Promise<void> {
-  const def = requireDef(testKey)
-  const size = ARRAY_LABELS[field](def)?.length ?? 0
-  if (index < 0 || index >= size) throw new Error(`${testKey} has no ${field}[${index}]`)
   await transact(TEST_TABLES, async () => {
+    const def = await requireDef(planned, testKey)
+    const size = ARRAY_LABELS[field](def)?.length ?? 0
+    if (index < 0 || index >= size) throw new Error(`${testKey} has no ${field}[${index}]`)
     const session = await ensureTestSession(planned)
     const id = testResultIdFor(session.id, testKey, attempt)
     const current = (await db.testResults.get(id)) ?? blankResult(session.id, def, attempt)
@@ -119,13 +131,16 @@ export function hasMainValue(def: TestDef, result?: TestResult): boolean {
   return def.kind === 'lift' ? result.reps !== undefined : result.value !== undefined
 }
 
-/** done when every test (and every 15 m rep) has its main number, otherwise partial. */
-export function testStatus(code: string, results: TestResult[]): SessionStatus {
-  const byKey = new Map(results.map((r) => [`${r.testKey}-${r.attempt}`, r]))
-  const all = testsFor(code).every((def) =>
-    Array.from({ length: def.attempts }, (_, i) => byKey.get(`${def.key}-${i + 1}`)).every((r) => hasMainValue(def, r)),
-  )
-  return all ? 'done' : 'partial'
+/** Every attempt of the test has its main number. */
+export function testEntered(def: TestDef, results: TestResult[]): boolean {
+  return Array.from({ length: def.attempts }, (_, i) =>
+    results.find((r) => r.testKey === def.key && r.attempt === i + 1),
+  ).every((r) => hasMainValue(def, r))
+}
+
+/** done when every test (and every attempt) has its main number, otherwise partial. */
+export function testStatus(defs: TestDef[], results: TestResult[]): SessionStatus {
+  return defs.every((def) => testEntered(def, results)) ? 'done' : 'partial'
 }
 
 /** Saves the results: from now on the planned session's status follows them. */
@@ -145,7 +160,7 @@ export async function refreshTestStatus(plannedSessionId: string): Promise<void>
     const planned = await db.plannedSessions.get(plannedSessionId)
     if (!planned || planned.status === 'skipped') return
     const results = await db.testResults.where('testSessionId').equals(session.id).toArray()
-    const status = testStatus(session.code, results)
+    const status = testStatus(await testsForTemplate(planned.templateId), results)
     if (status !== planned.status) await patch('plannedSessions', planned.id, { status })
   })
 }

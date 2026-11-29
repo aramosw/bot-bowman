@@ -14,7 +14,7 @@ import { finishTest, saveTestSession, testSessionIdFor } from '../db/testing'
 import type { PlannedSession, TestResult, TestSession } from '../db/types'
 import { useTestWeek } from '../hooks/useTestWeek'
 import { dayShort, formatDayMonth } from '../lib/dates'
-import { testsFor } from '../lib/testBattery'
+import { testsOf } from '../lib/testBattery'
 import { testChecklist } from '../lib/testChecklist'
 import { weekMetrics } from '../lib/testMetrics'
 import { returnSpot } from '../lib/calendarReturn'
@@ -31,7 +31,6 @@ export function TestEntry({ planned }: { planned: PlannedSession }) {
 
   const session = week.sessions.find((s) => s.id === testSessionIdFor(planned.id))
   const results = week.results.filter((r) => r.testSessionId === session?.id)
-  const code = template?.code ?? ''
   const date = session?.date ?? planned.date
   const finished = session?.finishedAt !== undefined
 
@@ -41,8 +40,8 @@ export function TestEntry({ planned }: { planned: PlannedSession }) {
     byTest.get(r.testKey)!.set(r.attempt, r)
   }
 
-  const check = testChecklist(code, session, results, readiness)
-  const defs = testsFor(code)
+  const defs = testsOf(week.defs, planned.templateId)
+  const check = testChecklist(defs, session, results, readiness)
   const anyStarted = results.length > 0
 
   async function save() {
@@ -76,6 +75,12 @@ export function TestEntry({ planned }: { planned: PlannedSession }) {
       </header>
       <MovePanel planned={planned} />
 
+      {defs.length === 0 && (
+        <p className="banner">
+          No tests in this session yet.{' '}
+          <a href={href({ name: 'template', templateId: planned.templateId })}>Add them on the Plan tab</a>.
+        </p>
+      )}
       <ol className="plain-list logger__list test-entry__cards">
         {defs.map((def, i) => (
           <TestCard
@@ -90,7 +95,7 @@ export function TestEntry({ planned }: { planned: PlannedSession }) {
       <p className="muted test-entry__blank">Leave blank anything you couldn&apos;t measure. Values save as you type.</p>
       <div className="test-entry__side">
         <Conditions planned={planned} session={session} date={date} />
-        <TestMetrics metrics={weekMetrics(week.results)} codes={[code]} />
+        <TestMetrics metrics={weekMetrics(week.tests)} templateId={planned.templateId} />
         <button className="button button--primary test-entry__save" onClick={save}>
           {finished ? 'Done' : 'Save Results'}
         </button>

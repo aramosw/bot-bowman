@@ -1,9 +1,9 @@
-import type { Exercise, LoggedState, PlannedSession, SessionTemplate, TemplateExercise, TemplateSwimSet } from '../db/types'
+import type { Exercise, LoggedState, PlannedSession, SessionTemplate, TemplateExercise, TemplateSwimSet, TemplateTest } from '../db/types'
 import { useCarryForward } from '../hooks/useCarryForward'
 import { dayShort, formatDayMonth, type IsoDate } from '../lib/dates'
 import { prescriptionLines } from '../lib/prescription'
 import { swimLines } from '../lib/swimPlan'
-import { batteryLine } from '../lib/testBattery'
+import { testsLine } from '../lib/testBattery'
 import { SessionCard } from './SessionCard'
 
 interface Props {
@@ -15,12 +15,13 @@ interface Props {
   templates: Record<string, SessionTemplate>
   templateExercises: TemplateExercise[]
   templateSwimSets: TemplateSwimSet[]
+  templateTests: TemplateTest[]
   exercises: Record<string, Exercise>
   logged: Record<string, LoggedState>
 }
 
 /** One day's session cards (DASH-3), with carry-forward notes, and a line for sessions moved away. */
-export function DaySessions({ date, title, sessions, templates, templateExercises, templateSwimSets, exercises, logged }: Props) {
+export function DaySessions({ date, title, sessions, templates, templateExercises, templateSwimSets, templateTests, exercises, logged }: Props) {
   const todays = sessions.filter((s) => s.date === date).sort((a, b) => a.slot.localeCompare(b.slot))
   const movedAway = sessions.filter((s) => s.movedFromDate === date && s.date !== date)
 
@@ -52,7 +53,7 @@ export function DaySessions({ date, title, sessions, templates, templateExercise
                   kind === 'swim'
                     ? swimLines(s, templateSwimSets)
                     : kind === 'test'
-                      ? [batteryLine(templates[s.templateId].code)]
+                      ? [testsLine(templateTests, s.templateId)]
                       : prescriptionLines(s, templateExercises, exercises)
                 }
                 notes={notes}

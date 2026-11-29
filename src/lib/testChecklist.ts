@@ -1,8 +1,8 @@
 // Test-week checklist (DASH-8): readiness done, meal / caffeine noted, results entered.
-import { hasMainValue } from '../db/testing'
+import { testEntered } from '../db/testing'
 import type { Readiness, TestResult, TestSession } from '../db/types'
 import { isComplete } from '../db/readiness'
-import { testsFor } from './testBattery'
+import type { TestDef } from './testBattery'
 
 export interface TestChecklist {
   readiness: boolean
@@ -17,16 +17,12 @@ export interface TestChecklist {
 }
 
 export function testChecklist(
-  code: string,
+  defs: TestDef[],
   session: TestSession | undefined,
   results: TestResult[],
   readiness: Readiness | undefined,
 ): TestChecklist {
-  const byKey = new Map(results.map((r) => [`${r.testKey}-${r.attempt}`, r]))
-  const defs = testsFor(code)
-  const entered = defs.filter((def) =>
-    Array.from({ length: def.attempts }, (_, i) => byKey.get(`${def.key}-${i + 1}`)).every((r) => hasMainValue(def, r)),
-  ).length
+  const entered = defs.filter((def) => testEntered(def, results)).length
   const check = {
     readiness: isComplete(readiness),
     mealCaffeine: !!session?.meal?.trim() && session.caffeine !== undefined,

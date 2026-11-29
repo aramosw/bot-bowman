@@ -1,7 +1,8 @@
 import { describe, expect, it } from 'vitest'
-import { batteryLine, testsFor } from './testBattery'
-import type { TestResult } from '../db/types'
-import { breastAerobicIndex, css, lapTimes, repStats, weekMetrics } from './testMetrics'
+import { batteryLine, testsLine } from './testBattery'
+import type { TemplateTest, TestResult } from '../db/types'
+import { starterTestRows } from './starterPlan'
+import { breastAerobicIndex, css, lapTimes, repStats, weekMetrics, type TestWithResults } from './testMetrics'
 
 describe('css', () => {
   it('is 200 / (T400 − T200) with pace per 100 m', () => {
@@ -58,37 +59,57 @@ describe('lapTimes', () => {
   })
 })
 
-describe('test battery', () => {
-  it('covers the results template for each session', () => {
-    expect(testsFor('T1').map((t) => t.key)).toEqual(['free15', 'breast15', 'free50', 'breast50'])
-    expect(testsFor('T3').map((t) => t.key)).toEqual(['free400', 'free200', 'breast200'])
-    expect(testsFor('T4')).toHaveLength(6)
-    expect(batteryLine('T1')).toBe('15 m Free ×3 · 15 m Breast ×3 · 50 Free · 50 Breast')
+describe('test lines', () => {
+  it('lists a session’s tests in order, or says there are none', () => {
+    const t1 = starterTestRows('T1', 'tpl-T1', (k) => k)
+    expect(batteryLine([...t1].reverse())).toBe('15 m Free ×3 · 15 m Breast ×3 · 50 Free · 50 Breast')
+    expect(testsLine(t1, 'tpl-T2')).toBe('Tests not set yet')
   })
 })
 
 describe('weekMetrics', () => {
+  const defs = [...starterTestRows('T1', 'tpl-T1', (k) => k), ...starterTestRows('T3', 'tpl-T3', (k) => k), ...starterTestRows('T4', 'tpl-T4', (k) => k)]
   const r = (testKey: string, value: number, extra: Partial<TestResult> = {}, attempt = 1): TestResult => ({
     id: `${testKey}-${attempt}`, testSessionId: 'ts', testKey, attempt, value, unit: 's', source: 'video', ...extra,
   })
+  /** The week's tests, each with the results given for it. */
+  const week = (results: TestResult[], tests: TemplateTest[] = defs): TestWithResults[] =>
+    tests.map((def) => ({ def, templateId: def.templateId, results: results.filter((x) => x.testKey === def.key) }))
 
   it('combines T1 and T3 into CSS and the breaststroke aerobic index', () => {
-    const m = weekMetrics([
+    const m = weekMetrics(week([
       r('breast50', 36), r('free400', 320), r('free200', 150, { source: 'pace_clock' }), r('breast200', 180),
       r('free15', 8, {}, 1), r('free15', 7.8, {}, 2),
       r('ncm', 30.7, { unit: 'cm', frames: 120, fps: 240, precision: 0.5 }),
-    ])
-    expect(m.css?.pace100S).toBe(85)
-    expect(m.css?.paceClock).toBe(true)
-    expect(m.breastAerobic?.index).toBe(1.25)
-    expect(m.free15?.best).toBe(7.8)
-    expect(m.jumps.ncm).toEqual({ cm: 30.7, precision: 0.5, fromFrames: true })
-    expect(m.missing).toEqual({ css: [], breastAerobic: [] })
+    ]))
+    expect(m.css?.value?.pace100S).toBe(85)
+    expect(m.css?.value?.paceClock).toBe(true)
+    expect(m.breastAerobic?.value?.index).toBe(1.25)
+    expect(m.reps.map((x) => [x.test.def.label, x.stats?.best])).toEqual([['15 m Free', 7.8], ['15 m Breast', undefined]])
+    expect(m.jumps.find((j) => j.test.def.key === 'ncm')).toMatchObject({ cm: 30.7, precision: 0.5, fromFrames: true })
   })
 
-  it('says what is missing', () => {
-    const m = weekMetrics([r('free400', 320)])
+  it('names the inputs still without a time', () => {
+    const m = weekMetrics(week([r('free400', 320)]))
+    expect(m.css?.value).toBeUndefined()
+    expect(m.css?.t400.value?.value).toBe(320)
+    expect(m.css?.t200.test?.def.label).toBe('200 Free')
+    expect(m.css?.t200.value).toBeUndefined()
+  })
+
+  it('leaves out a metric whose tests aren’t defined', () => {
+    const noFree200 = defs.filter((d) => d.key !== 'free200')
+    const m = weekMetrics(week([r('free400', 320)], noFree200))
     expect(m.css).toBeUndefined()
-    expect(m.missing).toEqual({ css: ['200 free'], breastAerobic: ['200 breast', '50 breast (T1)'] })
+    expect(m.breastAerobic).toBeDefined()
+    expect(weekMetrics([])).toEqual({ reps: [], jumps: [] })
+  })
+
+  it('finds the inputs by stroke and distance, whatever the tests are called', () => {
+    const mine: TemplateTest[] = [
+      { id: 'a', templateId: 'x', order: 0, key: 'k1', label: 'Long Free', kind: 'swim', attempts: 1, stroke: 'free', distanceM: 400 },
+      { id: 'b', templateId: 'x', order: 1, key: 'k2', label: 'Mid Free', kind: 'swim', attempts: 1, stroke: 'free', distanceM: 200 },
+    ]
+    expect(weekMetrics(week([r('k1', 320), r('k2', 150)], mine)).css?.value?.pace100S).toBe(85)
   })
 })

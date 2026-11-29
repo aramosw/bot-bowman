@@ -12,6 +12,7 @@ import {
   testResultIdFor,
   testSessionIdFor,
 } from './testing'
+import { remove, save } from './repo'
 import type { PlannedSession } from './types'
 
 const T1 = 'ps-2026-11-30-pm'
@@ -100,6 +101,19 @@ describe('test status', () => {
   it('stays planned until the results are saved', async () => {
     await enterAllT1()
     expect(await status()).toBe('planned')
+  })
+
+  it('follows the session’s own tests: an added test must be entered too, a removed one no longer counts', async () => {
+    await save('templateTests', { id: 'tt-mine', templateId: 'tpl-T1', order: 9, key: 'mine25', label: '25 Fly', kind: 'swim', attempts: 1 })
+    await enterAllT1()
+    await finishTest(t1)
+    expect(await status()).toBe('partial')
+    await saveTestResult(t1, 'mine25', 1, { value: 14.2 })
+    expect(await status()).toBe('done')
+    await remove('templateTests', ['tt-tpl-T1-breast50'])
+    await saveTestResult(t1, 'free50', 1, { value: 27.4 })
+    expect(await status()).toBe('done')
+    await expect(saveTestResult(t1, 'breast50', 1, { value: 34 })).rejects.toThrow()
   })
 
   it('is partial with blanks and done when every main number is in', async () => {
