@@ -60,7 +60,18 @@ export const COLUMNS: { [K in SyncedTable]: Partial<Record<keyof SyncedRows[K], 
     frames: n, fps: n, source: t, precision: n, note: t,
   },
   niggles: { bodyArea: t, severity: n, startDate: t, endDate: t, note: t },
-  settings: { thresholds: 'json' },
+  settings: { thresholds: 'json', coach: 'json', niggleAdvice: 'json' },
+  conversations: { sessionId: t, kind: t, title: t, createdAt: n },
+  messages: { conversationId: t, role: t, content: t, proposalIds: 'json', createdAt: n },
+  proposals: {
+    createdAt: n, trigger: t, batchId: t, conversationId: t, sessionId: t, targetType: t, targetId: t,
+    change: 'json', before: 'json', rationale: t, evidenceIds: 'json', evidenceGrade: t, source: t,
+    signals: 'json', checkText: t, status: t, decidedAt: n,
+  },
+  planChanges: { proposalId: t, targetType: t, targetId: t, before: 'json', after: 'json', at: n },
+  evidenceItems: {
+    title: t, claim: t, implications: t, grade: t, sources: 'json', verified: b, caveats: t, tags: 'json',
+  },
 }
 
 export const REMOTE_TABLE: Record<SyncedTable, string> = {
@@ -82,6 +93,11 @@ export const REMOTE_TABLE: Record<SyncedTable, string> = {
   testResults: 'test_results',
   niggles: 'niggles',
   settings: 'settings',
+  conversations: 'conversations',
+  messages: 'messages',
+  proposals: 'proposals',
+  planChanges: 'plan_changes',
+  evidenceItems: 'evidence_items',
 }
 
 /** repMin → rep_min; `order` is a reserved word in SQL, so it's stored as `position`. */

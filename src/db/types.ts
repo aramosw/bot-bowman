@@ -365,4 +365,113 @@ export interface Niggle extends Row {
 /** App settings, one row with id `settings`. Only changed thresholds are stored. */
 export interface Settings extends Row {
   thresholds?: Record<string, number>
+  /** Coach provider, model, spend cap and texts (Slice 6). */
+  coach?: CoachSettings
+  /** Advice per body area for open niggles (§7.2 rule 5); defaults in lib/niggleAdvice.ts. */
+  niggleAdvice?: NiggleAdvice[]
+}
+
+export interface CoachSettings {
+  provider?: 'claude'
+  model?: string
+  /** Monthly cap in £ (D4); the coach function also caps at £20. */
+  capGbp?: number
+  /** £ per $1, set by the user; until then costs count at 1.0. */
+  usdToGbp?: number
+  /** Athlete profile the coach is given (blank by default: nothing personal in code). */
+  profile?: string
+  /** Extra instructions appended to the coach's system prompt. */
+  instructions?: string
+}
+
+export interface NiggleAdvice {
+  /** Matched against the niggle's body area, ignoring case (e.g. "knee"). */
+  area: string
+  advice: string
+}
+
+// The coach (Slice 6, SPEC §9). Grades as in CLAUDE.md / SPEC §9.2.
+export type EvidenceGrade = 'S' | 'M' | 'L' | 'C' | 'J'
+
+export type ConversationKind = 'debrief' | 'chat'
+
+/** A debrief of one logged session, or a free chat (COACH-1 / COACH-5). */
+export interface Conversation extends Row {
+  kind: ConversationKind
+  sessionId?: string
+  title?: string
+  createdAt: number
+}
+
+export interface CoachMessage extends Row {
+  conversationId: string
+  role: 'user' | 'assistant'
+  content: string
+  /** Proposal lines that came with this reply. */
+  proposalIds?: string[]
+  createdAt: number
+}
+
+export type ProposalTrigger = 'debrief' | 'fatigue' | 'review' | 'chat'
+
+/** `stale`: the target changed after the proposal was made, so it wasn't applied. */
+export type ProposalStatus = 'pending' | 'accepted' | 'edited' | 'rejected' | 'stale'
+
+/** A fatigue signal (or other data) that prompted a proposal line. */
+export interface ProposalSignal {
+  type: string
+  value?: string
+  refs?: string[]
+}
+
+/** One proposal line (COACH-2): a structured change awaiting accept / edit / reject. */
+export interface Proposal extends Row {
+  createdAt: number
+  trigger: ProposalTrigger
+  /** Lines from the same coach reply share a batch. */
+  batchId: string
+  conversationId?: string
+  sessionId?: string
+  targetType: string
+  targetId?: string
+  /** A `ProposalChange` (lib/proposals.ts); the edited version once edited. */
+  change: { kind: string } & Record<string, unknown>
+  /** The target's values when the line was made, read from local data. */
+  before?: unknown
+  rationale: string
+  evidenceIds?: string[]
+  evidenceGrade: EvidenceGrade
+  source: 'literature' | 'data'
+  signals?: ProposalSignal[]
+  /** How the change will be checked; required for weak evidence (§9.2). */
+  checkText?: string
+  status: ProposalStatus
+  decidedAt?: number
+}
+
+/** What an accepted proposal (or later, a manual edit) changed: the plan history (PLAN-3). */
+export interface PlanChange extends Row {
+  proposalId?: string
+  targetType: string
+  targetId?: string
+  before?: unknown
+  after?: unknown
+  at: number
+}
+
+export interface EvidenceSource {
+  citation: string
+  url?: string
+}
+
+/** An entry in the evidence library (COACH-4, SPEC Appendix A). Only verified items go to the coach. */
+export interface EvidenceItem extends Row {
+  title: string
+  claim: string
+  implications?: string
+  grade: EvidenceGrade
+  sources?: EvidenceSource[]
+  verified: boolean
+  caveats?: string
+  tags?: string[]
 }

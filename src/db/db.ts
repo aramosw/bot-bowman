@@ -1,10 +1,15 @@
 import Dexie, { type EntityTable } from 'dexie'
 import type {
   Block,
+  CoachMessage,
+  Conversation,
+  EvidenceItem,
   Exercise,
   ExerciseLog,
   Niggle,
+  PlanChange,
   PlannedSession,
+  Proposal,
   Readiness,
   Session,
   SessionTemplate,
@@ -55,6 +60,11 @@ export class BotBowmanDb extends Dexie {
   testResults!: EntityTable<TestResult, 'id'>
   niggles!: EntityTable<Niggle, 'id'>
   settings!: EntityTable<Settings, 'id'>
+  conversations!: EntityTable<Conversation, 'id'>
+  messages!: EntityTable<CoachMessage, 'id'>
+  proposals!: EntityTable<Proposal, 'id'>
+  planChanges!: EntityTable<PlanChange, 'id'>
+  evidenceItems!: EntityTable<EvidenceItem, 'id'>
   outbox!: EntityTable<OutboxEntry, 'key'>
   meta!: EntityTable<Meta, 'key'>
 
@@ -94,6 +104,13 @@ export class BotBowmanDb extends Dexie {
     })
     this.version(7).stores({
       templateTests: 'id, templateId',
+    })
+    this.version(8).stores({
+      conversations: 'id, sessionId, createdAt',
+      messages: 'id, conversationId',
+      proposals: 'id, status, batchId, conversationId, sessionId',
+      planChanges: 'id, proposalId',
+      evidenceItems: 'id',
     })
   }
 }

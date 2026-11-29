@@ -4,10 +4,15 @@ import type { Table } from 'dexie'
 import { db } from './db'
 import type {
   Block,
+  CoachMessage,
+  Conversation,
+  EvidenceItem,
   Exercise,
   ExerciseLog,
   Niggle,
+  PlanChange,
   PlannedSession,
+  Proposal,
   Readiness,
   Row,
   Session,
@@ -43,6 +48,11 @@ export interface SyncedRows {
   testResults: TestResult
   niggles: Niggle
   settings: Settings
+  conversations: Conversation
+  messages: CoachMessage
+  proposals: Proposal
+  planChanges: PlanChange
+  evidenceItems: EvidenceItem
 }
 
 export type SyncedTable = keyof SyncedRows
@@ -66,6 +76,11 @@ export const SYNCED_TABLES: SyncedTable[] = [
   'testResults',
   'niggles',
   'settings',
+  'conversations',
+  'messages',
+  'proposals',
+  'planChanges',
+  'evidenceItems',
 ]
 
 export function table<K extends SyncedTable>(name: K): Table<SyncedRows[K], string> {
