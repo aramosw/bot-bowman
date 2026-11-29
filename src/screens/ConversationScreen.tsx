@@ -97,6 +97,14 @@ export function ConversationScreen({ conversationId }: { conversationId: string 
       </ol>
 
       {error && <p className="banner banner--error">{error}</p>}
+      {/* The athlete's last message got no reply (the coach failed): send it again without retyping. */}
+      {!busy && stage !== 'start' && messages.at(-1)?.role === 'user' && (
+        <div className="button-row">
+          <button className="button" disabled={!canCall} onClick={() => turn(conversation, stage === 'answer' ? 'proposals' : 'chat')}>
+            Try Again
+          </button>
+        </div>
+      )}
       {!canCall && <p className="banner">The coach needs a connection. Your logs are saved; come back when you’re online.</p>}
 
       {stage === 'start' && (
