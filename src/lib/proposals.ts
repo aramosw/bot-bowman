@@ -329,7 +329,7 @@ export function diffLine(change: ProposalChange, data: PlanData): string {
     case 'plan_draft':
       return previewDraft(change.draft).join(' · ') || 'Add to the plan'
     case 'note':
-      return 'Note, no change'
+      return 'Note (no plan change)'
   }
 }
 

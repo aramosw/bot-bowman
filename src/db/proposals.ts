@@ -159,7 +159,7 @@ export async function acceptProposal(id: string, edited?: ProposalChange, now = 
     const issues = validateChange(change, data)
     if (issues.length) throw new ProposalError(issues.join(' '))
     await applyChange(change)
-    await save('planChanges', {
+    if (change.kind !== 'note') await save('planChanges', {
       id: newId('pc'),
       proposalId: id,
       ...targetOf(change),
