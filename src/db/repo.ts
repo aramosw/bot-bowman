@@ -104,8 +104,10 @@ export async function saveMany<K extends SyncedTable>(
 }
 
 /**
- * Writes rows keeping their own `updatedAt` (0 when unset) and queues them at that time, so any
- * real edit made elsewhere wins over them, on the server and on pull. For migrating seeded data.
+ * Writes rows with the `updatedAt` they carry (0 when unset) and queues them at that time, instead of
+ * stamping now, so any real edit made elsewhere wins over them, on the server and on pull. For
+ * upgrading seeded data: give the row a time just after the copy it replaces, since a tie goes to the
+ * server's copy on pull (sync/merge.ts).
  */
 export async function saveKeepingTime<K extends SyncedTable>(name: K, rows: SyncedRows[K][]): Promise<void> {
   if (rows.length === 0) return
