@@ -22,7 +22,7 @@ describe('coach output schemas', () => {
 
   it('offer the change kinds the app can apply (plan drafts come later)', () => {
     const kinds = objects(SCHEMA.proposals)
-      .map((o) => (o.properties as Record<string, { const?: string }> | undefined)?.kind?.const)
+      .map((o) => (o.properties as Record<string, { enum?: string[] }> | undefined)?.kind?.enum?.[0])
       .filter(Boolean)
     expect(kinds.sort()).toEqual(CHANGE_KINDS.filter((k) => k !== 'plan_draft').sort())
   })

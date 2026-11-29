@@ -1,17 +1,26 @@
 import { describe, expect, it } from 'vitest'
-import { canSpend, capGbp, costUsd, gbpRate, monthKey } from './cost'
+import { canSpend, capGbp, costUsd, gbpRate, monthKey, pickModel } from './cost'
+
+const u = (input = 0, output = 0, cacheRead = 0, cacheWrite = 0) => ({ input, output, cacheRead, cacheWrite })
 
 describe('coach cost', () => {
   it('prices a call from its usage', () => {
     // 6k uncached in, 4k cache read, 2.5k out on Sonnet 5.5
-    const usd = costUsd('claude-sonnet-5-5', { input_tokens: 6000, cache_read_input_tokens: 4000, output_tokens: 2500 })
-    expect(usd).toBeCloseTo(0.012 + 0.0004 + 0.025, 6)
-    expect(costUsd('claude-opus-5-5', { output_tokens: 1_000_000 })).toBe(20)
-    expect(costUsd('claude-sonnet-5-5', { cache_creation_input_tokens: 1_000_000 })).toBe(2.5)
+    expect(costUsd('claude-sonnet-5-5', u(6000, 2500, 4000))).toBeCloseTo(0.012 + 0.0004 + 0.025, 6)
+    expect(costUsd('claude-opus-5-5', u(0, 1_000_000))).toBe(20)
+    expect(costUsd('claude-sonnet-5-5', u(0, 0, 0, 1_000_000))).toBe(2.5)
+    expect(costUsd('gemini-3.8-flash', u(1_000_000, 1_000_000))).toBe(4.5)
   })
 
-  it('costs an unknown model at the top price', () => {
-    expect(costUsd('mystery', { output_tokens: 1_000_000 })).toBe(50)
+  it('costs nothing on a free tier and the top price for an unknown model', () => {
+    expect(costUsd('gemini-3.8-flash', u(1_000_000, 1_000_000), true)).toBe(0)
+    expect(costUsd('mystery', u(0, 1_000_000))).toBe(50)
+  })
+
+  it('picks a known model for the provider, else its default', () => {
+    expect(pickModel('claude')).toBe('claude-sonnet-5-5')
+    expect(pickModel('claude', 'claude-haiku-5-5')).toBe('claude-haiku-5-5')
+    expect(pickModel('gemini', 'claude-haiku-5-5')).toBe('gemini-3.8-flash')
   })
 
   it('keys months in Europe/London', () => {

@@ -1,50 +1,60 @@
 // Price and spend-cap maths for the coach (COACH-7, D4). Plain TypeScript with no Deno or Node
-// imports, so the function and Vitest share it. Prices are USD per million tokens from the
-// claude-api skill's table (cached 3 Nov 2026); check them when changing models.
+// imports, so the function and Vitest share it. Prices are USD per million tokens: Claude from the
+// claude-api skill's table (cached 3 Nov 2026), Gemini from Google's pricing page (read 29 Nov 2026).
+// Check them when changing models.
+
+export type ProviderId = 'claude' | 'gemini'
 
 export interface Price {
   input: number
   output: number
   cacheRead: number
-  /** 5-minute cache writes cost 1.25 × input. */
   cacheWrite: number
 }
 
-const p = (input: number, output: number, cacheRead: number): Price => ({ input, output, cacheRead, cacheWrite: input * 1.25 })
+/** Claude 5-minute cache writes cost 1.25 × input. */
+const claude = (input: number, output: number, cacheRead: number): Price => ({ input, output, cacheRead, cacheWrite: input * 1.25 })
 
 export const PRICES: Record<string, Price> = {
-  'claude-sonnet-5-5': p(2, 10, 0.1),
-  'claude-opus-5-5': p(4, 20, 0.2),
+  'claude-sonnet-5-5': claude(2, 10, 0.1),
+  'claude-opus-5-5': claude(4, 20, 0.2),
+  // Cache read assumed at 0.1 × input [J]; the skill's table lists input and output only.
+  'claude-haiku-5-5': claude(0.1, 0.5, 0.01),
   // Possible server-side fallback targets.
-  'claude-sonnet-5': p(2, 10, 0.2),
-  'claude-opus-5': p(5, 25, 0.5),
-  'claude-opus-4-8': p(5, 25, 0.5),
+  'claude-sonnet-5': claude(2, 10, 0.2),
+  'claude-opus-5': claude(5, 25, 0.5),
+  'claude-opus-4-8': claude(5, 25, 0.5),
+  // Paid tier. gemini-3.8-flash doubles to $1.50 / $7.50 on 1 Jan 2027. Output includes thinking.
+  'gemini-3.8-flash': { input: 0.75, output: 3.75, cacheRead: 0.075, cacheWrite: 0.75 },
+  'gemini-3.5-flash-lite': { input: 0.3, output: 2.5, cacheRead: 0.03, cacheWrite: 0.3 },
 }
 
-/** Models the user can pick in Settings. */
-export const MODELS = ['claude-sonnet-5-5', 'claude-opus-5-5'] as const
-export const DEFAULT_MODEL = 'claude-sonnet-5-5'
+/** Models the user can pick in Settings, per provider; the first is the default. */
+export const MODELS: Record<ProviderId, string[]> = {
+  claude: ['claude-sonnet-5-5', 'claude-haiku-5-5', 'claude-opus-5-5'],
+  gemini: ['gemini-3.8-flash', 'gemini-3.5-flash-lite'],
+}
+
+export function pickModel(provider: ProviderId, setting?: string): string {
+  return setting && MODELS[provider].includes(setting) ? setting : MODELS[provider][0]
+}
 
 /** An unknown model is costed at the highest price, so the cap still holds. */
-const UNKNOWN: Price = p(10, 50, 1)
+const UNKNOWN: Price = claude(10, 50, 1)
 
+/** Token counts, normalised across providers. `input` excludes cache reads and writes. */
 export interface Usage {
-  input_tokens?: number | null
-  output_tokens?: number | null
-  cache_read_input_tokens?: number | null
-  cache_creation_input_tokens?: number | null
+  input: number
+  output: number
+  cacheRead: number
+  cacheWrite: number
 }
 
-export function costUsd(model: string, usage: Usage): number {
+/** Cost of one call. On Gemini's free tier nothing is billed, so it costs nothing. */
+export function costUsd(model: string, usage: Usage, freeTier = false): number {
+  if (freeTier) return 0
   const price = PRICES[model] ?? UNKNOWN
-  const n = (v?: number | null) => v ?? 0
-  return (
-    (n(usage.input_tokens) * price.input +
-      n(usage.output_tokens) * price.output +
-      n(usage.cache_read_input_tokens) * price.cacheRead +
-      n(usage.cache_creation_input_tokens) * price.cacheWrite) /
-    1_000_000
-  )
+  return (usage.input * price.input + usage.output * price.output + usage.cacheRead * price.cacheRead + usage.cacheWrite * price.cacheWrite) / 1_000_000
 }
 
 /** "2026-12" for the month in Europe/London (D7). */

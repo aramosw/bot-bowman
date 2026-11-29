@@ -52,7 +52,7 @@ const CHANGE = {
   anyOf: [
     obj(
       {
-        kind: { const: 'session_gym' },
+        kind: { type: 'string', enum: ['session_gym'] },
         plannedSessionId: str,
         templateExerciseId: str,
         set: obj({ sets: int, repMin: int, repMax: int, targetRir: int, weightKg: num, note: str }),
@@ -61,7 +61,7 @@ const CHANGE = {
     ),
     obj(
       {
-        kind: { const: 'session_swim' },
+        kind: { type: 'string', enum: ['session_swim'] },
         plannedSessionId: str,
         templateSwimSetId: str,
         set: obj({ reps: int, distanceM: num, description: str, target: str, omit: { type: 'boolean' } }),
@@ -69,25 +69,25 @@ const CHANGE = {
       ['kind', 'plannedSessionId', 'templateSwimSetId', 'set'],
     ),
     obj(
-      { kind: { const: 'template_gym' }, templateExerciseId: str, set: obj({ sets: int, repMin: int, repMax: int, targetRir: int, restS: int, notes: str }) },
+      { kind: { type: 'string', enum: ['template_gym'] }, templateExerciseId: str, set: obj({ sets: int, repMin: int, repMax: int, targetRir: int, restS: int, notes: str }) },
       ['kind', 'templateExerciseId', 'set'],
     ),
     obj(
-      { kind: { const: 'template_swim' }, action: { type: 'string', enum: ['update', 'add', 'remove'] }, templateId: str, templateSwimSetId: str, set: swimFields },
+      { kind: { type: 'string', enum: ['template_swim'] }, action: { type: 'string', enum: ['update', 'add', 'remove'] }, templateId: str, templateSwimSetId: str, set: swimFields },
       ['kind', 'action', 'templateId'],
     ),
-    obj({ kind: { const: 'week' }, weekPlanId: str, type: WEEK_TYPE, notes: str }, ['kind', 'weekPlanId']),
-    obj({ kind: { const: 'layout' }, blockId: str, weekType: WEEK_TYPE, entries: { type: 'array', items: layoutEntry } }, ['kind', 'blockId', 'weekType', 'entries']),
+    obj({ kind: { type: 'string', enum: ['week'] }, weekPlanId: str, type: WEEK_TYPE, notes: str }, ['kind', 'weekPlanId']),
+    obj({ kind: { type: 'string', enum: ['layout'] }, blockId: str, weekType: WEEK_TYPE, entries: { type: 'array', items: layoutEntry } }, ['kind', 'blockId', 'weekType', 'entries']),
     obj(
       {
-        kind: { const: 'settings' },
+        kind: { type: 'string', enum: ['settings'] },
         threshold: obj({ key: str, value: num }, ['key', 'value']),
         niggleAdvice: { type: 'array', items: obj({ area: str, advice: str }, ['area', 'advice']) },
         strokeCountStrokes: { type: 'array', items: str },
       },
       ['kind'],
     ),
-    obj({ kind: { const: 'note' } }, ['kind']),
+    obj({ kind: { type: 'string', enum: ['note'] } }, ['kind']),
   ],
 }
 

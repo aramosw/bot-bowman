@@ -376,7 +376,7 @@ export interface Settings extends Row {
 }
 
 export interface CoachSettings {
-  provider?: 'claude'
+  provider?: 'claude' | 'gemini'
   model?: string
   /** Monthly cap in £ (D4); the coach function also caps at £20. */
   capGbp?: number
