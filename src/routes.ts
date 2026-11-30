@@ -24,6 +24,16 @@ export type Route =
   /** The debrief of a logged session (COACH-1). */
   | { name: 'debrief'; sessionId: string }
   | { name: 'evidence' }
+  /** The landing page for signed-out visitors. */
+  | { name: 'welcome' }
+  | { name: 'signIn' }
+  | { name: 'signUp' }
+  /** Forgotten password: email, code, new password. */
+  | { name: 'reset' }
+  /** Get started after sign-up: welcome, plan, next steps. */
+  | { name: 'start' }
+  /** How to use each screen, and the weekly workflow. */
+  | { name: 'guide' }
 
 export function parseHash(hash: string): Route {
   const parts = hash.replace(/^#\/?/, '').split('/').filter(Boolean).map(decodeURIComponent)
@@ -60,16 +70,52 @@ export function parseHash(hash: string): Route {
       return second ? { name: 'debrief', sessionId: second } : { name: 'coach' }
     case 'evidence':
       return { name: 'evidence' }
+    case 'welcome':
+      return { name: 'welcome' }
+    case 'sign-in':
+      return { name: 'signIn' }
+    case 'sign-up':
+      return { name: 'signUp' }
+    case 'reset':
+      return { name: 'reset' }
+    case 'start':
+      return { name: 'start' }
+    case 'guide':
+      return { name: 'guide' }
     default:
       return { name: 'home' }
   }
 }
 
 /** Logging and entry screens: no tab bar, and on the phone no top bar either. */
-const FOCUS = new Set<Route['name']>(['log', 'session', 'newLog', 'readiness', 'tests', 'niggles', 'chat', 'debrief'])
+const FOCUS = new Set<Route['name']>([
+  'log',
+  'session',
+  'newLog',
+  'readiness',
+  'tests',
+  'niggles',
+  'chat',
+  'debrief',
+  'start',
+])
 
 export function isFocusRoute(route: Route): boolean {
   return FOCUS.has(route.name)
+}
+
+/** Pages a signed-out visitor sees without the app shell: the landing page and the sign-in pages. */
+const STANDALONE = new Set<Route['name']>(['welcome', 'signIn', 'signUp', 'reset'])
+
+export function isStandaloneRoute(route: Route): boolean {
+  return STANDALONE.has(route.name)
+}
+
+/** Pages open to a signed-out visitor who hasn't chosen to use the app without an account. */
+const PUBLIC = new Set<Route['name']>([...STANDALONE, 'guide'])
+
+export function isPublicRoute(route: Route): boolean {
+  return PUBLIC.has(route.name)
 }
 
 export function href(route: Route): string {
@@ -95,6 +141,10 @@ export function href(route: Route): string {
       return `#/chat/${encodeURIComponent(route.conversationId)}`
     case 'debrief':
       return `#/debrief/${encodeURIComponent(route.sessionId)}`
+    case 'signIn':
+      return '#/sign-in'
+    case 'signUp':
+      return '#/sign-up'
     default:
       return `#/${route.name}`
   }

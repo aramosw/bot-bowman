@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest'
-import { href, parseHash, type Route } from './routes'
+import { href, isPublicRoute, isStandaloneRoute, parseHash, type Route } from './routes'
 
 describe('routes', () => {
   it.each<[string, Route]>([
@@ -22,6 +22,12 @@ describe('routes', () => {
     ['#/debrief/s-ps-1', { name: 'debrief', sessionId: 's-ps-1' }],
     ['#/evidence', { name: 'evidence' }],
     ['#/nowhere', { name: 'home' }],
+    ['#/welcome', { name: 'welcome' }],
+    ['#/sign-in', { name: 'signIn' }],
+    ['#/sign-up', { name: 'signUp' }],
+    ['#/reset', { name: 'reset' }],
+    ['#/start', { name: 'start' }],
+    ['#/guide', { name: 'guide' }],
     ['#/day/2026-12-09', { name: 'calendar', view: 'day', date: '2026-12-09' }],
     ['#/week/2026-12-09', { name: 'calendar', view: 'week', date: '2026-12-07' }],
     ['#/month/2026-12', { name: 'calendar', view: 'month', date: '2026-12-01' }],
@@ -39,6 +45,12 @@ describe('routes', () => {
     { name: 'calendar', view: 'day', date: '2026-12-09' },
     { name: 'calendar', view: 'week', date: '2026-12-07' },
     { name: 'calendar', view: 'month', date: '2026-12-01' },
+    { name: 'signIn' },
+    { name: 'signUp' },
+    { name: 'reset' },
+    { name: 'start' },
+    { name: 'guide' },
+    { name: 'welcome' },
   ])('round-trips %o', (route) => {
     expect(parseHash(href(route))).toEqual(route)
   })
@@ -46,5 +58,14 @@ describe('routes', () => {
   it('writes weeks by their Monday and months by year and month', () => {
     expect(href({ name: 'calendar', view: 'week', date: '2026-12-10' })).toBe('#/week/2026-12-07')
     expect(href({ name: 'calendar', view: 'month', date: '2026-12-31' })).toBe('#/month/2026-12')
+  })
+
+  it('opens the landing, sign-in pages and guide to signed-out visitors, and nothing else', () => {
+    expect(isPublicRoute({ name: 'guide' })).toBe(true)
+    expect(isPublicRoute({ name: 'signUp' })).toBe(true)
+    expect(isPublicRoute({ name: 'home' })).toBe(false)
+    expect(isPublicRoute({ name: 'start' })).toBe(false)
+    expect(isStandaloneRoute({ name: 'guide' })).toBe(false)
+    expect(isStandaloneRoute({ name: 'welcome' })).toBe(true)
   })
 })

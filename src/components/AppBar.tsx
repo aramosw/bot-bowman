@@ -27,6 +27,12 @@ const SECTION: Record<Route['name'], Route['name']> = {
   chat: 'coach',
   debrief: 'coach',
   evidence: 'coach',
+  welcome: 'home',
+  signIn: 'settings',
+  signUp: 'settings',
+  reset: 'settings',
+  start: 'home',
+  guide: 'settings',
 }
 
 export function AppBar({ route }: { route: Route }) {
