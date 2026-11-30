@@ -8,7 +8,8 @@ const reply = vi.fn<() => Promise<CoachReply>>()
 vi.mock('./client', async (orig) => ({ ...(await orig<typeof import('./client')>()), askCoach: (...args: unknown[]) => (calls.push(args), reply()) }))
 const calls: unknown[][] = []
 
-const { buildPacket, ensureDebrief, messagesOf, replyContent, sendTurn } = await import('./conversation')
+const { buildPacket, deleteConversation, ensureDebrief, messagesOf, newChat, renameConversation, replyContent, rewindTo, sendTurn, titleFrom } =
+  await import('./conversation')
 
 const meta = { provider: 'fake', model: 'fake', freeTier: true, costGbp: 0, spentGbp: 0, capGbp: 20 }
 
@@ -70,5 +71,49 @@ describe('coach conversations', () => {
   it('formats replies with numbered questions', () => {
     expect(replyContent({ reply: ' Hi ', questions: ['A?', 'B?'] })).toBe('Hi\n\n1. A?\n2. B?')
     expect(replyContent({ reply: 'Hi' })).toBe('Hi')
+  })
+})
+
+describe('managing chats', () => {
+  async function debriefWithProposal() {
+    const conv = await ensureDebrief('s-1')
+    reply.mockResolvedValueOnce({ ...meta, output: { reply: 'Questions?', questions: ['How was it?'] } })
+    await sendTurn(conv, 'questions', undefined, '2026-12-09')
+    const week = (await db.weekPlans.toArray())[0]
+    reply.mockResolvedValueOnce({
+      ...meta,
+      output: { reply: 'Ease off.', proposals: [{ change: { kind: 'week', weekPlanId: week.id, notes: 'Easy' }, rationale: 'Tired.', evidence_grade: 'J', source: 'data', check: 'RPE' }] },
+    })
+    const turn = await sendTurn(conv, 'proposals', 'Tired.', '2026-12-09')
+    return { conv, proposalId: turn.proposalIds[0] }
+  }
+
+  it('names a new chat after its first message, until renamed', async () => {
+    const id = await newChat()
+    const conv = (await db.conversations.get(id))!
+    reply.mockResolvedValue({ ...meta, output: { reply: 'Sure.' } })
+    await sendTurn(conv, 'chat', 'Should I swim on Saturday?\nI feel fine.', '2026-12-09')
+    expect((await db.conversations.get(id))?.title).toBe('Should I swim on Saturday?')
+    await renameConversation(id, '  Saturday swim  ')
+    await sendTurn(conv, 'chat', 'And Sunday?', '2026-12-09')
+    expect((await db.conversations.get(id))?.title).toBe('Saturday swim')
+    expect(titleFrom('x'.repeat(60))).toHaveLength(48)
+  })
+
+  it('rewinds to an edited answer and drops the undecided proposals after it', async () => {
+    const { conv, proposalId } = await debriefWithProposal()
+    const answer = (await messagesOf(conv.id))[1]
+    expect(await rewindTo(conv, answer.id)).toBe('proposals')
+    expect((await messagesOf(conv.id)).map((m) => m.role)).toEqual(['assistant'])
+    expect(await db.proposals.get(proposalId)).toBeUndefined()
+  })
+
+  it('deletes a conversation but keeps proposals already decided', async () => {
+    const { conv, proposalId } = await debriefWithProposal()
+    await db.proposals.update(proposalId, { status: 'accepted' })
+    await deleteConversation(conv.id)
+    expect(await db.conversations.get(conv.id)).toBeUndefined()
+    expect(await messagesOf(conv.id)).toEqual([])
+    expect((await db.proposals.get(proposalId))?.status).toBe('accepted')
   })
 })

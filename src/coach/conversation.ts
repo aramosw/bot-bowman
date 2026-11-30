@@ -3,7 +3,7 @@
 // everything else, so a conversation shows on both devices.
 import { db } from '../db/db'
 import { createProposals, loadPlanData } from '../db/proposals'
-import { save, transact } from '../db/repo'
+import { patch, remove, save, transact } from '../db/repo'
 import { resolveFatigueSettings, SETTINGS_ID } from '../db/settings'
 import type { CoachMessage, Conversation, ConversationKind } from '../db/types'
 import { appToday } from '../lib/clock'
@@ -68,6 +68,51 @@ export async function newChat(now = Date.now()): Promise<string> {
   return id
 }
 
+/** A chat's name in the list. Debriefs keep theirs until renamed. */
+export async function renameConversation(id: string, title: string): Promise<void> {
+  const next = title.trim()
+  if (next) await patch('conversations', id, { title: next.slice(0, 80) })
+}
+
+/** A new chat is named after its first message, as Claude does, until the athlete renames it. */
+export function titleFrom(text: string): string {
+  const line = text.trim().split(/\r?\n/)[0].replace(/\s+/g, ' ')
+  return line.length > 48 ? `${line.slice(0, 47).trimEnd()}…` : line
+}
+
+/** Pending lines that came with these replies; accepted or rejected ones stay, as the record of a change. */
+async function pendingProposalIds(messages: CoachMessage[]): Promise<string[]> {
+  const ids = messages.flatMap((m) => m.proposalIds ?? [])
+  return (await db.proposals.bulkGet(ids)).filter((p) => p?.status === 'pending').map((p) => p!.id)
+}
+
+/** Deletes a debrief or chat, its messages and its undecided proposals. */
+export async function deleteConversation(id: string): Promise<void> {
+  await transact(['conversations', 'messages', 'proposals'], async () => {
+    const messages = await messagesOf(id)
+    await remove('proposals', await pendingProposalIds(messages))
+    await remove('messages', messages.map((m) => m.id))
+    await remove('conversations', [id])
+  })
+}
+
+/**
+ * Editing a sent message: removes it and everything after it (with the undecided proposals of those
+ * replies), so the edited text can be sent in its place. Returns the mode to send it with.
+ */
+export async function rewindTo(conversation: Conversation, messageId: string): Promise<CoachMode> {
+  return transact(['messages', 'proposals'], async () => {
+    const messages = await messagesOf(conversation.id)
+    const at = messages.findIndex((m) => m.id === messageId)
+    if (at === -1) return 'chat'
+    const later = messages.slice(at)
+    await remove('proposals', await pendingProposalIds(later))
+    await remove('messages', later.map((m) => m.id))
+    const replies = messages.slice(0, at).filter((m) => m.role === 'assistant').length
+    return conversation.kind === 'debrief' && replies <= 1 ? 'proposals' : 'chat'
+  })
+}
+
 /** The coach's reply as conversation text: the reply, then any questions, numbered. */
 export function replyContent(output: CoachOutput): string {
   const qs = output.questions?.length ? `\n\n${output.questions.map((q, i) => `${i + 1}. ${q}`).join('\n')}` : ''
@@ -93,6 +138,8 @@ export interface TurnResult {
 export async function sendTurn(conversation: Conversation, mode: CoachMode, text?: string, today: IsoDate = appToday()): Promise<TurnResult> {
   if (text?.trim()) {
     await save('messages', { id: newId('msg'), conversationId: conversation.id, role: 'user', content: text.trim(), createdAt: Date.now() })
+    const current = await db.conversations.get(conversation.id)
+    if (current?.kind === 'chat' && (!current.title || current.title === 'Chat')) await patch('conversations', current.id, { title: titleFrom(text) })
   }
   const history = (await messagesOf(conversation.id)).map((m) => ({ role: m.role, content: m.content }))
   const packet = await buildPacket(conversation.sessionId, today)
