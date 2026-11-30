@@ -5,6 +5,7 @@ import {
   addExercise,
   finishSession,
   keyForPlanned,
+  reopenSession,
   saveSet,
   setPlannedSkipped,
   setOverride,
@@ -57,6 +58,20 @@ describe('gym logging', () => {
     expect(await status()).toBe('planned')
     await finishSession(key, { sessionRpe: 7, durationMin: 55 })
     expect(await status()).toBe('done')
+    expect((await db.sessions.get(key.sessionId))?.srpe).toBe(385)
+  })
+
+  it('reopens a finished session, keeping its sets and RPE but not its load', async () => {
+    await saveSet(key, squat, 1, { weight: 80, reps: 5 })
+    await finishSession(key, { sessionRpe: 7, durationMin: 55 })
+    await reopenSession(key.sessionId)
+    expect(await status()).toBe('planned')
+    const session = await db.sessions.get(key.sessionId)
+    expect(session).toMatchObject({ sessionRpe: 7, durationMin: 55 })
+    expect(session?.finishedAt).toBeUndefined()
+    expect(session?.srpe).toBeUndefined()
+    expect(await db.setLogs.count()).toBe(1)
+    await finishSession(key, { sessionRpe: 7, durationMin: 55 })
     expect((await db.sessions.get(key.sessionId))?.srpe).toBe(385)
   })
 

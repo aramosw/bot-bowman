@@ -1,5 +1,5 @@
 import { useEffect, useState } from 'react'
-import { finishSession, updateSessionDetails, type SessionKey } from '../db/logging'
+import { finishSession, reopenSession, updateSessionDetails, type SessionKey } from '../db/logging'
 import type { Session } from '../db/types'
 import { srpe } from '../lib/status'
 import { href } from '../routes'
@@ -130,6 +130,12 @@ export function FinishPanel({ sessionKey, session, onDone, guessDuration = true,
           <a className="button" href={href({ name: 'debrief', sessionId: session.id })}>
             Debrief With Coach
           </a>
+        )}
+        {/* Undo Finish: back to not done, with everything logged kept. */}
+        {finished && session && (
+          <button className="button button--quiet" onClick={() => reopenSession(session.id)}>
+            Reopen Session
+          </button>
         )}
       </div>
     </section>

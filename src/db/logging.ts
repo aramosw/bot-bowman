@@ -197,6 +197,23 @@ export async function finishSession(
   })
 }
 
+/**
+ * Undoes Finish: the session is open again, its planned session back to planned (or moved), and its
+ * load no longer counted. RPE, duration, notes and every logged set stay, ready to finish again.
+ */
+export async function reopenSession(sessionId: string): Promise<void> {
+  await transact([...LOG_TABLES], async () => {
+    const session = await db.sessions.get(sessionId)
+    if (!session || session.finishedAt === undefined) return
+    await save('sessions', { ...session, finishedAt: undefined, srpe: undefined })
+    const planned = session.plannedSessionId ? await db.plannedSessions.get(session.plannedSessionId) : undefined
+    if (planned && planned.status !== 'skipped') {
+      const status = planned.movedFromDate ? 'moved' : 'planned'
+      if (planned.status !== status) await patch('plannedSessions', planned.id, { status })
+    }
+  })
+}
+
 /** Edits RPE / duration / notes of a session without finishing it. */
 export async function updateSessionDetails(
   key: SessionKey,
