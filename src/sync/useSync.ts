@@ -3,6 +3,7 @@
 import { liveQuery } from 'dexie'
 import { useEffect, useSyncExternalStore } from 'react'
 import { db } from '../db/db'
+import { claimDevice } from '../db/deviceOwner'
 import { applyPlanUpdates } from '../db/planUpdates'
 import type { AuthState } from '../hooks/useAuth'
 import { syncOnce } from './engine'
@@ -44,6 +45,7 @@ const INTERVAL_MS = 5 * 60 * 1000
 
 export function useSyncRunner(auth: AuthState): void {
   const userId = auth.status === 'signed-in' ? auth.session.user.id : undefined
+  const email = auth.status === 'signed-in' ? auth.session.user.email : undefined
 
   useEffect(() => {
     if (!userId || !supabase) {
@@ -55,6 +57,8 @@ export function useSyncRunner(auth: AuthState): void {
     let again = false
     let stopped = false
     let debounce: number | undefined
+    // Before anything syncs: another account's data leaves the device (AUTH-5).
+    let claimed: Promise<unknown> | undefined
 
     async function run() {
       if (stopped) return
@@ -66,6 +70,11 @@ export function useSyncRunner(auth: AuthState): void {
       running = true
       setState({ phase: 'syncing' })
       try {
+        claimed ??= claimDevice(userId!, email).catch((e: unknown) => {
+          claimed = undefined
+          throw e
+        })
+        await claimed
         await syncOnce(remote, userId!)
         // Once per device, from the freshly pulled plan; its writes queue the next push.
         await applyPlanUpdates()
@@ -109,5 +118,5 @@ export function useSyncRunner(auth: AuthState): void {
       window.clearTimeout(debounce)
       outbox.unsubscribe()
     }
-  }, [userId])
+  }, [userId]) // eslint-disable-line react-hooks/exhaustive-deps -- the email follows the user id
 }
