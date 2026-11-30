@@ -26,14 +26,14 @@ export function NoPlan() {
         <StarterCard />
       </div>
       <p className="muted">
-        Already have a plan on another device? <a href={href({ name: 'settings' })}>Sign in under Settings</a> and it syncs here.
+        Already have a plan on another device? <a href={href({ name: 'signIn' })}>Sign in</a> and it syncs here.
       </p>
     </section>
   )
 }
 
-/** The starter plan on a chosen Monday (PLAN-9). */
-export function StarterCard() {
+/** The starter plan on a chosen Monday (PLAN-9). Opens that week, unless `onLoaded` takes over. */
+export function StarterCard({ onLoaded }: { onLoaded?: () => void } = {}) {
   const [start, setStart] = useState(upcomingMonday(appToday()))
   const [busy, setBusy] = useState(false)
   const monday = mondayOf(start)
@@ -42,7 +42,8 @@ export function StarterCard() {
     setBusy(true)
     try {
       await loadStarter(monday)
-      navigate({ name: 'calendar', view: 'week', date: monday })
+      if (onLoaded) onLoaded()
+      else navigate({ name: 'calendar', view: 'week', date: monday })
     } finally {
       setBusy(false)
     }

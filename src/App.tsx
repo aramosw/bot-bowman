@@ -17,6 +17,7 @@ import { NigglesScreen } from './screens/NigglesScreen'
 import { PlanScreen } from './screens/PlanScreen'
 import { ReadinessScreen } from './screens/ReadinessScreen'
 import { SettingsScreen } from './screens/SettingsScreen'
+import { StartScreen } from './screens/StartScreen'
 import { TemplateEditor } from './screens/TemplateEditor'
 import { TestWeekScreen } from './screens/TestWeekScreen'
 import { WelcomeScreen } from './screens/WelcomeScreen'
@@ -90,6 +91,9 @@ export default function App() {
       break
     case 'evidence':
       screen = <EvidenceScreen />
+      break
+    case 'start':
+      screen = <StartScreen auth={auth} />
       break
     case 'calendar':
       screen = <CalendarScreen view={route.view} date={route.date} />
