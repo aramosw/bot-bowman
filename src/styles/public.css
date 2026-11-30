@@ -1,0 +1,112 @@
+/* Pages outside the app shell: sign-in pages and the landing page. */
+.public {
+  min-height: 100dvh;
+}
+
+/* Sign In, Create Account, Reset */
+.auth {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 20px;
+  min-height: 100dvh;
+  padding: max(28px, env(safe-area-inset-top)) 16px max(28px, env(safe-area-inset-bottom));
+}
+
+.auth__brand {
+  font-family: var(--font-display);
+  font-size: 1.6rem;
+  color: var(--ink);
+  text-decoration: none;
+}
+
+.auth__card {
+  width: 100%;
+  max-width: 420px;
+  padding: 28px 24px;
+}
+
+.auth__title {
+  margin-bottom: 8px;
+  font-size: 2.2rem;
+}
+
+.auth__form {
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+  margin-top: 18px;
+}
+
+.auth__form .banner {
+  margin: 0;
+}
+
+.auth__submit {
+  width: 100%;
+  margin-top: 4px;
+}
+
+.auth__label-row {
+  display: flex;
+  justify-content: space-between;
+  align-items: baseline;
+}
+
+.auth__forgot {
+  font-size: 0.8rem;
+}
+
+.auth__password {
+  position: relative;
+  display: block;
+}
+
+.auth__password .input {
+  width: 100%;
+  padding-right: 64px;
+  color: var(--ink);
+  font-size: 1rem;
+}
+
+.auth__reveal {
+  position: absolute;
+  inset: 0 4px 0 auto;
+  padding: 0 12px;
+  border: 0;
+  background: none;
+  color: var(--muted);
+  font: inherit;
+  font-size: 0.8rem;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.auth__hint {
+  font-size: 0.75rem;
+}
+
+.auth__code {
+  font-family: var(--font-mono);
+  font-size: 1.4rem !important;
+  letter-spacing: 0.3em;
+  text-align: center;
+}
+
+.auth__alt {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  gap: 8px;
+  margin-top: 16px;
+}
+
+.auth__switch {
+  margin: 18px 0 0;
+  text-align: center;
+}
+
+.auth__foot {
+  margin: 0;
+  font-size: 0.85rem;
+}

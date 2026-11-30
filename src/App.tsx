@@ -3,8 +3,9 @@ import { BlockEditor } from './screens/BlockEditor'
 import { ConfirmHost } from './components/ConfirmDialog'
 import { useAuth } from './hooks/useAuth'
 import { useSeed } from './hooks/useSeed'
-import { isFocusRoute, useRoute } from './routes'
+import { isFocusRoute, isStandaloneRoute, useRoute } from './routes'
 import { useSyncRunner } from './sync/useSync'
+import { AuthScreen } from './screens/AuthScreen'
 import { CalendarScreen } from './screens/CalendarScreen'
 import { CoachScreen } from './screens/CoachScreen'
 import { ConversationScreen, DebriefScreen } from './screens/ConversationScreen'
@@ -23,6 +24,23 @@ export default function App() {
   const seedError = useSeed()
   const auth = useAuth()
   useSyncRunner(auth)
+
+  if (isStandaloneRoute(route)) {
+    let page
+    switch (route.name) {
+      case 'signIn':
+      case 'signUp':
+      case 'reset':
+        page = <AuthScreen key={route.name} mode={route.name} auth={auth} />
+        break
+    }
+    return (
+      <main className="public">
+        {page}
+        <ConfirmHost />
+      </main>
+    )
+  }
 
   let screen
   switch (route.name) {

@@ -9,6 +9,10 @@ import './styles/panels.css'
 import './styles/screens.css'
 import './styles/logger.css'
 import './styles/coach.css'
+import './styles/public.css'
+import { verifyLinkInUrl } from './auth/auth'
+import { LINK_ERROR_KEY, RESET_STEP_KEY } from './screens/AuthScreen'
+import { supabase } from './sync/supabase'
 import { registerSW } from 'virtual:pwa-register'
 import App from './App.tsx'
 
@@ -23,6 +27,21 @@ registerSW({
     })
   },
 })
+
+// An email's confirm or reset link (?token_hash=…&type=…): check it, then open the right page.
+if (supabase) {
+  void verifyLinkInUrl(supabase.auth, window.location, window.history).then((outcome) => {
+    if (!outcome) return
+    if (outcome.kind === 'recovery') {
+      sessionStorage.setItem(RESET_STEP_KEY, '1')
+      window.location.hash = '#/reset'
+    } else if (outcome.kind === 'confirmed') window.location.hash = '#/start'
+    else {
+      sessionStorage.setItem(LINK_ERROR_KEY, outcome.error)
+      window.location.hash = '#/sign-in'
+    }
+  })
+}
 
 createRoot(document.getElementById('root')!).render(
   <StrictMode>
