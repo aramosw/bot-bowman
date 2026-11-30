@@ -1,4 +1,5 @@
 import type { AuthState } from '../hooks/useAuth'
+import { setGuest } from '../lib/guest'
 import { href, navigate } from '../routes'
 import { supabase } from '../sync/supabase'
 import { SyncStatus } from './SyncStatus'
@@ -30,6 +31,7 @@ export function AccountPanel({ auth }: { auth: AuthState }) {
             className="button"
             onClick={async () => {
               await supabase!.auth.signOut()
+              setGuest(false)
               navigate({ name: 'welcome' })
             }}
           >

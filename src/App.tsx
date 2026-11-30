@@ -2,8 +2,9 @@ import { AppBar } from './components/AppBar'
 import { BlockEditor } from './screens/BlockEditor'
 import { ConfirmHost } from './components/ConfirmDialog'
 import { useAuth } from './hooks/useAuth'
+import { useGate } from './hooks/useGate'
 import { useSeed } from './hooks/useSeed'
-import { isFocusRoute, isStandaloneRoute, useRoute } from './routes'
+import { isFocusRoute, isPublicRoute, isStandaloneRoute, useRoute } from './routes'
 import { useSyncRunner } from './sync/useSync'
 import { AuthScreen } from './screens/AuthScreen'
 import { CalendarScreen } from './screens/CalendarScreen'
@@ -18,15 +19,19 @@ import { ReadinessScreen } from './screens/ReadinessScreen'
 import { SettingsScreen } from './screens/SettingsScreen'
 import { TemplateEditor } from './screens/TemplateEditor'
 import { TestWeekScreen } from './screens/TestWeekScreen'
+import { WelcomeScreen } from './screens/WelcomeScreen'
 
 export default function App() {
   const route = useRoute()
   const seedError = useSeed()
   const auth = useAuth()
   useSyncRunner(auth)
+  const gate = useGate(auth)
 
-  if (isStandaloneRoute(route)) {
-    let page
+  // Signed-out visitors see the landing page in place of any app screen (AUTH-7).
+  if (gate === 'checking' && !isPublicRoute(route)) return <main className="public" />
+  if (isStandaloneRoute(route) || (gate === 'landing' && !isPublicRoute(route))) {
+    let page = <WelcomeScreen auth={auth} />
     switch (route.name) {
       case 'signIn':
       case 'signUp':
