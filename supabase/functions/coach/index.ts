@@ -87,6 +87,11 @@ Deno.serve(async (req) => {
   if (!['questions', 'proposals', 'chat'].includes(body.mode) || typeof body.context !== 'string') return json({ error: 'Bad request.' }, 400)
   if (body.context.length > 400_000) return json({ error: 'The context is too large.' }, 413)
 
+  // Only accounts granted coach access may spend on the coach (AUTH-8); the row can't be self-granted.
+  const { data: access, error: accessError } = await supabase.from('coach_access').select('active').maybeSingle()
+  if (accessError) return json({ error: 'Could not check coach access.' }, 500)
+  if (!access?.active) return json({ error: 'The coach isn’t available on this account yet.', locked: true }, 403)
+
   const { data: settingsRow } = await supabase.from('settings').select('coach').eq('id', 'settings').eq('deleted', false).maybeSingle()
   const coach = (settingsRow?.coach ?? {}) as { provider?: string; model?: string; capGbp?: number; usdToGbp?: number; instructions?: string }
   const providerId = chooseProvider(coach.provider)

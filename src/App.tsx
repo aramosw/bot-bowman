@@ -1,5 +1,7 @@
 import { AppBar } from './components/AppBar'
 import { BlockEditor } from './screens/BlockEditor'
+import { useCoachAccess } from './coach/useCoachAccess'
+import { CoachLocked } from './components/CoachLocked'
 import { ConfirmHost } from './components/ConfirmDialog'
 import { useAuth } from './hooks/useAuth'
 import { useGate } from './hooks/useGate'
@@ -29,6 +31,7 @@ export default function App() {
   const auth = useAuth()
   useSyncRunner(auth)
   const gate = useGate(auth)
+  const coachAccess = useCoachAccess(auth)
 
   // Signed-out visitors see the landing page in place of any app screen (AUTH-7).
   if (gate === 'checking' && !isPublicRoute(route)) return <main className="public" />
@@ -114,6 +117,12 @@ export default function App() {
       break
     default:
       screen = <CalendarScreen />
+  }
+
+  // The coach's screens need coach access (AUTH-8); the rest of the app doesn't.
+  if (route.name === 'coach' || route.name === 'chat' || route.name === 'debrief') {
+    if (coachAccess === 'checking') screen = <p className="muted">Loading…</p>
+    else if (coachAccess !== 'open') screen = <CoachLocked signedOut={coachAccess === 'signed-out'} />
   }
 
   return (
