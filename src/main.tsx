@@ -8,6 +8,7 @@ import './styles/calendar.css'
 import './styles/panels.css'
 import './styles/screens.css'
 import './styles/logger.css'
+import './styles/coach.css'
 import { registerSW } from 'virtual:pwa-register'
 import App from './App.tsx'
 

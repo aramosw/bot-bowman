@@ -66,7 +66,7 @@ export function parseHash(hash: string): Route {
 }
 
 /** Logging and entry screens: no tab bar, and on the phone no top bar either. */
-const FOCUS = new Set<Route['name']>(['log', 'session', 'newLog', 'readiness', 'tests', 'niggles'])
+const FOCUS = new Set<Route['name']>(['log', 'session', 'newLog', 'readiness', 'tests', 'niggles', 'chat', 'debrief'])
 
 export function isFocusRoute(route: Route): boolean {
   return FOCUS.has(route.name)

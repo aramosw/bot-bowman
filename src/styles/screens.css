@@ -699,8 +699,6 @@
 }
 
 /* Coach (S6) */
-.coach,
-.coach-chat,
 .evidence {
   max-width: 720px;
   margin: 0 auto;
@@ -711,21 +709,6 @@
 .evidence__list {
   display: grid;
   gap: 10px;
-}
-
-.coach__head {
-  display: flex;
-  align-items: baseline;
-  justify-content: space-between;
-  gap: 12px;
-}
-
-.coach__row {
-  display: flex;
-  justify-content: space-between;
-  gap: 12px;
-  color: inherit;
-  text-decoration: none;
 }
 
 .coach__foot {
@@ -774,42 +757,6 @@
   letter-spacing: 0.03em;
 }
 
-.coach-chat__messages {
-  display: grid;
-  gap: 12px;
-  margin: 16px 0;
-}
-
-.coach-msg {
-  display: grid;
-  gap: 8px;
-}
-
-.coach-msg__text {
-  margin: 0;
-  padding: 10px 14px;
-  border-radius: var(--radius);
-  white-space: pre-wrap;
-  overflow-wrap: anywhere;
-}
-
-.coach-msg--assistant .coach-msg__text {
-  background: var(--card);
-  border: 1px solid var(--hair);
-}
-
-.coach-msg--user .coach-msg__text {
-  justify-self: end;
-  max-width: 85%;
-  background: var(--tint);
-}
-
-.coach-chat__form {
-  display: grid;
-  gap: 8px;
-}
-
-.coach-chat__input,
 .evidence__form textarea {
   resize: vertical;
   font: inherit;

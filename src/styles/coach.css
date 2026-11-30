@@ -1,0 +1,509 @@
+/* Coach (S6), laid out like Claude: a chat list on the left, the conversation in a centred column,
+   and a rounded message box docked at the bottom. */
+
+.coach-layout {
+  display: grid;
+  gap: 28px;
+}
+
+@media (min-width: 900px) {
+  .coach-layout {
+    grid-template-columns: 260px minmax(0, 1fr);
+    align-items: start;
+    gap: 40px;
+  }
+
+  .chat-side {
+    position: sticky;
+    top: 76px;
+    max-height: calc(100dvh - 96px);
+    overflow-y: auto;
+    padding-right: 16px;
+    border-right: 1px solid var(--hair);
+  }
+
+  .chat__back {
+    display: none;
+  }
+}
+
+@media (max-width: 899px) {
+  /* Phone: the home shows the message box first and the chats under it; a chat has the whole screen. */
+  .coach-layout--home .chat-side {
+    order: 2;
+  }
+
+  .coach-layout--chat .chat-side {
+    display: none;
+  }
+}
+
+.button--small {
+  min-height: 34px;
+  padding: 0 14px;
+  font-size: 0.9rem;
+}
+
+/* Chat list */
+.chat-side {
+  display: grid;
+  align-content: start;
+  gap: 2px;
+}
+
+.chat-side__new {
+  justify-content: flex-start;
+  width: 100%;
+  margin-bottom: 6px;
+}
+
+.chat-side__heading {
+  margin: 18px 10px 6px;
+  font-family: var(--font-mono);
+  font-size: 11px;
+  font-weight: 400;
+  letter-spacing: 0.07em;
+  text-transform: uppercase;
+  color: var(--muted);
+}
+
+.chat-side__empty {
+  margin: 4px 10px;
+}
+
+.chat-list {
+  margin: 0;
+  gap: 1px;
+}
+
+.chat-list__row {
+  position: relative;
+  display: flex;
+  align-items: center;
+  border-radius: 10px;
+}
+
+.chat-list__row:hover,
+.chat-list__row--active {
+  background: var(--tint);
+}
+
+.chat-list__link {
+  flex: 1;
+  min-width: 0;
+  display: grid;
+  gap: 1px;
+  padding: 8px 10px;
+  color: inherit;
+  text-decoration: none;
+}
+
+.chat-list__title {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  font-size: 0.93rem;
+}
+
+.chat-list__date {
+  font-size: 0.75rem;
+  color: var(--muted);
+}
+
+.chat-list__more {
+  opacity: 0;
+}
+
+.chat-list__row:hover .chat-list__more,
+.chat-list__row--active .chat-list__more,
+.chat-list__more[aria-expanded='true'],
+.chat-list__more:focus-visible {
+  opacity: 1;
+}
+
+.chat-list__rename {
+  margin: 2px;
+  min-height: 38px;
+}
+
+.menu {
+  position: fixed;
+  z-index: 30;
+  display: grid;
+  width: 160px;
+  padding: 4px;
+  border-radius: 12px;
+  border: 1px solid var(--hair);
+  background: var(--card);
+  box-shadow: 0 8px 28px rgb(0 0 0 / 0.14);
+}
+
+.menu__item {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  min-height: 40px;
+  padding: 0 10px;
+  border: 0;
+  border-radius: 8px;
+  background: transparent;
+  color: var(--ink);
+  font: inherit;
+  font-size: 0.93rem;
+  text-align: left;
+  cursor: pointer;
+}
+
+.menu__item:hover {
+  background: var(--tint);
+}
+
+.menu__item--danger {
+  color: var(--bad);
+}
+
+/* Small borderless icon buttons: copy, edit, more */
+.icon-button--small {
+  width: 32px;
+  height: 32px;
+  border: 0;
+  border-radius: 8px;
+  background: transparent;
+  color: var(--muted);
+}
+
+.icon-button--small:hover {
+  background: var(--tint);
+  color: var(--ink);
+}
+
+/* Home */
+.coach-home {
+  width: 100%;
+  max-width: 720px;
+  margin: 0 auto;
+}
+
+.coach-home__greeting {
+  margin: 6vh 0 20px;
+  font-family: var(--font-display);
+  font-size: clamp(2.4rem, 6vw, 3.4rem);
+  font-weight: 400;
+  line-height: 1.05;
+  letter-spacing: -0.01em;
+  text-align: center;
+}
+
+.coach__proposals {
+  display: grid;
+  gap: 10px;
+}
+
+/* Message box */
+.composer {
+  display: grid;
+  gap: 4px;
+  padding: 12px 10px 8px 16px;
+  border: 1px solid var(--hair);
+  border-radius: 22px;
+  background: var(--card);
+  box-shadow: 0 1px 2px rgb(0 0 0 / 0.04), 0 8px 28px rgb(0 0 0 / 0.06);
+}
+
+.composer:focus-within {
+  border-color: color-mix(in srgb, var(--ink) 28%, var(--hair));
+}
+
+.composer__input {
+  min-height: 28px;
+  padding: 4px 6px 4px 0;
+  border: 0;
+  outline: 0;
+  resize: none;
+  background: transparent;
+  color: var(--ink);
+  /* 16 px stops iOS zooming in on focus. */
+  font: inherit;
+  font-size: 1rem;
+  line-height: 1.5;
+}
+
+.composer__bar {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+}
+
+.composer__extra {
+  display: flex;
+  gap: 6px;
+  margin-right: auto;
+}
+
+.composer .icon-button {
+  width: 36px;
+  height: 36px;
+  border: 0;
+  background: transparent;
+  color: var(--muted);
+}
+
+.composer .icon-button:hover {
+  background: var(--tint);
+  color: var(--ink);
+}
+
+.composer .icon-button--live {
+  background: var(--bad-bg);
+  color: var(--bad);
+}
+
+.send-button {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 36px;
+  height: 36px;
+  flex: none;
+  border: 0;
+  border-radius: 50%;
+  background: var(--ink);
+  color: var(--on-ink);
+  cursor: pointer;
+}
+
+.send-button:disabled {
+  background: var(--tint);
+  color: var(--muted);
+  cursor: default;
+}
+
+.composer__note {
+  margin: 0;
+  font-size: 0.8rem;
+  color: var(--warn);
+}
+
+/* Conversation */
+.chat {
+  display: flex;
+  flex-direction: column;
+  width: 100%;
+  max-width: 760px;
+  min-height: calc(100dvh - 120px);
+  margin: 0 auto;
+}
+
+.chat__head {
+  display: grid;
+  gap: 2px;
+  margin-bottom: 12px;
+  padding-bottom: 6px;
+  border-bottom: 1px solid var(--hair);
+}
+
+.chat__head .title-edit {
+  margin: 4px 0;
+}
+
+.chat__head .title-edit__input {
+  font-size: clamp(1.6rem, 4vw, 2.1rem);
+}
+
+.chat__meta {
+  margin: 0 0 4px;
+}
+
+.chat__messages {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  gap: 22px;
+  margin: 8px 0 20px;
+}
+
+.chat__empty {
+  margin-top: 10vh;
+  text-align: center;
+}
+
+.chat__dock {
+  position: sticky;
+  bottom: 0;
+  z-index: 5;
+  padding: 16px 0 calc(14px + env(safe-area-inset-bottom));
+  background: linear-gradient(to bottom, transparent, var(--paper) 18px);
+}
+
+.chat__start {
+  justify-content: center;
+}
+
+.msg {
+  display: grid;
+  gap: 4px;
+}
+
+.msg--user {
+  justify-items: end;
+}
+
+.msg__bubble {
+  max-width: min(85%, 560px);
+  margin: 0;
+  padding: 10px 16px;
+  border-radius: 18px;
+  background: var(--tint);
+  line-height: 1.5;
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+}
+
+.msg__proposals {
+  display: grid;
+  gap: 10px;
+  width: 100%;
+  margin-top: 6px;
+}
+
+.msg__actions {
+  display: flex;
+  gap: 2px;
+  opacity: 0;
+  transition: opacity 0.15s;
+}
+
+.msg--assistant .msg__actions {
+  margin-left: -8px;
+}
+
+.msg:hover .msg__actions,
+.msg:focus-within .msg__actions {
+  opacity: 1;
+}
+
+@media (hover: none) {
+  .msg__actions,
+  .chat-list__more {
+    opacity: 1;
+  }
+}
+
+.msg--editing {
+  justify-items: stretch;
+}
+
+.msg__edit {
+  display: grid;
+  gap: 8px;
+  padding: 12px 14px;
+  border-radius: 18px;
+  background: var(--tint);
+}
+
+.msg__edit-input {
+  border: 0;
+  outline: 0;
+  resize: none;
+  background: transparent;
+  color: var(--ink);
+  font: inherit;
+  font-size: 1rem;
+  line-height: 1.5;
+}
+
+.msg__edit-note {
+  margin: 0;
+  font-size: 0.8rem;
+  color: var(--muted);
+}
+
+.msg__edit-actions {
+  justify-content: flex-end;
+  margin: 0;
+}
+
+/* The coach's prose */
+.md {
+  line-height: 1.6;
+  overflow-wrap: anywhere;
+}
+
+.md p,
+.md ul,
+.md ol {
+  margin: 0 0 0.8em;
+}
+
+.md ul,
+.md ol {
+  padding-left: 1.4em;
+}
+
+.md li + li {
+  margin-top: 0.3em;
+}
+
+.md h3 {
+  margin: 1.1em 0 0.4em;
+  font-size: 1.05rem;
+}
+
+.md > :first-child {
+  margin-top: 0;
+}
+
+.md > :last-child {
+  margin-bottom: 0;
+}
+
+.md code {
+  padding: 1px 5px;
+  border-radius: 6px;
+  background: var(--tint);
+  font-family: var(--font-mono);
+  font-size: 0.88em;
+}
+
+.thinking-dots {
+  display: inline-flex;
+  gap: 5px;
+  padding: 10px 0;
+}
+
+.thinking-dots span {
+  width: 7px;
+  height: 7px;
+  border-radius: 50%;
+  background: var(--muted);
+  animation: thinking 1.2s infinite both;
+}
+
+.thinking-dots span:nth-child(2) {
+  animation-delay: 0.2s;
+}
+
+.thinking-dots span:nth-child(3) {
+  animation-delay: 0.4s;
+}
+
+@keyframes thinking {
+  0%,
+  80%,
+  100% {
+    opacity: 0.25;
+    transform: scale(0.85);
+  }
+
+  40% {
+    opacity: 1;
+    transform: scale(1);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .thinking-dots span {
+    animation: none;
+    opacity: 0.6;
+  }
+}
