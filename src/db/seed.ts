@@ -2,7 +2,7 @@
 // with the ids those devices hold. The app no longer seeds by itself (SPEC D15): this is what
 // db/planMigration.ts upgrades in place, and the fixture most tests start from.
 import { addDays, type IsoDate } from '../lib/dates'
-import { STARTER_LAYOUTS, STARTER_TEMPLATES } from '../lib/starterPlan'
+import { STARTER_LAYOUTS, STARTER_TEMPLATES, type StarterLayout } from '../lib/starterPlan'
 import type { BotBowmanDb } from './db'
 import { migratePlan } from './planMigration'
 import type { Block, PlannedSession, SessionTemplate, WeekPlan, WeekType } from './types'
@@ -11,6 +11,16 @@ export const SEED_VERSION = '1'
 
 export const LEGACY_BLOCK_ID = 'block-1'
 const WEEK0_START: IsoDate = '2026-11-30'
+
+/** Test weeks as seeded before 30 Nov 2026, with Upper A and Upper B (db/planUpdates.ts takes them out). */
+const LEGACY_TEST_LAYOUT: StarterLayout = [
+  [0, 'pm', 'T1'],
+  [1, 'am', 'UA'],
+  [2, 'pm', 'T2'],
+  [3, 'am', 'UB'],
+  [4, 'pm', 'T3'],
+  [5, 'am', 'T4'],
+]
 
 export const legacyTemplateId = (code: string) => `tpl-${code}`
 
@@ -52,7 +62,7 @@ export function buildSeed(): SeedData {
     if (WEEK_NOTES[weekNo]) week.notes = WEEK_NOTES[weekNo]
     weekPlans.push(week)
 
-    const layout = (type === 'test' ? STARTER_LAYOUTS.test : STARTER_LAYOUTS.normal) ?? []
+    const layout = (type === 'test' ? LEGACY_TEST_LAYOUT : STARTER_LAYOUTS.normal) ?? []
     for (const [day, slot, code] of layout) {
       const date = addDays(startDate, day)
       plannedSessions.push({

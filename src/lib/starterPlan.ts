@@ -37,12 +37,10 @@ export const STARTER_LAYOUTS: Partial<Record<WeekType, StarterLayout>> = {
     [4, 'am', 'UB'],
     [4, 'pm', 'S3'],
   ],
-  // TRAINING_PLAN §7.2: no lower-body gym until the Saturday gym tests.
+  // TRAINING_PLAN §7.2: no gym until the Saturday gym tests; the tests are the week's training.
   test: [
     [0, 'pm', 'T1'],
-    [1, 'am', 'UA'],
     [2, 'pm', 'T2'],
-    [3, 'am', 'UB'],
     [4, 'pm', 'T3'],
     [5, 'am', 'T4'],
   ],

@@ -3,6 +3,7 @@
 import { liveQuery } from 'dexie'
 import { useEffect, useSyncExternalStore } from 'react'
 import { db } from '../db/db'
+import { applyPlanUpdates } from '../db/planUpdates'
 import type { AuthState } from '../hooks/useAuth'
 import { syncOnce } from './engine'
 import { supabaseRemote } from './remote'
@@ -66,6 +67,8 @@ export function useSyncRunner(auth: AuthState): void {
       setState({ phase: 'syncing' })
       try {
         await syncOnce(remote, userId!)
+        // Once per device, from the freshly pulled plan; its writes queue the next push.
+        await applyPlanUpdates()
         setState({ phase: 'idle', lastSyncedAt: Date.now(), error: undefined })
       } catch (e) {
         const message = e instanceof Error ? e.message : String(e)

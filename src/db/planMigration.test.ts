@@ -46,7 +46,7 @@ describe('migratePlan', () => {
     expect(block?.updatedAt).toBe(1235)
     expect(block?.layouts?.normal).toHaveLength(7)
     expect(block?.layouts?.normal?.[0]).toEqual({ day: 0, slot: 'am', templateId: 'tpl-LA' })
-    expect(block?.layouts?.test?.map((e) => e.templateId)).toEqual(['tpl-T1', 'tpl-UA', 'tpl-T2', 'tpl-UB', 'tpl-T3', 'tpl-T4'])
+    expect(block?.layouts?.test?.map((e) => e.templateId)).toEqual(['tpl-T1', 'tpl-T2', 'tpl-T3', 'tpl-T4'])
     expect(block?.layouts?.deload).toBeUndefined()
     const pending = await db.outbox.get('blocks:block-1')
     expect(pending?.at).toBe(1235)
