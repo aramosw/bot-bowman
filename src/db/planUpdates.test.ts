@@ -24,13 +24,24 @@ describe('applyPlanUpdates', () => {
     expect(await templatesOn('week-1-1')).toContain('tpl-UA')
   })
 
-  it('keeps a test-week gym session that was logged', async () => {
+  it('keeps a test-week gym session with sets logged', async () => {
     await save('sessions', {
       id: 's-1', plannedSessionId: 'ps-2026-12-01-am', templateId: 'tpl-UA', date: '2026-12-01', slot: 'am', kind: 'gym', startedAt: 1, origin: 'logger',
     })
+    await save('setLogs', { id: 'set-1', sessionId: 's-1', exerciseLogId: 'el-1', exerciseId: 'ex-1', setNo: 1, weight: 40, reps: 8, carryForward: false, source: 'manual' })
     await applyPlanUpdates()
     expect(await templatesOn('week-1-0')).toContain('tpl-UA')
     expect(await templatesOn('week-1-0')).not.toContain('tpl-UB')
+  })
+
+  it('removes a test-week gym session finished by mistake, with its empty log', async () => {
+    await save('sessions', {
+      id: 's-ub', plannedSessionId: 'ps-2026-12-03-am', templateId: 'tpl-UB', date: '2026-12-03', slot: 'am', kind: 'gym', startedAt: 1, finishedAt: 2, origin: 'logger',
+    })
+    await db.plannedSessions.update('ps-2026-12-03-am', { status: 'done' })
+    await applyPlanUpdates()
+    expect(await templatesOn('week-1-0')).toEqual(['tpl-T1', 'tpl-T2', 'tpl-T3', 'tpl-T4'])
+    expect(await db.sessions.get('s-ub')).toBeUndefined()
   })
 
   it('fills Swim 1 and Swim 3, with odd and even main sets and the deload', async () => {

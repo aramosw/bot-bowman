@@ -5,6 +5,7 @@
 //    odd / even week main sets and the week-4 deload as week-specific changes.
 // Each change only fills what is empty or removes what nobody has touched, so a second device, or a
 // plan the user has since changed, is left as it is.
+import { hasValues } from '../lib/history'
 import { db } from './db'
 import { patch, remove, saveKeepingTime } from './repo'
 import type { PlannedSession, SwimSection, SwimSetOverride, TemplateSwimSet } from './types'
@@ -80,12 +81,24 @@ async function dropGymFromTestWeeks(): Promise<number> {
 
   const testWeeks = await db.weekPlans.where('blockId').equals(block.id).filter((w) => w.type === 'test').toArray()
   const ids: string[] = []
+  const emptyLogs: string[] = []
   for (const w of testWeeks) {
     for (const ps of await db.plannedSessions.where('weekPlanId').equals(w.id).toArray()) {
-      if (!gym.has(ps.templateId) || (ps.status !== 'planned' && ps.status !== 'moved')) continue
-      if (await db.sessions.where('plannedSessionId').equals(ps.id).count()) continue
+      if (!gym.has(ps.templateId)) continue
+      // A session finished by mistake (e.g. Thu 3 Dec Upper B, marked done with no sets) isn't a real
+      // log: it goes with its session. One with any set entered is kept, as training that happened.
+      const logs = await db.sessions.where('plannedSessionId').equals(ps.id).toArray()
+      let real = false
+      for (const s of logs) if ((await db.setLogs.where('sessionId').equals(s.id).toArray()).some(hasValues)) real = true
+      if (real) continue
       ids.push(ps.id)
+      emptyLogs.push(...logs.map((s) => s.id))
     }
+  }
+  if (emptyLogs.length) {
+    await remove('setLogs', (await db.setLogs.where('sessionId').anyOf(emptyLogs).toArray()).map((r) => r.id))
+    await remove('exerciseLogs', (await db.exerciseLogs.where('sessionId').anyOf(emptyLogs).toArray()).map((r) => r.id))
+    await remove('sessions', emptyLogs)
   }
   await remove('plannedSessions', ids)
   return changed + ids.length
