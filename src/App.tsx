@@ -11,6 +11,7 @@ import { CalendarScreen } from './screens/CalendarScreen'
 import { CoachScreen } from './screens/CoachScreen'
 import { ConversationScreen, DebriefScreen } from './screens/ConversationScreen'
 import { EvidenceScreen } from './screens/EvidenceScreen'
+import { GuideScreen } from './screens/GuideScreen'
 import { GymLogger } from './screens/GymLogger'
 import { NewLogScreen } from './screens/NewLogScreen'
 import { NigglesScreen } from './screens/NigglesScreen'
@@ -20,7 +21,7 @@ import { SettingsScreen } from './screens/SettingsScreen'
 import { StartScreen } from './screens/StartScreen'
 import { TemplateEditor } from './screens/TemplateEditor'
 import { TestWeekScreen } from './screens/TestWeekScreen'
-import { WelcomeScreen } from './screens/WelcomeScreen'
+import { LandingBar, WelcomeScreen } from './screens/WelcomeScreen'
 
 export default function App() {
   const route = useRoute()
@@ -31,6 +32,16 @@ export default function App() {
 
   // Signed-out visitors see the landing page in place of any app screen (AUTH-7).
   if (gate === 'checking' && !isPublicRoute(route)) return <main className="public" />
+  if (gate === 'landing' && route.name === 'guide') {
+    return (
+      <main className="public">
+        <div className="landing">
+          <LandingBar signedIn={false} />
+          <GuideScreen auth={auth} />
+        </div>
+      </main>
+    )
+  }
   if (isStandaloneRoute(route) || (gate === 'landing' && !isPublicRoute(route))) {
     let page = <WelcomeScreen auth={auth} />
     switch (route.name) {
@@ -94,6 +105,9 @@ export default function App() {
       break
     case 'start':
       screen = <StartScreen auth={auth} />
+      break
+    case 'guide':
+      screen = <GuideScreen auth={auth} />
       break
     case 'calendar':
       screen = <CalendarScreen view={route.view} date={route.date} />

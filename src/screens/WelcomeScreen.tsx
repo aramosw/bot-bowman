@@ -85,26 +85,7 @@ export function WelcomeScreen({ auth }: { auth: AuthState }) {
 
   return (
     <div className="landing">
-      <header className="landing__bar">
-        <a className="landing__brand" href={href({ name: 'welcome' })}>
-          Bot Bowman
-        </a>
-        <nav className="landing__nav" aria-label="Site">
-          <a href={href({ name: 'guide' })}>Guide</a>
-          {signedIn ? (
-            <a className="button button--primary" href={href({ name: 'home' })}>
-              Open App
-            </a>
-          ) : (
-            <>
-              <a href={href({ name: 'signIn' })}>Sign In</a>
-              <a className="button button--primary" href={href({ name: 'signUp' })}>
-                Create Account
-              </a>
-            </>
-          )}
-        </nav>
-      </header>
+      <LandingBar signedIn={signedIn} />
 
       <section className="landing__hero">
         <p className="landing__kicker">For swimmers who lift</p>
@@ -168,6 +149,32 @@ export function WelcomeScreen({ auth }: { auth: AuthState }) {
         )}
       </footer>
     </div>
+  )
+}
+
+/** The landing page's top bar, also above the guide for signed-out visitors. */
+export function LandingBar({ signedIn }: { signedIn: boolean }) {
+  return (
+    <header className="landing__bar">
+      <a className="landing__brand" href={href({ name: 'welcome' })}>
+        Bot Bowman
+      </a>
+      <nav className="landing__nav" aria-label="Site">
+        <a href={href({ name: 'guide' })}>Guide</a>
+        {signedIn ? (
+          <a className="button button--primary" href={href({ name: 'home' })}>
+            Open App
+          </a>
+        ) : (
+          <>
+            <a href={href({ name: 'signIn' })}>Sign In</a>
+            <a className="button button--primary" href={href({ name: 'signUp' })}>
+              Create Account
+            </a>
+          </>
+        )}
+      </nav>
+    </header>
   )
 }
 

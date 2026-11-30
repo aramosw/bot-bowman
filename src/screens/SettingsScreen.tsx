@@ -11,6 +11,7 @@ import type { ExerciseUnit } from '../db/types'
 import type { AuthState } from '../hooks/useAuth'
 import { sortByName } from '../lib/exercises'
 import { UNIT_LABEL } from '../lib/units'
+import { href } from '../routes'
 
 const UNITS = Object.keys(UNIT_LABEL) as ExerciseUnit[]
 
@@ -27,6 +28,9 @@ export function SettingsScreen({ auth }: { auth: AuthState }) {
   return (
     <section className="settings">
       <h1 className="screen-title">Settings</h1>
+      <p className="muted">
+        New here, or not sure what a screen does? <a href={href({ name: 'guide' })}>Read the guide</a>.
+      </p>
       <h2 className="section-title">Account and Sync</h2>
       <div className="card">
         <AccountPanel auth={auth} />
