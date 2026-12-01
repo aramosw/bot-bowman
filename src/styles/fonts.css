@@ -1,0 +1,34 @@
+/* The app's fonts, served from public/fonts (Latin subsets, from Fontsource) and preloaded in
+   index.html, so they arrive with the page. `block`: text waits the moment it takes for its own
+   font rather than showing a stand-in and then swapping, which made the page jump on load. */
+@font-face {
+  font-family: 'Hanken Grotesk Variable';
+  font-style: normal;
+  font-weight: 100 900;
+  font-display: block;
+  src: url('/fonts/hanken-grotesk.woff2') format('woff2');
+}
+
+@font-face {
+  font-family: 'Barlow Condensed';
+  font-style: normal;
+  font-weight: 600;
+  font-display: block;
+  src: url('/fonts/barlow-condensed-600.woff2') format('woff2');
+}
+
+@font-face {
+  font-family: 'Barlow Condensed';
+  font-style: normal;
+  font-weight: 700;
+  font-display: block;
+  src: url('/fonts/barlow-condensed-700.woff2') format('woff2');
+}
+
+@font-face {
+  font-family: 'Instrument Serif';
+  font-style: normal;
+  font-weight: 400;
+  font-display: block;
+  src: url('/fonts/instrument-serif.woff2') format('woff2');
+}
