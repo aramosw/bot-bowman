@@ -1,4 +1,4 @@
-import { useState, type CSSProperties } from 'react'
+import { useEffect, useRef, useState, type CSSProperties } from 'react'
 import { Icon, type IconName } from '../components/Icon'
 import { Deck } from '../components/pool/Deck'
 import { CoachExample, FatigueExamples, OfflineExample, SwimSetExample, WeekExample } from '../components/pool/Examples'
@@ -61,12 +61,37 @@ function Drift({ name, colour, turn, style }: { name: KitName; colour: string; t
   )
 }
 
+/** Fades each lane's panels up as they scroll into view; everything shows at once when motion is reduced. */
+function useReveal() {
+  const root = useRef<HTMLDivElement>(null)
+  useEffect(() => {
+    const el = root.current
+    if (!el || !('IntersectionObserver' in window) || window.matchMedia('(prefers-reduced-motion: reduce)').matches) return
+    const below = Array.from(el.querySelectorAll<HTMLElement>('.reveal')).filter((i) => i.getBoundingClientRect().top > window.innerHeight * 0.9)
+    below.forEach((i) => i.classList.add('reveal--waiting'))
+    const io = new IntersectionObserver(
+      (entries) => {
+        for (const e of entries) {
+          if (!e.isIntersecting) continue
+          e.target.classList.remove('reveal--waiting')
+          io.unobserve(e.target)
+        }
+      },
+      { rootMargin: '0px 0px -8% 0px' },
+    )
+    below.forEach((i) => io.observe(i))
+    return () => io.disconnect()
+  }, [])
+  return root
+}
+
 /**
  * The landing page for signed-out visitors (AUTH-7), seen from above a big pool: a lane per section
  * in the order of How It Works, then the deck with the countdown to Monday.
  */
 export function WelcomeScreen({ auth }: { auth: AuthState }) {
   const signedIn = auth.status === 'signed-in'
+  const root = useReveal()
 
   const ctas = signedIn ? (
     <a className="button button--primary button--large" href={href({ name: 'home' })}>
@@ -84,7 +109,7 @@ export function WelcomeScreen({ auth }: { auth: AuthState }) {
   )
 
   return (
-    <div className="poolpage">
+    <div className="poolpage" ref={root}>
       <KitSymbols />
       <PoolWater />
       <LandingBar signedIn={signedIn} />
@@ -103,7 +128,7 @@ export function WelcomeScreen({ auth }: { auth: AuthState }) {
         </Lane>
 
         <Lane no={2}>
-          <div className="sheet">
+          <div className="sheet reveal">
             <div className="sheet__head">
               <p className="eyebrow">How it works</p>
               <h2>Plan, log, review. Repeat each week.</h2>
@@ -121,45 +146,45 @@ export function WelcomeScreen({ auth }: { auth: AuthState }) {
         </Lane>
 
         <Lane no={3} split>
-          <div className="copy panel">
+          <div className="copy panel reveal">
             <p className="eyebrow">Fits around your training</p>
             <h2>Bring the training you already do</h2>
             <p>Club sessions, a coach’s programme or your own gym split: put your sessions on the days and times you train, and the calendar takes it from there.</p>
           </div>
-          <div className="example">
+          <div className="example reveal reveal--late">
             <WeekExample />
           </div>
         </Lane>
 
         <Lane no={4} split flip drift={<Drift name="kickboard" colour="#1d6fe0" turn={18} style={{ right: '3%', top: '18%' }} />}>
-          <div className="copy panel">
+          <div className="copy panel reveal">
             <p className="eyebrow">Logging</p>
             <h2>Log it before you’re dry</h2>
             <p>Tap As Planned for the warm-up, then enter the main set rep by rep from the pace clock. Last week’s times sit beside this week’s.</p>
           </div>
-          <div className="example">
+          <div className="example reveal reveal--late">
             <SwimSetExample />
           </div>
         </Lane>
 
         <Lane no={5} split>
-          <div className="copy panel">
+          <div className="copy panel reveal">
             <p className="eyebrow">Works offline</p>
             <h2>No signal at the pool? Log anyway.</h2>
             <p>Everything saves on your phone first, so poolside and basement gyms don’t matter. It syncs to your account, and your laptop, as soon as you’re back online.</p>
           </div>
-          <div className="example">
+          <div className="example reveal reveal--late">
             <OfflineExample />
           </div>
         </Lane>
 
         <Lane no={6} split flip drift={<Drift name="buoy" colour="#ffc53d" turn={-24} style={{ left: '3%', bottom: '16%', animationDuration: '7s' }} />}>
-          <div className="copy panel">
+          <div className="copy panel reveal">
             <p className="eyebrow">Fatigue</p>
             <h2>See fatigue before it costs you</h2>
             <p>Your jumps, rep times and stroke counts are checked against your recent sessions. When they slip, you see which ones and by how much.</p>
           </div>
-          <div className="example">
+          <div className="example reveal reveal--late">
             <FatigueExamples />
           </div>
         </Lane>
@@ -174,18 +199,18 @@ export function WelcomeScreen({ auth }: { auth: AuthState }) {
             </>
           }
         >
-          <div className="copy panel">
+          <div className="copy panel reveal">
             <p className="eyebrow">AI coach</p>
             <h2>Suggestions you can check</h2>
             <p>Ask the coach about a missed session or a heavy week. Each change comes with its reasoning, and nothing moves until you accept it.</p>
           </div>
-          <div className="example">
+          <div className="example reveal reveal--late">
             <CoachExample />
           </div>
         </Lane>
 
         <Lane no={8}>
-          <div className="sheet">
+          <div className="sheet reveal">
             <div className="sheet__head">
               <p className="eyebrow">Everything in one place</p>
               <h2>One home for the pool and the gym</h2>

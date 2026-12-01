@@ -48,7 +48,7 @@ export function SwimSetExample() {
       </div>
       <ol className="exreps">
         {REPS.map((t, i) => (
-          <li key={i} className={t ? undefined : 'muted'}>
+          <li key={i} className={t ? 'exreps__time' : 'muted'} style={t ? { animationDelay: `${0.25 + i * 0.16}s` } : undefined}>
             <small>{i + 1}</small>
             {t || '–'}
           </li>

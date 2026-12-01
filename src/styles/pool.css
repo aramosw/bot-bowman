@@ -50,6 +50,19 @@
 .hero .copy p { max-width: 560px; margin-top: 40px; font-size: 1.15rem; }
 .ctas { display: flex; flex-wrap: wrap; gap: 10px; justify-content: center; margin-top: 32px; }
 
+/* On load the hero rises in, a beat apart; further down, each lane's panels fade up as they
+   scroll into view (the example a little after the copy), and the rep times come in one by one. */
+.hero .copy > * { animation: rise 0.9s cubic-bezier(0.2, 0.7, 0.2, 1) both; }
+.hero .copy > :nth-child(2) { animation-delay: 0.1s; }
+.hero .copy > :nth-child(3) { animation-delay: 0.2s; }
+.hero .panel { animation: rise 0.9s cubic-bezier(0.2, 0.7, 0.2, 1) both; }
+@keyframes rise { from { opacity: 0; transform: translateY(18px); } }
+.reveal { transition: opacity 0.9s cubic-bezier(0.2, 0.7, 0.2, 1), transform 0.9s cubic-bezier(0.2, 0.7, 0.2, 1); }
+.reveal--late { transition-delay: 0.12s; }
+.reveal--waiting { opacity: 0; transform: translateY(28px); }
+.reveal:not(.reveal--waiting) .exreps__time { animation: rep-in 0.5s cubic-bezier(0.2, 0.7, 0.2, 1) both; }
+@keyframes rep-in { from { opacity: 0; transform: translateY(6px); } }
+
 /* Panels over the water */
 .panel { padding: 28px; border-radius: 26px; background: color-mix(in srgb, var(--ground) 90%, transparent); -webkit-backdrop-filter: blur(6px); backdrop-filter: blur(6px); box-shadow: 0 0 0 1px color-mix(in srgb, var(--hair) 80%, transparent); }
 .hero .panel { padding: clamp(28px, 5vw, 56px); }
@@ -198,6 +211,7 @@
   .panel { padding: 20px; }
 }
 @media (prefers-reduced-motion: reduce) {
-  .caustics svg, .sync > span, .sync__on b, .drift, .led__colon::before, .led__colon::after { animation: none; }
+  .caustics svg, .sync > span, .sync__on b, .drift, .led__colon::before, .led__colon::after, .hero .copy > *, .hero .panel, .exreps__time { animation: none; }
+  .reveal { transition: none; }
   .sync__done { opacity: 1; }
 }

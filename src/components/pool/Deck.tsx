@@ -41,7 +41,7 @@ const KIT: Record<'left' | 'right' | 'below', Placed[]> = {
 
 function KitZone({ zone }: { zone: keyof typeof KIT }) {
   return (
-    <div className={`kitzone kitzone--${zone}`} aria-hidden="true">
+    <div className={`kitzone kitzone--${zone} reveal reveal--late`} aria-hidden="true">
       {KIT[zone].map(([name, x, y, turn, colour], i) => (
         <Kit key={i} name={name} colour={colour} style={{ left: `${x}%`, top: `${y}%`, transform: `translate(-50%, -50%) rotate(${turn}deg)` }} />
       ))}
@@ -117,7 +117,7 @@ export function Deck({ ctas }: { ctas: ReactNode }) {
         <KitZone zone="left" />
         <KitZone zone="right" />
         <KitZone zone="below" />
-        <div className="board">
+        <div className="board reveal">
           <h2 id="next-block">Your next block starts on Monday.</h2>
           <Countdown />
           <div className="ctas">{ctas}</div>
