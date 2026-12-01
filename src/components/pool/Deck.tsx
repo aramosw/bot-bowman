@@ -104,7 +104,7 @@ function Countdown() {
   )
 }
 
-export function Deck({ ctas }: { ctas: ReactNode }) {
+export function Deck({ ctas, footer }: { ctas: ReactNode; footer?: ReactNode }) {
   return (
     <section className="deck" aria-labelledby="next-block">
       <div className="deck__lines" aria-hidden="true" />
@@ -123,6 +123,7 @@ export function Deck({ ctas }: { ctas: ReactNode }) {
           <div className="ctas">{ctas}</div>
         </div>
       </div>
+      {footer}
     </section>
   )
 }

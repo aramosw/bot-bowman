@@ -113,6 +113,9 @@ export function WelcomeScreen({ auth }: { auth: AuthState }) {
     <>
       <a className="button button--primary button--large" href={href({ name: 'signUp' })}>
         Get Started
+        <span className="arrow" aria-hidden="true">
+          →
+        </span>
       </a>
       <a className="button button--large" href={href({ name: 'signIn' })}>
         Sign In
@@ -136,10 +139,15 @@ export function WelcomeScreen({ auth }: { auth: AuthState }) {
             </h1>
             <p>Plan your training, log every session in seconds, keep your workload in check and get suggestions on what to change next.</p>
             <div className="ctas">{ctas}</div>
+            <ul className="proof">
+              <li>Works offline</li>
+              <li>Syncs your phone and laptop</li>
+              <li>Swim and gym in one log</li>
+            </ul>
           </div>
         </Lane>
 
-        <Lane no={2}>
+        <Lane no={2} id="how">
           <div className="sheet reveal">
             <div className="sheet__head">
               <p className="eyebrow">How it works</p>
@@ -179,7 +187,7 @@ export function WelcomeScreen({ auth }: { auth: AuthState }) {
           </div>
         </Lane>
 
-        <Lane no={5} split>
+        <Lane no={5} split id="offline">
           <div className="copy panel reveal">
             <p className="eyebrow">Works offline</p>
             <h2>No signal at the pool? Log anyway.</h2>
@@ -242,14 +250,59 @@ export function WelcomeScreen({ auth }: { auth: AuthState }) {
           </div>
         </Lane>
 
-        <Deck ctas={ctas} />
-        <footer className="poolfoot">
-          <Wordmark />
-          <a href={href({ name: 'guide' })}>Guide</a>
-        </footer>
+        <Deck ctas={ctas} footer={<PoolFooter signedIn={signedIn} />} />
       </div>
       {import.meta.env.DEV && <PaletteSwitcher />}
     </div>
+  )
+}
+
+/** Scrolls to a lane of the landing page (the address holds the route, so these aren't hash links). */
+function toLane(id: string) {
+  const smooth = !window.matchMedia('(prefers-reduced-motion: reduce)').matches
+  document.getElementById(id)?.scrollIntoView({ behavior: smooth ? 'smooth' : 'auto' })
+}
+
+/** The footer, on the deck under the board. */
+function PoolFooter({ signedIn }: { signedIn: boolean }) {
+  return (
+    <footer className="poolfoot">
+      <div className="poolfoot__top">
+        <div className="poolfoot__brand">
+          <a className="landing__wordmark" href={href({ name: 'welcome' })}>
+            <Wordmark />
+          </a>
+          <p>Sets in the gym. Splits in the pool.</p>
+        </div>
+        <nav className="poolfoot__cols" aria-label="Footer">
+          <div>
+            <h3>Product</h3>
+            <button type="button" onClick={() => toLane('how')}>
+              How It Works
+            </button>
+            <button type="button" onClick={() => toLane('offline')}>
+              Works Offline
+            </button>
+            <a href={href({ name: 'guide' })}>Guide</a>
+          </div>
+          <div>
+            <h3>Account</h3>
+            {signedIn ? (
+              <a href={href({ name: 'home' })}>Open App</a>
+            ) : (
+              <>
+                <a href={href({ name: 'signIn' })}>Sign In</a>
+                <a href={href({ name: 'signUp' })}>Create Account</a>
+              </>
+            )}
+          </div>
+        </nav>
+      </div>
+      <div className="poolfoot__base">
+        <span>© {new Date().getFullYear()} Set &amp; Split</span>
+        <span>Saves on your phone first · Syncs when you’re back online</span>
+      </div>
+    </footer>
   )
 }
 
@@ -283,8 +336,25 @@ function PaletteSwitcher() {
 
 /** The landing page's top bar, also above the guide for signed-out visitors. */
 export function LandingBar({ signedIn }: { signedIn: boolean }) {
+  // The bar takes its background and hairline once the page has moved.
+  const bar = useRef<HTMLElement>(null)
+  useEffect(() => {
+    let queued = false
+    const update = () => {
+      queued = false
+      bar.current?.classList.toggle('is-scrolled', window.scrollY > 4)
+    }
+    const onScroll = () => {
+      if (queued) return
+      queued = true
+      requestAnimationFrame(update)
+    }
+    update()
+    window.addEventListener('scroll', onScroll, { passive: true })
+    return () => window.removeEventListener('scroll', onScroll)
+  }, [])
   return (
-    <header className="landing__bar">
+    <header className="landing__bar" ref={bar}>
       <a className="landing__wordmark" href={href({ name: 'welcome' })}>
         <Wordmark />
       </a>
