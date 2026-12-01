@@ -1,7 +1,7 @@
 /* Pages outside the app shell (landing, sign-in, get started, guide). Two palettes:
-   Chlorine (day, the default) and Night Swim, which follows the system's dark mode. `data-palette`
-   on <html> forces one (the switcher shows in development only). Pool tokens are used by the
-   landing page (styles/pool.css). */
+   Chlorine (day, the default) and Night Swim, set as `data-palette` on <html> by the local clock,
+   17:00 to 05:00 (lib/palette.ts; the switcher shows in development only). Pool tokens are used by
+   the landing page (styles/pool.css). */
 .public {
   --font-label: 'Barlow Condensed', 'Arial Narrow', system-ui, sans-serif;
   --ground: #fbfcfd;
@@ -49,7 +49,7 @@
   color-scheme: light;
 }
 
-/* Night Swim: set by the switcher, or by the system's dark mode unless Chlorine is forced */
+/* Night Swim: in the evening and overnight, or held by the switcher */
 [data-palette='night'] .public {
   --ground: #07090d;
   --ink: #eef1f6;
@@ -86,46 +86,6 @@
   --block-top: #13285f;
   --board: #000000;
   color-scheme: dark;
-}
-
-@media (prefers-color-scheme: dark) {
-  :root:not([data-palette='chlorine']) .public {
-    --ground: #07090d;
-    --ink: #eef1f6;
-    --ink-2: #b6bfcd;
-    --muted: #8a94a6;
-    --hair: #1d2531;
-    --card: #0d1118;
-    --tint: #141b27;
-    --accent: #4cc9ff;
-    --on-accent: #04121c;
-    --swim: #8ea4ff;
-    --gym: #ff9157;
-    --test: #b79cff;
-    --warn: #fbbf24;
-    --warn-bg: #3a2c0c;
-    --ok: #4ade80;
-    --ok-bg: #12301d;
-    --bad: #f87171;
-    --bad-bg: #3d1717;
-    --tile: #0e3d66;
-    --grout: #0b3457;
-    --water-top: rgb(2 10 30 / 0.2);
-    --water-bottom: rgb(2 8 24 / 0.6);
-    --caustic: 0.16;
-    --line: #020b18;
-    --laneno: rgb(255 255 255 / 0.4);
-    --rope: #3f7fd8;
-    --rope-white: #c9d6e6;
-    --deck: #3a4555;
-    --deck-grout: #323c4a;
-    --deck-line: rgb(203 213 225 / 0.22);
-    --gutter: #4a5668;
-    --block: #d7dee6;
-    --block-top: #13285f;
-    --board: #000000;
-    color-scheme: dark;
-  }
 }
 
 .public .button {

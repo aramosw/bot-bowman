@@ -14,6 +14,7 @@ import './styles/lanes.css'
 import './styles/pool.css'
 import { verifyLinkInUrl } from './auth/auth'
 import { moveLegacyStorage } from './db/legacyStorage'
+import { startPaletteClock } from './lib/palette'
 import { LINK_ERROR_KEY, RESET_STEP_KEY } from './screens/AuthScreen'
 import { supabase } from './sync/supabase'
 import { registerSW } from 'virtual:pwa-register'
@@ -45,6 +46,9 @@ if (supabase) {
     }
   })
 }
+
+// Chlorine by day, Night Swim from 17:00 to 05:00 (the public pages' palette).
+startPaletteClock()
 
 // Data saved under the old name (Bot Bowman) moves across before the app reads anything.
 void moveLegacyStorage()

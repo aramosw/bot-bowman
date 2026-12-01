@@ -7,6 +7,7 @@ import { Lane } from '../components/pool/Lane'
 import { PoolWater } from '../components/pool/PoolWater'
 import { Wordmark } from '../components/Wordmark'
 import type { AuthState } from '../hooks/useAuth'
+import { heldPalette, holdPalette, type Palette } from '../lib/palette'
 import { href } from '../routes'
 
 const FEATURES: Array<{ icon: IconName; colour?: string; title: string; body: string; soon?: string }> = [
@@ -241,25 +242,24 @@ export function WelcomeScreen({ auth }: { auth: AuthState }) {
   )
 }
 
-const PALETTES = [
+const PALETTES: Array<{ id: Palette | null; label: string }> = [
+  { id: null, label: 'Auto' },
   { id: 'chlorine', label: 'Chlorine' },
   { id: 'night', label: 'Night Swim' },
 ]
 
-/** Development only: force a palette (otherwise Night Swim follows the system's dark mode). */
+/** Development only: hold a palette (otherwise it follows the clock, Night Swim from 17:00 to 05:00). */
 function PaletteSwitcher() {
-  const [palette, setPalette] = useState(
-    () => document.documentElement.dataset.palette ?? (window.matchMedia('(prefers-color-scheme: dark)').matches ? 'night' : 'chlorine'),
-  )
+  const [palette, setPalette] = useState(heldPalette)
   return (
     <div className="palette-switch" role="group" aria-label="Palette (development only)">
       {PALETTES.map((p) => (
         <button
-          key={p.id}
+          key={p.label}
           type="button"
           aria-pressed={palette === p.id}
           onClick={() => {
-            document.documentElement.dataset.palette = p.id
+            holdPalette(p.id)
             setPalette(p.id)
           }}
         >
