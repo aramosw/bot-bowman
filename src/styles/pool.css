@@ -1,4 +1,4 @@
-/* The landing page over a big pool seen from above. Each section is a lane: ropes between, the
+/* The landing page over a big pool seen from above. Each section is a lane: bead ropes between, the
    dark floor line with a T at each end, a lane number. In the order of How It Works (plan, log,
    review), ending on the deck: starting blocks with lane lines between them, then a seven-segment
    pace clock counting down to Monday with training kit drawn to scale all round it. Colours come
@@ -80,10 +80,14 @@
 .floor__line::after { right: 0; }
 .laneno { position: absolute; left: max(14px, env(safe-area-inset-left, 0px)); top: 26px; z-index: 2; font-family: var(--font-label); font-weight: 700; font-size: clamp(2.4rem, 6vw, 4.5rem); line-height: 1; color: var(--laneno); }
 .hrope { position: absolute; left: 0; right: 0; top: -6px; height: 12px; z-index: 2; }
-.float { position: absolute; top: 0; width: calc(2% - 4px); height: 12px; margin-left: 2px; border-radius: 5px; background: var(--rope); }
-.float--white { background: var(--rope-white); }
-.float--red { background: var(--lane-red); }
-.float--yellow { background: var(--lane-yellow); }
+/* Beads on a cable, lit from the top left; a wave runs along each rope in view (.is-live) */
+.hrope::before { content: ''; position: absolute; left: 0; right: 0; top: 5px; height: 2px; background: rgb(15 39 71 / 0.45); }
+.bead { position: absolute; top: 0; width: 12px; height: 12px; margin-left: -6px; border-radius: 50%; background-color: var(--rope); background-image: radial-gradient(circle at 34% 30%, rgb(255 255 255 / 0.6), transparent 46%), radial-gradient(circle at 60% 70%, transparent 50%, rgb(0 0 0 / 0.2)); box-shadow: 0 1px 2px rgb(0 0 0 / 0.2); }
+.bead--white { background-color: var(--rope-white); }
+.bead--red { background-color: var(--lane-red); }
+.bead--yellow { background-color: var(--lane-yellow); }
+.hrope.is-live .bead { animation: wave 2.6s ease-in-out infinite alternate; animation-delay: calc(var(--i, 0) * -110ms); }
+@keyframes wave { from { transform: translateY(-1.5px); } to { transform: translateY(1.5px); } }
 
 /* Kit left floating in the pool */
 .drift { position: absolute; z-index: 2; pointer-events: none; will-change: transform; animation: bob 6s ease-in-out infinite alternate; filter: drop-shadow(10px 16px 6px rgb(8 40 90 / 0.3)); }
@@ -214,7 +218,7 @@
   .panel { padding: 20px; }
 }
 @media (prefers-reduced-motion: reduce) {
-  .caustics > div, .sync > span, .sync__on b, .drift, .led__colon::before, .led__colon::after, .hero .copy > *, .hero .panel, .exreps__time { animation: none; }
+  .caustics > div, .sync > span, .sync__on b, .drift, .hrope .bead, .led__colon::before, .led__colon::after, .hero .copy > *, .hero .panel, .exreps__time { animation: none; }
   .reveal { transition: none; }
   .sync__done { opacity: 1; }
 }

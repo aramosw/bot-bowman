@@ -1,21 +1,36 @@
-import type { ReactNode } from 'react'
+import { useSyncExternalStore, type CSSProperties, type ReactNode } from 'react'
 
-/** A float's colour along a 25 m rope: red for the 5 m at each wall, yellow at the 15 m marks. */
-function floatColour(f: number): string {
+/** A bead's colour along a 25 m rope: red for the 5 m at each wall, yellow at the 15 m marks. */
+function beadColour(f: number, i: number): string {
   if (f < 0.2 || f >= 0.8) return 'red'
   if (Math.abs(f - 0.4) < 0.012 || Math.abs(f - 0.6) < 0.012) return 'yellow'
-  return ''
+  return i % 2 ? 'white' : ''
 }
 
-const FLOATS = 50
+/** One bead every 16 px across the window, worked out in the first render so the rope is in the first paint. */
+const BEAD_STEP = 16
+function beadCount() {
+  return Math.max(20, Math.round(window.innerWidth / BEAD_STEP))
+}
+function subscribe(onChange: () => void) {
+  window.addEventListener('resize', onChange)
+  return () => window.removeEventListener('resize', onChange)
+}
 
-/** A lane rope across the page: 50 floats sized in percentages, so it is there in the first paint. */
+/** A lane rope across the lane, as beads on a cable. Each bead has its index, for the wave (styles/pool.css). */
 function LaneRope() {
+  const count = useSyncExternalStore(subscribe, beadCount)
   return (
     <div className="hrope" aria-hidden="true">
-      {Array.from({ length: FLOATS }, (_, i) => {
-        const colour = floatColour((i + 0.5) / FLOATS) || (i % 2 ? 'white' : '')
-        return <i key={i} className={`float${colour ? ` float--${colour}` : ''}`} style={{ left: `${(i * 100) / FLOATS}%` }} />
+      {Array.from({ length: count }, (_, i) => {
+        const colour = beadColour((i + 0.5) / count, i)
+        return (
+          <i
+            key={i}
+            className={`bead${colour ? ` bead--${colour}` : ''}`}
+            style={{ left: `${((i + 0.5) * 100) / count}%`, '--i': i } as CSSProperties}
+          />
+        )
       })}
     </div>
   )
@@ -32,13 +47,15 @@ interface Props {
   split?: boolean
   /** Kit floating in the lane. */
   drift?: ReactNode
+  /** For links to the lane from the footer. */
+  id?: string
   children: ReactNode
 }
 
 /** One section of the landing page as a lane of the pool, seen from above. */
-export function Lane({ no, rope = true, flip, hero, split, drift, children }: Props) {
+export function Lane({ no, rope = true, flip, hero, split, drift, id, children }: Props) {
   return (
-    <section className={`lane${hero ? ' hero' : ''}${flip ? ' lane--flip' : ''}`}>
+    <section id={id} className={`lane${hero ? ' hero' : ''}${flip ? ' lane--flip' : ''}`}>
       {rope && <LaneRope />}
       <div className="floor" aria-hidden="true">
         <div className="floor__line" />

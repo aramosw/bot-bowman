@@ -81,7 +81,18 @@ function useReveal() {
       { rootMargin: '0px 0px -8% 0px' },
     )
     below.forEach((i) => io.observe(i))
-    return () => io.disconnect()
+    // The ropes' wave runs only on ropes in view, so the beads off screen cost nothing.
+    const ropes = new IntersectionObserver(
+      (entries) => {
+        for (const e of entries) e.target.classList.toggle('is-live', e.isIntersecting)
+      },
+      { rootMargin: '60px 0px' },
+    )
+    el.querySelectorAll('.hrope').forEach((r) => ropes.observe(r))
+    return () => {
+      io.disconnect()
+      ropes.disconnect()
+    }
   }, [])
   return root
 }
