@@ -1,4 +1,4 @@
--- Bot Bowman: tables mirrored from the app's local Dexie database.
+-- Set & Split: tables mirrored from the app's local Dexie database.
 --
 -- Every table holds one user's rows only:
 --   * primary key (user_id, id), user_id defaults to the signed-in user;

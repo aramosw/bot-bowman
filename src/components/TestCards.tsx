@@ -12,7 +12,7 @@ import { Icon } from './Icon'
 import { NumberInput, TextInput, TimeInput } from './inputs'
 import { StatusMark } from './StatusMark'
 
-const FPS_KEY = 'bot-bowman.jumpFps'
+const FPS_KEY = 'set-split.jumpFps'
 const defaultFps = () => Number(localStorage.getItem(FPS_KEY)) || 240
 
 interface CardProps {

@@ -3,7 +3,7 @@
 // db/planMigration.ts upgrades in place, and the fixture most tests start from.
 import { addDays, type IsoDate } from '../lib/dates'
 import { STARTER_LAYOUTS, STARTER_TEMPLATES, type StarterLayout } from '../lib/starterPlan'
-import type { BotBowmanDb } from './db'
+import type { SetSplitDb } from './db'
 import { migratePlan } from './planMigration'
 import type { Block, PlannedSession, SessionTemplate, WeekPlan, WeekType } from './types'
 
@@ -89,7 +89,7 @@ export function buildSeed(): SeedData {
 }
 
 /** Writes the old seed once, as devices seeded before hold it, then upgrades it (test fixture). */
-export async function seedIfEmpty(db: BotBowmanDb): Promise<void> {
+export async function seedIfEmpty(db: SetSplitDb): Promise<void> {
   await db.transaction(
     'rw',
     [db.meta, db.blocks, db.weekPlans, db.sessionTemplates, db.plannedSessions],

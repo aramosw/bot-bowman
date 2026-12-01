@@ -7,7 +7,7 @@ import { NumberInput, TextInput } from './inputs'
 /** Number of inputs per unit, for the row grid. */
 const FIELDS: Record<ExerciseUnit, number> = { kg: 3, bw: 3, s: 2, cm: 2 }
 
-const FPS_KEY = 'bot-bowman.jumpFps'
+const FPS_KEY = 'set-split.jumpFps'
 
 function defaultFps(): number {
   return Number(localStorage.getItem(FPS_KEY)) || 240

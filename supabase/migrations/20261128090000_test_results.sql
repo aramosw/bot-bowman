@@ -1,4 +1,4 @@
--- Bot Bowman, slice 4: test results (TRAINING_PLAN §7.5 template, T1–T4).
+-- Set & Split, slice 4: test results (TRAINING_PLAN §7.5 template, T1–T4).
 -- New tables follow the same rules as the first migration (own rows only, last write wins,
 -- tombstones, server_updated_at pull cursor). Column names are the app's fields in snake_case.
 

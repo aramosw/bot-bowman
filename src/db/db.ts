@@ -41,7 +41,7 @@ export interface Meta {
   value: string
 }
 
-export class BotBowmanDb extends Dexie {
+export class SetSplitDb extends Dexie {
   blocks!: EntityTable<Block, 'id'>
   weekPlans!: EntityTable<WeekPlan, 'id'>
   sessionTemplates!: EntityTable<SessionTemplate, 'id'>
@@ -68,7 +68,7 @@ export class BotBowmanDb extends Dexie {
   outbox!: EntityTable<OutboxEntry, 'key'>
   meta!: EntityTable<Meta, 'key'>
 
-  constructor(name = 'bot-bowman') {
+  constructor(name = 'set-split') {
     super(name)
     this.version(1).stores({
       blocks: 'id, startDate',
@@ -115,4 +115,4 @@ export class BotBowmanDb extends Dexie {
   }
 }
 
-export const db = new BotBowmanDb()
+export const db = new SetSplitDb()

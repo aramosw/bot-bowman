@@ -1,4 +1,4 @@
--- Bot Bowman, slice 3: swim logging.
+-- Set & Split, slice 3: swim logging.
 -- New tables follow the same rules as the first migration (own rows only, last write wins,
 -- tombstones, server_updated_at pull cursor). Column names are the app's fields in snake_case.
 

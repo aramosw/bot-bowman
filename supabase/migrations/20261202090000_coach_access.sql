@@ -1,4 +1,4 @@
--- Bot Bowman: coach access per account (AUTH-8). With sign-ups open, the coach runs only for accounts
+-- Set & Split: coach access per account (AUTH-8). With sign-ups open, the coach runs only for accounts
 -- granted access here; later a payment provider's webhook grants it with credits. Users can read their
 -- own row but never write one: rows are added in the dashboard or SQL editor (service role), e.g.
 --   insert into public.coach_access (user_id, note)

@@ -12,6 +12,7 @@ import './styles/logger.css'
 import './styles/coach.css'
 import './styles/public.css'
 import { verifyLinkInUrl } from './auth/auth'
+import { moveLegacyStorage } from './db/legacyStorage'
 import { LINK_ERROR_KEY, RESET_STEP_KEY } from './screens/AuthScreen'
 import { supabase } from './sync/supabase'
 import { registerSW } from 'virtual:pwa-register'
@@ -44,8 +45,13 @@ if (supabase) {
   })
 }
 
-createRoot(document.getElementById('root')!).render(
-  <StrictMode>
-    <App />
-  </StrictMode>,
-)
+// Data saved under the old name (Bot Bowman) moves across before the app reads anything.
+void moveLegacyStorage()
+  .catch((e: unknown) => console.error('Moving Bot Bowman data failed', e))
+  .finally(() =>
+    createRoot(document.getElementById('root')!).render(
+      <StrictMode>
+        <App />
+      </StrictMode>,
+    ),
+  )

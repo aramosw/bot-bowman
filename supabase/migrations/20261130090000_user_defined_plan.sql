@@ -1,4 +1,4 @@
--- Bot Bowman, slice 5b: a plan the user defines (SPEC D15). Blocks carry their AM / PM times and
+-- Set & Split, slice 5b: a plan the user defines (SPEC D15). Blocks carry their AM / PM times and
 -- week layouts; templates get a list position and can be archived; test sessions hold the tests
 -- the user defines (template_tests). All additive: rows and apps from before keep working.
 -- The new table follows the rules of the first migration (own rows only, last write wins,

@@ -1,4 +1,4 @@
--- Bot Bowman, slice 5: niggles (MOB-1), settings (fatigue thresholds, FAT-3), session moves
+-- Set & Split, slice 5: niggles (MOB-1), settings (fatigue thresholds, FAT-3), session moves
 -- (DASH-9) and main lifts (gym_harder signal). New tables follow the rules of the first
 -- migration (own rows only, last write wins, tombstones, server_updated_at pull cursor).
 

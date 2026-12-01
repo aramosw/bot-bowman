@@ -1,4 +1,4 @@
--- Bot Bowman, slice 6: the in-app coach (SPEC §9, D16, D17). Conversations, messages, proposal
+-- Set & Split, slice 6: the in-app coach (SPEC §9, D16, D17). Conversations, messages, proposal
 -- lines, plan changes and the evidence library sync like every other table (own rows only, last
 -- write wins, tombstones, server_updated_at pull cursor). coach_usage is written by the coach Edge
 -- Function and read for the monthly spend (COACH-7); it isn't synced and can't be edited or deleted.

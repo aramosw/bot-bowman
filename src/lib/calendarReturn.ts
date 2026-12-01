@@ -3,7 +3,7 @@
 import { periodEnd, periodStart, type CalendarView } from './calendar'
 import { dayShort, formatDayMonth, formatRange, isIsoDate, monthName, monthOf, type IsoDate } from './dates'
 
-const KEY = 'bot-bowman.calendarReturn'
+const KEY = 'set-split.calendarReturn'
 const VIEWS: CalendarView[] = ['day', 'week', 'month']
 
 export interface CalendarSpot {
