@@ -14,16 +14,18 @@
   line-height: 1.6;
 }
 
-/* The water: depth shading, and caustics drawn from noise in two drifting layers */
+/* The water: depth shading, and caustics as a pre-drawn texture in two drifting layers. Only
+   their transform animates, on their own compositor layers, so nothing is redrawn per frame. */
 .water { position: fixed; inset: 0; z-index: 0; pointer-events: none; background: linear-gradient(180deg, var(--water-top), var(--water-bottom)); }
-.caustics { position: fixed; inset: -25%; z-index: 0; pointer-events: none; mix-blend-mode: screen; opacity: var(--caustic); }
-.caustics svg { position: absolute; inset: 0; width: 100%; height: 100%; }
+.caustics { position: fixed; inset: -25%; z-index: 0; pointer-events: none; opacity: 0; transition: opacity 1.2s ease; }
+.caustics--ready { opacity: var(--caustic); }
+.caustics > div { position: absolute; inset: 0; background-size: cover; will-change: transform; }
 .caustics__a { animation: drift-a 22s ease-in-out infinite alternate; }
 .caustics__b { opacity: 0.7; animation: drift-b 31s ease-in-out infinite alternate; }
 @keyframes drift-a { to { transform: translate(5%, -4%) rotate(2deg); } }
 @keyframes drift-b { to { transform: translate(-6%, 5%) rotate(-2deg); } }
 
-.poolpage .landing__bar { margin-inline: 0; }
+.poolpage .landing__bar { margin-inline: 0; background: color-mix(in srgb, var(--ground) 95%, transparent); -webkit-backdrop-filter: none; backdrop-filter: none; }
 .pool { position: relative; z-index: 1; }
 
 /* Lanes */
@@ -64,9 +66,9 @@
 @keyframes rep-in { from { opacity: 0; transform: translateY(6px); } }
 
 /* Panels over the water */
-.panel { padding: 28px; border-radius: 26px; background: color-mix(in srgb, var(--ground) 90%, transparent); -webkit-backdrop-filter: blur(6px); backdrop-filter: blur(6px); box-shadow: 0 0 0 1px color-mix(in srgb, var(--hair) 80%, transparent); }
+.panel { padding: 28px; border-radius: 26px; background: color-mix(in srgb, var(--ground) 95%, transparent); box-shadow: 0 0 0 1px color-mix(in srgb, var(--hair) 80%, transparent); }
 .hero .panel { padding: clamp(28px, 5vw, 56px); }
-.sheet { width: 100%; padding: clamp(24px, 4vw, 44px); border-radius: 30px; background: color-mix(in srgb, var(--ground) 94%, transparent); -webkit-backdrop-filter: blur(8px); backdrop-filter: blur(8px); box-shadow: 0 0 0 1px color-mix(in srgb, var(--hair) 80%, transparent), 0 30px 60px -40px rgb(4 20 50 / 0.6); }
+.sheet { width: 100%; padding: clamp(24px, 4vw, 44px); border-radius: 30px; background: color-mix(in srgb, var(--ground) 97%, transparent); box-shadow: 0 0 0 1px color-mix(in srgb, var(--hair) 80%, transparent), 0 30px 60px -40px rgb(4 20 50 / 0.6); }
 .sheet__head { display: grid; gap: 12px; margin-bottom: 32px; }
 
 /* Pool detail behind each lane: the floor line with a T at each end, and the lane number */
@@ -83,7 +85,7 @@
 .float--yellow { background: var(--lane-yellow); }
 
 /* Kit left floating in the pool */
-.drift { position: absolute; z-index: 2; pointer-events: none; animation: bob 6s ease-in-out infinite alternate; filter: drop-shadow(10px 16px 6px rgb(8 40 90 / 0.3)); }
+.drift { position: absolute; z-index: 2; pointer-events: none; will-change: transform; animation: bob 6s ease-in-out infinite alternate; filter: drop-shadow(10px 16px 6px rgb(8 40 90 / 0.3)); }
 .drift svg { display: block; }
 @keyframes bob { from { transform: translate(0, 0) rotate(var(--r, 0deg)); } to { transform: translate(6px, -8px) rotate(calc(var(--r, 0deg) + 6deg)); } }
 
@@ -211,7 +213,7 @@
   .panel { padding: 20px; }
 }
 @media (prefers-reduced-motion: reduce) {
-  .caustics svg, .sync > span, .sync__on b, .drift, .led__colon::before, .led__colon::after, .hero .copy > *, .hero .panel, .exreps__time { animation: none; }
+  .caustics > div, .sync > span, .sync__on b, .drift, .led__colon::before, .led__colon::after, .hero .copy > *, .hero .panel, .exreps__time { animation: none; }
   .reveal { transition: none; }
   .sync__done { opacity: 1; }
 }
