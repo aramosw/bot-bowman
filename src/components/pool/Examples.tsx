@@ -1,6 +1,6 @@
 // Small pieces of the app with example data, for the landing page. Drawn here, not live; hidden from
 // screen readers, since the copy beside each says the same in words.
-import { useEffect, useState, type CSSProperties } from 'react'
+import { useEffect, useRef, useState, type CSSProperties } from 'react'
 
 const WEEK: Array<{ day: string; items: Array<{ kind: 'swim' | 'gym'; label: string; time: string }> }> = [
   { day: 'Mon', items: [{ kind: 'swim', label: 'Club swim', time: '06:30' }, { kind: 'gym', label: 'Lower A', time: '18:00' }] },
@@ -11,6 +11,7 @@ const WEEK: Array<{ day: string; items: Array<{ kind: 'swim' | 'gym'; label: str
 ]
 
 export function WeekExample() {
+  let n = 0
   return (
     <div className="excard" aria-hidden="true">
       <div className="excard__head">
@@ -24,7 +25,7 @@ export function WeekExample() {
             <span className="exweek__items">
               {d.items.length === 0 && <span className="exweek__rest">Rest</span>}
               {d.items.map((s) => (
-                <span key={s.label + s.time} className="exweek__item" style={{ '--k': `var(--${s.kind})` } as CSSProperties}>
+                <span key={s.label + s.time} className="exweek__item" style={{ '--k': `var(--${s.kind})`, '--i': n++ } as CSSProperties}>
                   {s.label}
                   <small>{s.time}</small>
                 </span>
@@ -147,12 +148,58 @@ export function FatigueExamples() {
   )
 }
 
+const REPLY = 'Yes. Saturday has no session, and Friday’s gym is upper body, so your legs will be fresh for the kick sets.'
+
+/**
+ * The coach's reply types itself out as the card comes into view, then the proposal appears. The full
+ * reply sits underneath, hidden, holding the card's height so nothing below it moves.
+ */
 export function CoachExample() {
+  const card = useRef<HTMLDivElement>(null)
+  /** Characters typed so far, or null when the whole reply shows. */
+  const [typed, setTyped] = useState<number | null>(null)
+  const [ready, setReady] = useState(false)
+  useEffect(() => {
+    const el = card.current
+    if (!el || !('IntersectionObserver' in window) || window.matchMedia('(prefers-reduced-motion: reduce)').matches) return
+    let delay = 0
+    let timer = 0
+    const io = new IntersectionObserver(
+      ([entry]) => {
+        if (!entry.isIntersecting) return
+        window.clearTimeout(delay)
+        window.clearInterval(timer)
+        setTyped(0)
+        setReady(false)
+        delay = window.setTimeout(() => {
+          timer = window.setInterval(() => {
+            setTyped((n) => {
+              const next = (n ?? 0) + 2
+              if (next < REPLY.length) return next
+              window.clearInterval(timer)
+              setReady(true)
+              return null
+            })
+          }, 26)
+        }, 600)
+      },
+      { threshold: 0.5 },
+    )
+    io.observe(el)
+    return () => {
+      io.disconnect()
+      window.clearTimeout(delay)
+      window.clearInterval(timer)
+    }
+  }, [])
   return (
-    <div className="excard" aria-hidden="true">
+    <div className="excard" aria-hidden="true" ref={card}>
       <p className="exme">Missed Wednesday’s swim. Can I move it to Saturday?</p>
-      <p style={{ margin: 0 }}>Yes. Saturday has no session, and Friday’s gym is upper body, so your legs will be fresh for the kick sets.</p>
-      <div className="exproposal">
+      <p className="exreply">
+        <span className={`exreply__full${typed !== null ? ' is-hidden' : ''}`}>{REPLY}</span>
+        {typed !== null && <span className="exreply__typed">{REPLY.slice(0, typed)}</span>}
+      </p>
+      <div className={`exproposal${typed !== null ? ' is-waiting' : ''}${ready ? ' is-ready' : ''}`}>
         <b>Masters · Wed 19:00 → Sat 10:00</b>
         <span className="exproposal__acts">
           <span>Accept</span>

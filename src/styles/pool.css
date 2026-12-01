@@ -277,6 +277,43 @@
 .board { background-image: radial-gradient(circle at 16px 16px, #3a414c 2.5px, #12161c 3.2px, transparent 3.6px), radial-gradient(circle at calc(100% - 16px) 16px, #3a414c 2.5px, #12161c 3.2px, transparent 3.6px), radial-gradient(circle at 16px calc(100% - 16px), #3a414c 2.5px, #12161c 3.2px, transparent 3.6px), radial-gradient(circle at calc(100% - 16px) calc(100% - 16px), #3a414c 2.5px, #12161c 3.2px, transparent 3.6px), radial-gradient(rgb(255 255 255 / 0.07) 1px, transparent 1.4px); background-size: auto, auto, auto, auto, 6px 6px; box-shadow: 0 0 0 5px #20252d, 0 0 0 6px #3b4350, 0 34px 50px -26px rgb(0 0 0 / 0.75), inset 0 1px 0 rgb(255 255 255 / 0.1); }
 .led__unit { letter-spacing: 0.22em; color: rgb(255 255 255 / 0.62); }
 
+/* Motion, unless the reader has asked for less. Every piece moves only transform and opacity. */
+.exreply { display: grid; margin: 0; }
+.exreply > span { grid-area: 1 / 1; }
+.exreply__full.is-hidden { visibility: hidden; }
+.exreply__typed::after { content: ''; display: inline-block; width: 2px; height: 1em; margin-left: 2px; vertical-align: -2px; background: var(--accent); animation: blink 0.8s steps(1) infinite; }
+@media (prefers-reduced-motion: no-preference) {
+  /* The headline, word by word */
+  .hero .copy > h1 { animation: none; }
+  .hero h1 .w { display: inline-block; animation: word 0.8s cubic-bezier(0.2, 0.7, 0.2, 1) both; animation-delay: calc(var(--d) * 65ms); }
+  /* Lane numbers slide in as each lane arrives */
+  .laneno { transition: transform 0.9s cubic-bezier(0.2, 0.7, 0.2, 1), opacity 0.9s; }
+  .lane:not(.is-seen) .laneno { opacity: 0; transform: translateX(-28px); }
+  /* How it works: the line over each step draws across */
+  .steps li { position: relative; }
+  .steps li::before { content: ''; position: absolute; left: 0; right: 0; top: -1px; height: 2px; background: var(--accent); transform: scaleX(0); transform-origin: left; transition: transform 1s cubic-bezier(0.6, 0, 0.2, 1); }
+  .steps li:nth-child(2)::before { transition-delay: 0.15s; }
+  .steps li:nth-child(3)::before { transition-delay: 0.3s; }
+  .reveal:not(.reveal--waiting) .steps li::before { transform: none; }
+  /* The week's sessions drop into place */
+  .reveal:not(.reveal--waiting) .exweek__item { animation: pop 0.55s cubic-bezier(0.2, 0.9, 0.3, 1.2) both; animation-delay: calc(0.3s + var(--i, 0) * 80ms); }
+  /* Feature icons answer the pointer */
+  .features li:hover .features__icon svg { animation: wiggle 0.5s ease-in-out; }
+  /* The coach: the proposal waits for the reply, then its Accept pulses */
+  .exproposal { transition: opacity 0.4s, transform 0.4s; }
+  .exproposal.is-waiting { opacity: 0; transform: translateY(6px); }
+  .exproposal.is-ready .exproposal__acts span:first-child { animation: nudge 1.2s ease-in-out 0.2s 2; }
+  /* The deck: kit scatters into place as it arrives, digits flick as they change */
+  .kitzone > svg { transition: translate 0.9s cubic-bezier(0.2, 0.8, 0.2, 1), rotate 0.9s cubic-bezier(0.2, 0.8, 0.2, 1), opacity 0.5s; transition-delay: calc(var(--i, 0) * 45ms); }
+  .deck:not(.is-seen) .kitzone > svg { opacity: 0; translate: var(--fx, 0) -40px; rotate: -24deg; }
+  .led__digits svg { animation: flick 0.45s ease-out; }
+}
+@keyframes word { from { opacity: 0; transform: translateY(0.38em) rotate(2deg); } }
+@keyframes pop { from { opacity: 0; transform: translateY(6px) scale(0.94); } }
+@keyframes wiggle { 30% { transform: rotate(-10deg); } 60% { transform: rotate(7deg); } }
+@keyframes nudge { 50% { box-shadow: 0 0 0 6px color-mix(in srgb, var(--accent) 25%, transparent); } }
+@keyframes flick { from { opacity: 0.45; } }
+
 @media (max-width: 900px) {
   .drift { display: none; }
   .poolside { --s: 0.8; grid-template-columns: minmax(0, 1fr); grid-template-areas: 'board' 'below'; }

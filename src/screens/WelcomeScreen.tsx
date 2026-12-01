@@ -53,6 +53,28 @@ const STEPS = [
   { title: 'Review', body: 'Watch the signals, enter test results, and adjust the next week.' },
 ]
 
+/** The headline, a word at a time (styles/pool.css staggers them by `--d`). */
+const HEADLINE = ['Sets', 'in', 'the', 'gym.', null, 'Splits', 'in', 'the', 'pool.'] as const
+function Headline() {
+  let d = 0
+  return (
+    <h1>
+      {HEADLINE.map((word, i) =>
+        word === null ? (
+          <br key={i} />
+        ) : (
+          <span key={i}>
+            <span className={`w${word === 'Splits' ? ' accent' : ''}`} style={{ '--d': d++ } as CSSProperties}>
+              {word}
+            </span>
+            {HEADLINE[i + 1] ? ' ' : ''}
+          </span>
+        ),
+      )}
+    </h1>
+  )
+}
+
 /** Kit floating in a lane, at 1.5 px per cm. `turn` is its resting angle. */
 function Drift({ name, colour, turn, style }: { name: KitName; colour: string; turn: number; style: CSSProperties }) {
   return (
@@ -89,9 +111,22 @@ function useReveal() {
       { rootMargin: '60px 0px' },
     )
     el.querySelectorAll('.hrope').forEach((r) => ropes.observe(r))
+    // Lanes and the deck as they arrive: lane numbers slide in, the deck's kit scatters into place.
+    // Leaving downwards (scrolling back up past one) resets it for next time.
+    const seen = new IntersectionObserver(
+      (entries) => {
+        for (const e of entries) {
+          if (e.isIntersecting) e.target.classList.add('is-seen')
+          else if (e.boundingClientRect.top > 0) e.target.classList.remove('is-seen')
+        }
+      },
+      { threshold: 0.12 },
+    )
+    el.querySelectorAll('.lane, .deck').forEach((l) => seen.observe(l))
     return () => {
       io.disconnect()
       ropes.disconnect()
+      seen.disconnect()
     }
   }, [])
   return root
@@ -132,11 +167,7 @@ export function WelcomeScreen({ auth }: { auth: AuthState }) {
       <div className="pool">
         <Lane no={1} rope={false} hero>
           <div className="copy panel">
-            <h1>
-              Sets in the gym.
-              <br />
-              <span className="accent">Splits</span> in the pool.
-            </h1>
+            <Headline />
             <p>Plan your training, log every session in seconds, keep your workload in check and get suggestions on what to change next.</p>
             <div className="ctas">{ctas}</div>
             <ul className="proof">
