@@ -4,6 +4,7 @@ import { CoachExample, FatigueExample, OfflineExample, SwimSetExample, WeekExamp
 import { PoolLanes } from '../components/PoolLanes'
 import type { AuthState } from '../hooks/useAuth'
 import { href } from '../routes'
+import { Wordmark } from '../components/Wordmark'
 
 const FEATURES: Array<{ icon: IconName; kind: string; title: string; body: string; soon?: string }> = [
   {
@@ -125,7 +126,6 @@ export function WelcomeScreen({ auth }: { auth: AuthState }) {
       <LandingBar signedIn={signedIn} />
 
       <section className="landing__hero">
-        <p className="landing__kicker">For swimmers and gym-goers</p>
         <h1 className="landing__title">
           Sets in the gym.
           <br />
@@ -204,7 +204,7 @@ export function WelcomeScreen({ auth }: { auth: AuthState }) {
             No signal at the pool? Log anyway.
           </h2>
           <p className="landing__body">
-            Everything saves on your phone first, so poolside dead zones and basement gyms don&apos;t matter. It syncs to your
+            Everything saves on your phone first, so poolside and basement gyms don&apos;t matter. It syncs to your
             account, and your laptop, as soon as you&apos;re back online.
           </p>
         </div>
@@ -219,7 +219,9 @@ export function WelcomeScreen({ auth }: { auth: AuthState }) {
       </section>
 
       <footer className="landing__foot">
-        <span className="landing__wordmark">Set &amp; Split</span>
+        <span className="landing__wordmark">
+          <Wordmark />
+        </span>
         <a href={href({ name: 'guide' })}>Guide</a>
       </footer>
       {import.meta.env.DEV && <PaletteSwitcher />}
@@ -260,7 +262,7 @@ export function LandingBar({ signedIn }: { signedIn: boolean }) {
   return (
     <header className="landing__bar">
       <a className="landing__wordmark" href={href({ name: 'welcome' })}>
-        Set &amp; Split
+        <Wordmark />
       </a>
       <nav className="landing__nav" aria-label="Site">
         <a href={href({ name: 'guide' })}>Guide</a>
