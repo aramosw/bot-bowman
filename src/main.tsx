@@ -1,6 +1,7 @@
 import { StrictMode } from 'react'
 import { createRoot } from 'react-dom/client'
 import '@fontsource/instrument-serif/latin-400.css'
+import '@fontsource-variable/hanken-grotesk/index.css'
 import './styles/tokens.css'
 import './styles/base.css'
 import './styles/shell.css'
