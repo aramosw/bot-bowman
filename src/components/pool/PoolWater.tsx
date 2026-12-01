@@ -1,6 +1,6 @@
 // The water over the tiles: depth shading, and caustics (light rippling across the floor). The
-// caustics are a small tiling image (public/caustics.png, from scripts/make-caustics.py) in two
-// layers drifting against each other at different scales: on screen from the first frame, and only
+// caustics are two small seamless tiles of noise (public/caustics-a.svg and -b.svg), drawn once
+// and repeated, in layers drifting against each other: on screen from the first frame, and only
 // their position animates, so the browser has nothing to recompute.
 export function PoolWater() {
   return (

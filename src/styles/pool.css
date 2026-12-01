@@ -18,9 +18,9 @@
    their transform animates, on their own compositor layers, so nothing is redrawn per frame. */
 .water { position: fixed; inset: 0; z-index: 0; pointer-events: none; background: linear-gradient(180deg, var(--water-top), var(--water-bottom)); }
 .caustics { position: fixed; inset: -25%; z-index: 0; pointer-events: none; opacity: var(--caustic); }
-.caustics > div { position: absolute; inset: 0; background-image: url('/caustics.png'); background-repeat: repeat; will-change: transform; }
-.caustics__a { background-size: 520px 520px; }
-.caustics__b { background-size: 700px 700px; background-position: 210px 140px; }
+.caustics > div { position: absolute; inset: 0; background-repeat: repeat; will-change: transform; }
+.caustics__a { background-image: url('/caustics-a.svg'); background-size: 400px 400px; }
+.caustics__b { background-image: url('/caustics-b.svg'); background-size: 480px 480px; background-position: 170px 110px; }
 .caustics__a { animation: drift-a 22s ease-in-out infinite alternate; }
 .caustics__b { opacity: 0.7; animation: drift-b 31s ease-in-out infinite alternate; }
 @keyframes drift-a { to { transform: translate(5%, -4%) rotate(2deg); } }
