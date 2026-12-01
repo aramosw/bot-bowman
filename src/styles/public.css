@@ -592,3 +592,33 @@
   margin-top: 28px;
   text-align: center;
 }
+
+/* Swim, gym and tests as solid colour blocks (direction C). */
+.landing__feature--swim,
+.landing__feature--gym,
+.landing__feature--test {
+  background: var(--accent);
+  box-shadow: none;
+  color: var(--paper);
+}
+
+.landing__feature--swim p,
+.landing__feature--gym p,
+.landing__feature--test p {
+  color: color-mix(in srgb, var(--paper) 86%, var(--accent));
+}
+
+.landing__feature--swim .landing__icon,
+.landing__feature--gym .landing__icon,
+.landing__feature--test .landing__icon {
+  background: color-mix(in srgb, var(--paper) 18%, transparent);
+  color: var(--paper);
+}
+
+.landing__feature--swim {
+  --accent: var(--swim);
+}
+
+.landing__feature--plan {
+  --accent: var(--ink);
+}
