@@ -16,8 +16,8 @@ export default defineConfig({
         short_name: 'Set & Split',
         description: 'Plan, log and review gym and swim training',
         lang: 'en-GB',
-        theme_color: '#f6f3ec',
-        background_color: '#f6f3ec',
+        theme_color: '#fbfcfd',
+        background_color: '#fbfcfd',
         display: 'standalone',
         start_url: '/',
         icons: [

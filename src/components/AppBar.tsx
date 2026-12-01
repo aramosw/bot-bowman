@@ -2,6 +2,7 @@ import { useLayoutEffect, useRef } from 'react'
 import { href, isFocusRoute, type Route } from '../routes'
 import { Icon, type IconName } from './Icon'
 import { SyncDot } from './SyncStatus'
+import { Wordmark } from './Wordmark'
 
 const LINKS: Array<{ label: string; route: Route; icon: IconName }> = [
   { label: 'Calendar', route: { name: 'home' }, icon: 'calendar' },
@@ -55,7 +56,7 @@ export function AppBar({ route }: { route: Route }) {
     <>
       <header ref={bar} className={`app-bar${focus ? ' app-bar--focus' : ''}`}>
         <a className="app-name" href={href({ name: 'home' })}>
-          Set &amp; Split
+          <Wordmark />
         </a>
         <nav className="app-nav" aria-label="Main">
           {LINKS.map((l) => (

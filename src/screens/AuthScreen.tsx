@@ -14,6 +14,7 @@ import type { AuthState } from '../hooks/useAuth'
 import { confirmAction } from '../lib/confirm'
 import { href, navigate } from '../routes'
 import { supabase } from '../sync/supabase'
+import { Wordmark } from '../components/Wordmark'
 
 export type AuthMode = 'signIn' | 'signUp' | 'reset'
 
@@ -349,7 +350,7 @@ function AuthFrame({ title, children }: { title: string; children: ReactNode }) 
   return (
     <div className="auth">
       <a className="auth__brand" href={href({ name: 'welcome' })}>
-        Set &amp; Split
+        <Wordmark />
       </a>
       <section className="auth__card card">
         <h1 className="auth__title display">{title}</h1>

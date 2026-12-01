@@ -537,3 +537,41 @@ textarea.input {
   justify-content: flex-end;
   margin-top: 20px;
 }
+
+/* The logo: "set", five floats of lane rope for the ampersand, "split" */
+.wordmark {
+  display: inline-flex;
+  align-items: baseline;
+  gap: 0.16em;
+  font-family: var(--font-sans);
+  font-weight: 700;
+  letter-spacing: -0.045em;
+  line-height: 1;
+  text-transform: none;
+  white-space: nowrap;
+}
+
+.rope-amp {
+  display: inline-flex;
+  gap: 0.07em;
+  /* sits on the middle of the lower-case letters */
+  transform: translateY(-0.18em);
+}
+
+.rope-amp__float {
+  width: 0.27em;
+  height: 0.16em;
+  border-radius: 0.08em;
+}
+
+.rope-amp__float--red {
+  background: #ef5350;
+}
+
+.rope-amp__float--blue {
+  background: #5f86e8;
+}
+
+.rope-amp__float--yellow {
+  background: #ffc53d;
+}
