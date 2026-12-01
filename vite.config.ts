@@ -12,12 +12,12 @@ export default defineConfig({
       // woff2 too, so the display font works offline.
       workbox: { globPatterns: ['**/*.{js,css,html,ico,png,svg,woff2}'] },
       manifest: {
-        name: 'Bot Bowman',
-        short_name: 'Bowman',
-        description: 'Gym, swim and mobility training tracker',
+        name: 'Set & Split',
+        short_name: 'Set & Split',
+        description: 'Plan, log and review gym and swim training',
         lang: 'en-GB',
-        theme_color: '#f6f6f3',
-        background_color: '#f6f6f3',
+        theme_color: '#f6f3ec',
+        background_color: '#f6f3ec',
         display: 'standalone',
         start_url: '/',
         icons: [

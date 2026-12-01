@@ -32,7 +32,7 @@ export function StartScreen({ auth }: { auth: AuthState }) {
       {step === 0 && (
         <div className="start__step">
           <h1 className="start__title display">
-            {signedIn ? 'Welcome to Bot Bowman.' : 'Welcome. Let’s set you up.'}
+            {signedIn ? 'Welcome to Set & Split.' : 'Welcome. Let’s set you up.'}
           </h1>
           <p className="start__lede">
             {signedIn

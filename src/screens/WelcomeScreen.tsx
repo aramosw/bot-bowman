@@ -140,7 +140,7 @@ export function WelcomeScreen({ auth }: { auth: AuthState }) {
       </section>
 
       <footer className="landing__foot">
-        <span>Bot Bowman</span>
+        <span>Set &amp; Split</span>
         <a href={href({ name: 'guide' })}>Guide</a>
         {!signedIn && (
           <button className="link-button" type="button" onClick={useWithoutAccount}>
@@ -157,7 +157,7 @@ export function LandingBar({ signedIn }: { signedIn: boolean }) {
   return (
     <header className="landing__bar">
       <a className="landing__brand" href={href({ name: 'welcome' })}>
-        Bot Bowman
+        Set &amp; Split
       </a>
       <nav className="landing__nav" aria-label="Site">
         <a href={href({ name: 'guide' })}>Guide</a>

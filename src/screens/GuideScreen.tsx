@@ -156,7 +156,7 @@ export function GuideScreen({ auth }: { auth: AuthState }) {
     <article className="guide">
       <header className="guide__head">
         <h1 className="screen-title">Guide</h1>
-        <p className="guide__lede">How Bot Bowman works: the weekly workflow, then each screen.</p>
+        <p className="guide__lede">How Set &amp; Split works: the weekly workflow, then each screen.</p>
       </header>
 
       <nav className="guide__toc" aria-label="Contents">

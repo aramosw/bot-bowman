@@ -55,7 +55,7 @@ export function AppBar({ route }: { route: Route }) {
     <>
       <header ref={bar} className={`app-bar${focus ? ' app-bar--focus' : ''}`}>
         <a className="app-name" href={href({ name: 'home' })}>
-          Bot Bowman
+          Set &amp; Split
         </a>
         <nav className="app-nav" aria-label="Main">
           {LINKS.map((l) => (

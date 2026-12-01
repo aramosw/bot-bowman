@@ -46,7 +46,7 @@ export function AccountPanel({ auth }: { auth: AuthState }) {
   return (
     <div className="account">
       <p className="muted">
-        You&apos;re using Bot Bowman without an account, so your data stays on this device. Sign in or create an account
+        You&apos;re using Set &amp; Split without an account, so your data stays on this device. Sign in or create an account
         to back it up and use it on your phone and laptop; what&apos;s here goes with you.
       </p>
       <div className="button-row">

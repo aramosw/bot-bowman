@@ -349,7 +349,7 @@ function AuthFrame({ title, children }: { title: string; children: ReactNode }) 
   return (
     <div className="auth">
       <a className="auth__brand" href={href({ name: 'welcome' })}>
-        Bot Bowman
+        Set &amp; Split
       </a>
       <section className="auth__card card">
         <h1 className="auth__title display">{title}</h1>

@@ -285,11 +285,11 @@
       // Codes keep an installed phone app signed in itself; the link is the fallback (AUTH-2–4).
       "template": {
         "confirmation": {
-          "subject": "Your Bot Bowman code",
+          "subject": "Your Set & Split code",
           "content_path": "./supabase/templates/confirmation.html"
         },
         "recovery": {
-          "subject": "Reset your Bot Bowman password",
+          "subject": "Reset your Set & Split password",
           "content_path": "./supabase/templates/recovery.html"
         }
       },
