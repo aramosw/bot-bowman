@@ -1,0 +1,529 @@
+/* Pages outside the app shell (landing, sign-in, get started, guide) in the Lane Lines look: a pool
+   ground with a faint tile grid, block capitals (Barlow Condensed) over Hanken Grotesk text, and lane
+   ropes with yellow 15 m marks. The palette is still being chosen: `data-palette` on <html> swaps it
+   (the switcher shows in development only). */
+.public {
+  --font-block: 'Barlow Condensed', 'Arial Narrow', system-ui, sans-serif;
+  --pool-ground: #f3f7fa;
+  --pool-grid: rgb(0 166 200 / 0.1);
+  --pool-deep: #0a1a2f;
+  --pool-deep-ink: #ffffff;
+  --pool-primary: #0b5fff;
+  --pool-on-primary: #ffffff;
+  --pool-kicker: #00718b;
+  --lane-red: #e63946;
+  --lane-blue: #0b5fff;
+  --lane-white: #ffffff;
+  --lane-yellow: #ffc300;
+  --ink: #0a1a2f;
+  --ink-2: #33475e;
+  --muted: #56697d;
+  --paper: var(--pool-ground);
+  --card: #ffffff;
+  --hair: #dbe5ee;
+  --tint: #e7eef4;
+  min-height: 100dvh;
+  background-color: var(--pool-ground);
+  background-image:
+    linear-gradient(var(--pool-grid) 1px, transparent 1px),
+    linear-gradient(90deg, var(--pool-grid) 1px, transparent 1px);
+  background-size: 32px 32px;
+  color: var(--ink);
+}
+
+[data-palette='aqua'] .public {
+  --pool-ground: #eff8f9;
+  --pool-grid: rgb(0 140 150 / 0.11);
+  --pool-deep: #06333d;
+  --pool-primary: #00848f;
+  --pool-kicker: #00727c;
+  --lane-blue: #00a3b4;
+  --ink: #072b33;
+  --ink-2: #2d4d55;
+  --hair: #d3e6e9;
+  --tint: #e2f0f2;
+}
+
+[data-palette='ink'] .public {
+  --pool-ground: #f5f6f2;
+  --pool-grid: rgb(30 40 60 / 0.08);
+  --pool-deep: #12151c;
+  --pool-primary: #ffc300;
+  --pool-on-primary: #12151c;
+  --pool-kicker: #8a5a00;
+  --lane-blue: #1d3557;
+  --ink: #12151c;
+  --ink-2: #3b4150;
+  --hair: #e1e2dc;
+  --tint: #ebece6;
+}
+
+[data-palette='ocean'] .public {
+  --pool-ground: #f2f5ff;
+  --pool-grid: rgb(60 70 200 / 0.09);
+  --pool-deep: #1b1f5e;
+  --pool-primary: #ff5a36;
+  --pool-kicker: #c2381a;
+  --lane-blue: #3a47d5;
+  --ink: #141845;
+  --ink-2: #3a3f6e;
+  --hair: #dde1f4;
+  --tint: #e6e9fa;
+}
+
+.public .button--primary {
+  background: var(--pool-primary);
+  border-color: var(--pool-primary);
+  color: var(--pool-on-primary);
+}
+
+.public .button--primary:hover {
+  background: color-mix(in srgb, var(--pool-primary) 86%, var(--ink));
+}
+
+.block-type {
+  margin: 0;
+  font-family: var(--font-block);
+  font-weight: 800;
+  line-height: 0.92;
+  letter-spacing: 0.005em;
+  text-transform: uppercase;
+}
+
+/* A 25 m lane rope: one float per metre */
+.lane-rope {
+  display: flex;
+  gap: 2px;
+  height: 8px;
+}
+
+.lane-rope__float {
+  flex: 1;
+  border-radius: 4px;
+}
+
+.lane-rope__float--red {
+  background: var(--lane-red);
+}
+
+.lane-rope__float--blue {
+  background: var(--lane-blue);
+}
+
+.lane-rope__float--white {
+  background: var(--lane-white);
+  box-shadow: inset 0 0 0 1px var(--hair);
+}
+
+.lane-rope__float--yellow {
+  background: var(--lane-yellow);
+}
+
+.palette-switch {
+  position: fixed;
+  right: 16px;
+  bottom: max(16px, env(safe-area-inset-bottom));
+  z-index: 50;
+  display: flex;
+  gap: 4px;
+  padding: 4px;
+  border-radius: 999px;
+  background: var(--card);
+  box-shadow: 0 6px 24px rgb(0 0 0 / 0.18);
+}
+
+.palette-switch button {
+  min-height: 36px;
+  padding: 0 12px;
+  border: 0;
+  border-radius: 999px;
+  background: transparent;
+  color: var(--ink-2);
+  font: inherit;
+  font-size: 0.8rem;
+  font-weight: 700;
+  cursor: pointer;
+}
+
+.palette-switch button[aria-pressed='true'] {
+  background: var(--pool-deep);
+  color: var(--pool-deep-ink);
+}
+
+/* Landing page */
+.landing {
+  --landing-w: 1180px;
+  padding: 0 20px max(32px, env(safe-area-inset-bottom));
+}
+
+.landing > * {
+  max-width: var(--landing-w);
+  margin-inline: auto;
+}
+
+.button--large {
+  min-height: 52px;
+  padding: 0 26px;
+  font-size: 16px;
+}
+
+.landing__bar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  padding: max(18px, env(safe-area-inset-top)) 0 18px;
+}
+
+.landing__brand {
+  font-size: 1.8rem;
+  color: var(--ink);
+  text-decoration: none;
+  white-space: nowrap;
+}
+
+.landing__nav {
+  display: flex;
+  align-items: center;
+  gap: 18px;
+  font-size: 0.95rem;
+  font-weight: 600;
+}
+
+.landing__nav > a:not(.button) {
+  color: var(--ink-2);
+  text-decoration: none;
+}
+
+.landing__hero {
+  display: grid;
+  gap: 40px;
+  padding: 48px 0 24px;
+}
+
+.landing__kicker {
+  margin: 0 0 14px;
+  color: var(--pool-kicker);
+  font-family: var(--font-block);
+  font-size: 1.15rem;
+  font-weight: 700;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+}
+
+.landing__title {
+  font-size: clamp(3rem, 11vw, 5.4rem);
+}
+
+.landing__lede {
+  max-width: 34em;
+  margin: 24px 0 0;
+  color: var(--ink-2);
+  font-size: 1.15rem;
+  line-height: 1.55;
+}
+
+.landing__ctas {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px;
+  margin-top: 30px;
+}
+
+/* The deep-water panel holding the sample phone */
+.landing__deck {
+  display: grid;
+  place-items: center;
+  padding: 36px 20px;
+  border-radius: 32px;
+  background: var(--pool-deep);
+}
+
+.landing__phone {
+  width: 100%;
+  max-width: 360px;
+  overflow: hidden;
+  border-radius: 30px;
+  background: var(--pool-ground);
+  box-shadow: 0 30px 60px -30px rgb(0 0 0 / 0.6);
+}
+
+.landing__phone-head {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  padding: 20px 18px 14px;
+  border-bottom: 1px solid var(--hair);
+  background: var(--card);
+}
+
+.landing__phone-week {
+  font-size: 1.9rem;
+}
+
+.landing__phone-block {
+  color: var(--pool-kicker);
+  font-size: 0.82rem;
+  font-weight: 600;
+}
+
+.landing__phone-status {
+  display: flex;
+  gap: 8px;
+  padding: 12px 14px 4px;
+}
+
+.landing__phone-pill {
+  flex: 1;
+  padding: 9px 11px;
+  border: 1px solid var(--hair);
+  border-radius: 12px;
+  background: var(--card);
+  font-size: 0.8rem;
+  font-weight: 600;
+}
+
+.landing__phone-pill--ok {
+  border-color: transparent;
+  background: #e3f6ea;
+  color: #136c38;
+  font-weight: 700;
+}
+
+.landing__days {
+  display: grid;
+  gap: 6px;
+  margin: 0;
+  padding: 8px 14px 18px;
+  list-style: none;
+}
+
+.landing__day {
+  display: flex;
+  align-items: flex-start;
+  gap: 10px;
+}
+
+.landing__day-name {
+  width: 38px;
+  flex: none;
+  padding-top: 8px;
+  color: var(--muted);
+  font-size: 1.1rem;
+  font-weight: 700;
+}
+
+.landing__day-sessions {
+  flex: 1;
+  display: grid;
+  gap: 5px;
+}
+
+.landing__chip {
+  padding: 8px 11px;
+  border-left: 4px solid var(--chip, var(--hair));
+  border-radius: 12px;
+  background: var(--card);
+  font-size: 0.85rem;
+  font-weight: 600;
+}
+
+.landing__chip--gym {
+  --chip: var(--gym);
+}
+
+.landing__chip--swim {
+  --chip: var(--swim);
+}
+
+.landing__chip--test {
+  --chip: var(--test);
+}
+
+.landing__chip--rest {
+  border-left-color: transparent;
+  background: transparent;
+  color: var(--muted);
+  font-weight: 500;
+}
+
+.landing__section {
+  padding: 80px 0 0;
+}
+
+.landing__h2 {
+  margin-bottom: 28px;
+  font-size: clamp(2.4rem, 6vw, 3.6rem);
+}
+
+.landing__features {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+  gap: 14px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.landing__feature {
+  padding: 24px;
+  border-radius: 24px;
+  background: var(--card);
+  box-shadow: 0 1px 2px rgb(10 26 47 / 0.06), 0 0 0 1px var(--hair);
+}
+
+.landing__feature h3,
+.landing__steps h3 {
+  margin: 14px 0 6px;
+  font-family: var(--font-block);
+  font-size: 1.45rem;
+  font-weight: 700;
+  letter-spacing: 0.01em;
+  text-transform: uppercase;
+}
+
+.landing__feature p,
+.landing__steps p {
+  margin: 0 0 10px;
+  color: var(--ink-2);
+  line-height: 1.5;
+}
+
+.landing__icon {
+  display: inline-grid;
+  place-items: center;
+  width: 44px;
+  height: 44px;
+  border-radius: 14px;
+  background: color-mix(in srgb, var(--accent, var(--ink)) 12%, transparent);
+  color: var(--accent, var(--ink));
+}
+
+.landing__feature--gym {
+  --accent: var(--gym);
+}
+
+.landing__feature--swim,
+.landing__feature--plan {
+  --accent: var(--swim);
+}
+
+.landing__feature--test {
+  --accent: var(--test);
+}
+
+.landing__feature--fatigue {
+  --accent: var(--warn);
+}
+
+.landing__feature--coach {
+  --accent: var(--deload);
+}
+
+.landing__steps {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(240px, 1fr));
+  gap: 14px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.landing__steps li {
+  padding: 24px;
+  border-radius: 24px;
+  background: var(--card);
+  box-shadow: 0 0 0 1px var(--hair);
+}
+
+.landing__step-no {
+  display: inline-grid;
+  place-items: center;
+  width: 52px;
+  height: 52px;
+  border-radius: 16px;
+  background: var(--pool-deep);
+  color: var(--pool-deep-ink);
+  font-size: 2rem;
+  line-height: 1;
+}
+
+.landing__note {
+  margin: 20px 0 0;
+  color: var(--muted);
+}
+
+.landing__final {
+  display: grid;
+  justify-items: center;
+  gap: 4px;
+  margin-top: 88px;
+  padding: 0 24px 48px;
+  overflow: hidden;
+  border-radius: 32px;
+  background: var(--pool-deep);
+  color: var(--pool-deep-ink);
+  text-align: center;
+}
+
+.landing__final .lane-rope {
+  justify-self: stretch;
+  margin: 0 -24px 40px;
+}
+
+.landing__final .landing__h2 {
+  margin-bottom: 0;
+}
+
+.landing__final .button:not(.button--primary) {
+  background: transparent;
+  border-color: color-mix(in srgb, var(--pool-deep-ink) 40%, transparent);
+  color: var(--pool-deep-ink);
+}
+
+.landing__foot {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px 20px;
+  padding: 28px 0 8px;
+  color: var(--muted);
+  font-size: 0.9rem;
+}
+
+.landing__foot .block-type {
+  color: var(--ink);
+  font-size: 1.3rem;
+}
+
+@media (min-width: 960px) {
+  .landing__hero {
+    grid-template-columns: minmax(0, 1.15fr) minmax(0, 1fr);
+    align-items: center;
+    padding-top: 64px;
+  }
+}
+
+@media (max-width: 640px) {
+  .landing__nav > a:not(.button) {
+    display: none;
+  }
+
+  .landing__hero {
+    padding-top: 32px;
+  }
+
+  .landing__lede {
+    font-size: 1.05rem;
+  }
+
+  .landing__deck {
+    padding: 24px 14px;
+    border-radius: 26px;
+  }
+
+  .lane-rope {
+    gap: 1px;
+    height: 6px;
+  }
+}

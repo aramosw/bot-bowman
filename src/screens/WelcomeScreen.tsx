@@ -1,3 +1,4 @@
+import { useState } from 'react'
 import { Icon, type IconName } from '../components/Icon'
 import type { AuthState } from '../hooks/useAuth'
 import { href } from '../routes'
@@ -58,7 +59,7 @@ const WEEK: Array<{ day: string; sessions: Array<{ kind: 'gym' | 'swim' | 'test'
   { day: 'Sun', sessions: [{ kind: 'rest', label: 'Rest' }] },
 ]
 
-/** The landing page for signed-out visitors (AUTH-7): what the app does, and how to start. */
+/** The landing page for signed-out visitors (AUTH-7): what the app does, and how to start. Lane Lines look. */
 export function WelcomeScreen({ auth }: { auth: AuthState }) {
   const signedIn = auth.status === 'signed-in'
 
@@ -80,20 +81,29 @@ export function WelcomeScreen({ auth }: { auth: AuthState }) {
   return (
     <div className="landing">
       <LandingBar signedIn={signedIn} />
+      <LaneRope />
 
       <section className="landing__hero">
-        <p className="landing__kicker">For swimmers who lift</p>
-        <h1 className="landing__title display">Train for the 50 and the 100.</h1>
-        <p className="landing__lede">
-          Plan your blocks, log gym and pool sessions in seconds, test what matters, and spot fatigue before it costs you
-          speed. On your phone at the pool, on your laptop at home.
-        </p>
-        <div className="landing__ctas">{ctas}</div>
-        <WeekPreview />
+        <div className="landing__pitch">
+          <p className="landing__kicker">For swimmers and gym-goers</p>
+          <h1 className="landing__title block-type">
+            Sets in the gym.
+            <br />
+            Splits in the pool.
+          </h1>
+          <p className="landing__lede">
+            Plan your training, log every session in seconds, keep your workload in check and get suggestions on what to change
+            next. On your phone at the pool, on your laptop at home.
+          </p>
+          <div className="landing__ctas">{ctas}</div>
+        </div>
+        <div className="landing__deck">
+          <WeekPreview />
+        </div>
       </section>
 
       <section className="landing__section" aria-labelledby="features">
-        <h2 id="features" className="landing__h2 display">
+        <h2 id="features" className="landing__h2 block-type">
           Everything in one place
         </h2>
         <ul className="landing__features">
@@ -111,13 +121,13 @@ export function WelcomeScreen({ auth }: { auth: AuthState }) {
       </section>
 
       <section className="landing__section" aria-labelledby="how">
-        <h2 id="how" className="landing__h2 display">
+        <h2 id="how" className="landing__h2 block-type">
           How it works
         </h2>
         <ol className="landing__steps">
           {STEPS.map((s, i) => (
             <li key={s.title}>
-              <span className="landing__step-no num">{i + 1}</span>
+              <span className="landing__step-no block-type">{i + 1}</span>
               <h3>{s.title}</h3>
               <p>{s.body}</p>
             </li>
@@ -129,14 +139,60 @@ export function WelcomeScreen({ auth }: { auth: AuthState }) {
       </section>
 
       <section className="landing__final">
-        <h2 className="landing__h2 display">Your next block starts on Monday.</h2>
+        <LaneRope />
+        <h2 className="landing__h2 block-type">Your next block starts on Monday.</h2>
         <div className="landing__ctas">{ctas}</div>
       </section>
 
       <footer className="landing__foot">
-        <span>Set &amp; Split</span>
+        <span className="block-type">Set &amp; Split</span>
         <a href={href({ name: 'guide' })}>Guide</a>
       </footer>
+      {import.meta.env.DEV && <PaletteSwitcher />}
+    </div>
+  )
+}
+
+/**
+ * A 25 m lane rope, one float per metre: red for the 5 m at each end, yellow at the 15 m marks
+ * (15 m from either wall), blue and white between.
+ */
+export function LaneRope() {
+  return (
+    <div className="lane-rope" aria-hidden="true">
+      {Array.from({ length: 25 }, (_, m) => {
+        const kind = m < 5 || m >= 20 ? 'red' : m === 10 || m === 14 ? 'yellow' : m % 2 ? 'white' : 'blue'
+        return <span key={m} className={`lane-rope__float lane-rope__float--${kind}`} />
+      })}
+    </div>
+  )
+}
+
+const PALETTES = [
+  { id: 'pool', label: 'Pool' },
+  { id: 'aqua', label: 'Aqua' },
+  { id: 'ink', label: 'Ink' },
+  { id: 'ocean', label: 'Ocean' },
+]
+
+/** Development only: try the palettes on the real page (styles/public.css, `[data-palette]`). */
+function PaletteSwitcher() {
+  const [palette, setPalette] = useState(() => document.documentElement.dataset.palette ?? 'pool')
+  return (
+    <div className="palette-switch" role="group" aria-label="Palette (development only)">
+      {PALETTES.map((p) => (
+        <button
+          key={p.id}
+          type="button"
+          aria-pressed={palette === p.id}
+          onClick={() => {
+            document.documentElement.dataset.palette = p.id
+            setPalette(p.id)
+          }}
+        >
+          {p.label}
+        </button>
+      ))}
     </div>
   )
 }
@@ -145,7 +201,7 @@ export function WelcomeScreen({ auth }: { auth: AuthState }) {
 export function LandingBar({ signedIn }: { signedIn: boolean }) {
   return (
     <header className="landing__bar">
-      <a className="landing__brand" href={href({ name: 'welcome' })}>
+      <a className="landing__brand block-type" href={href({ name: 'welcome' })}>
         Set &amp; Split
       </a>
       <nav className="landing__nav" aria-label="Site">
@@ -167,26 +223,32 @@ export function LandingBar({ signedIn }: { signedIn: boolean }) {
   )
 }
 
-/** A sample week, drawn the way the calendar shows one. */
+/** A sample week on a phone, drawn the way the calendar shows one. */
 function WeekPreview() {
   return (
-    <div className="landing__preview" aria-hidden="true">
-      <div className="landing__preview-head">
-        <span className="label">Week 3 of 8</span>
-        <span className="pill pill--small">Build</span>
+    <div className="landing__phone" aria-hidden="true">
+      <div className="landing__phone-head">
+        <span className="block-type landing__phone-week">Week 3</span>
+        <span className="landing__phone-block">Block 1 · Build</span>
       </div>
-      <div className="landing__week">
+      <div className="landing__phone-status">
+        <span className="landing__phone-pill landing__phone-pill--ok">Fatigue · Green</span>
+        <span className="landing__phone-pill">Readiness 4.2</span>
+      </div>
+      <ol className="landing__days">
         {WEEK.map((d) => (
-          <div key={d.day} className="landing__day">
-            <span className="landing__day-name">{d.day}</span>
-            {d.sessions.map((s) => (
-              <span key={s.label} className={`landing__chip landing__chip--${s.kind}`}>
-                {s.label}
-              </span>
-            ))}
-          </div>
+          <li key={d.day} className="landing__day">
+            <span className="landing__day-name block-type">{d.day}</span>
+            <span className="landing__day-sessions">
+              {d.sessions.map((s) => (
+                <span key={s.label} className={`landing__chip landing__chip--${s.kind}`}>
+                  {s.label}
+                </span>
+              ))}
+            </span>
+          </li>
         ))}
-      </div>
+      </ol>
     </div>
   )
 }
