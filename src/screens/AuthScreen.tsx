@@ -18,9 +18,9 @@ import { supabase } from '../sync/supabase'
 export type AuthMode = 'signIn' | 'signUp' | 'reset'
 
 /** Set when a password-reset link signed the reader in: the reset page opens at its last step. */
-export const RESET_STEP_KEY = 'bb.resetStep'
+export const RESET_STEP_KEY = 'set-split.resetStep'
 /** Set when an email link couldn't be checked: the sign-in page says why. */
-export const LINK_ERROR_KEY = 'bb.linkError'
+export const LINK_ERROR_KEY = 'set-split.linkError'
 
 type Step = 'form' | 'code' | 'password'
 

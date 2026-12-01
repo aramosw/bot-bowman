@@ -1,5 +1,5 @@
 // One account's data per device (AUTH-5). The first account to sign in on a device adopts what's on
-// it (a guest's plan goes up with them); signing in as a different account clears the device first,
+// it (a plan made before accounts goes up with it); signing in as a different account clears the device first,
 // so one person's rows are never pushed into another's account.
 import { db } from './db'
 import { SYNCED_TABLES } from './repo'

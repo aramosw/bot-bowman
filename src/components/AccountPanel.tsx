@@ -1,5 +1,4 @@
 import type { AuthState } from '../hooks/useAuth'
-import { setGuest } from '../lib/guest'
 import { href, navigate } from '../routes'
 import { supabase } from '../sync/supabase'
 import { SyncStatus } from './SyncStatus'
@@ -31,7 +30,6 @@ export function AccountPanel({ auth }: { auth: AuthState }) {
             className="button"
             onClick={async () => {
               await supabase!.auth.signOut()
-              setGuest(false)
               navigate({ name: 'welcome' })
             }}
           >
@@ -46,8 +44,7 @@ export function AccountPanel({ auth }: { auth: AuthState }) {
   return (
     <div className="account">
       <p className="muted">
-        You&apos;re using Set &amp; Split without an account, so your data stays on this device. Sign in or create an account
-        to back it up and use it on your phone and laptop; what&apos;s here goes with you.
+        Sign in to back up your training and use it on your phone and laptop.
       </p>
       <div className="button-row">
         <a className="button button--primary" href={href({ name: 'signUp' })}>

@@ -1,7 +1,6 @@
 import { Icon, type IconName } from '../components/Icon'
 import type { AuthState } from '../hooks/useAuth'
-import { setGuest } from '../lib/guest'
-import { href, navigate } from '../routes'
+import { href } from '../routes'
 
 const FEATURES: Array<{ icon: IconName; kind: string; title: string; body: string; soon?: string }> = [
   {
@@ -62,11 +61,6 @@ const WEEK: Array<{ day: string; sessions: Array<{ kind: 'gym' | 'swim' | 'test'
 /** The landing page for signed-out visitors (AUTH-7): what the app does, and how to start. */
 export function WelcomeScreen({ auth }: { auth: AuthState }) {
   const signedIn = auth.status === 'signed-in'
-
-  function useWithoutAccount() {
-    setGuest(true)
-    navigate({ name: 'start' })
-  }
 
   const ctas = signedIn ? (
     <a className="button button--primary button--large" href={href({ name: 'home' })}>
@@ -142,11 +136,6 @@ export function WelcomeScreen({ auth }: { auth: AuthState }) {
       <footer className="landing__foot">
         <span>Set &amp; Split</span>
         <a href={href({ name: 'guide' })}>Guide</a>
-        {!signedIn && (
-          <button className="link-button" type="button" onClick={useWithoutAccount}>
-            Use Without an Account
-          </button>
-        )}
       </footer>
     </div>
   )

@@ -1,7 +1,7 @@
 import { href } from '../routes'
 import { Icon } from './Icon'
 
-/** The Coach tab for an account without coach access, or without an account (AUTH-8). */
+/** The Coach tab for an account without coach access (AUTH-8). */
 export function CoachLocked({ signedOut }: { signedOut: boolean }) {
   return (
     <section className="coach-locked">

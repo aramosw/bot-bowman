@@ -10,7 +10,7 @@ import { coachIsFake } from './client'
  */
 export type CoachAccess = 'checking' | 'open' | 'locked' | 'signed-out'
 
-const cacheKey = (userId: string) => `bb.coachAccess.${userId}`
+const cacheKey = (userId: string) => `set-split.coachAccess.${userId}`
 
 export function useCoachAccess(auth: AuthState): CoachAccess {
   const userId = auth.status === 'signed-in' ? auth.session.user.id : undefined

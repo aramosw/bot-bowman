@@ -6,12 +6,18 @@ import { db, SetSplitDb } from './db'
 
 export const LEGACY_DB_NAME = 'bot-bowman'
 const LEGACY_KEYS: Record<string, string> = { 'bot-bowman.jumpFps': 'set-split.jumpFps' }
+/** Gone: the guest choice (the app now needs an account) and the coach access cache, refetched. */
+const DROPPED_PREFIXES = ['bb.']
 
 export async function moveLegacyStorage(): Promise<void> {
   for (const [from, to] of Object.entries(LEGACY_KEYS)) {
     const value = localStorage.getItem(from)
     if (value !== null && localStorage.getItem(to) === null) localStorage.setItem(to, value)
     localStorage.removeItem(from)
+  }
+  for (let i = localStorage.length - 1; i >= 0; i--) {
+    const key = localStorage.key(i)
+    if (key && DROPPED_PREFIXES.some((p) => key.startsWith(p))) localStorage.removeItem(key)
   }
 
   if (!(await Dexie.exists(LEGACY_DB_NAME))) return

@@ -11,6 +11,10 @@ vi.stubGlobal('localStorage', {
   setItem: (k: string, v: string) => void store.set(k, v),
   removeItem: (k: string) => void store.delete(k),
   clear: () => store.clear(),
+  key: (i: number) => [...store.keys()][i] ?? null,
+  get length() {
+    return store.size
+  },
 })
 
 beforeEach(async () => {
@@ -28,6 +32,7 @@ describe('moveLegacyStorage', () => {
     await old.outbox.put({ key: 'sessions:s-1', table: 'sessions', id: 's-1', at: 5, deleted: false })
     old.close()
     localStorage.setItem('bot-bowman.jumpFps', '120')
+    localStorage.setItem('bb.guest', '1')
 
     await moveLegacyStorage()
     expect((await db.sessionTemplates.get('tpl-LA'))?.name).toBe('Lower A')
@@ -35,6 +40,7 @@ describe('moveLegacyStorage', () => {
     expect(await Dexie.exists(LEGACY_DB_NAME)).toBe(false)
     expect(localStorage.getItem('set-split.jumpFps')).toBe('120')
     expect(localStorage.getItem('bot-bowman.jumpFps')).toBeNull()
+    expect(localStorage.getItem('bb.guest')).toBeNull()
   })
 
   it('leaves the old database alone when the new one already has data', async () => {
