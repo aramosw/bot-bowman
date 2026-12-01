@@ -1,4 +1,4 @@
-import { useEffect, useRef, useState, type ReactNode } from 'react'
+import type { ReactNode } from 'react'
 
 /** A float's colour along a 25 m rope: red for the 5 m at each wall, yellow at the 15 m marks. */
 function floatColour(f: number): string {
@@ -7,26 +7,16 @@ function floatColour(f: number): string {
   return ''
 }
 
-/** A lane rope across the page, one float about every 24 px. */
+const FLOATS = 50
+
+/** A lane rope across the page: 50 floats sized in percentages, so it is there in the first paint. */
 function LaneRope() {
-  const ref = useRef<HTMLDivElement>(null)
-  const [width, setWidth] = useState(0)
-  useEffect(() => {
-    const el = ref.current
-    if (!el) return
-    const observer = new ResizeObserver(([entry]) => setWidth(entry.contentRect.width))
-    observer.observe(el)
-    return () => observer.disconnect()
-  }, [])
-  const n = Math.max(20, Math.floor(width / 24))
-  const step = width / n
   return (
-    <div className="hrope" ref={ref} aria-hidden="true">
-      {width > 0 &&
-        Array.from({ length: n }, (_, i) => {
-          const colour = floatColour((i + 0.5) / n) || (i % 2 ? 'white' : '')
-          return <i key={i} className={`float${colour ? ` float--${colour}` : ''}`} style={{ left: i * step + 2, width: step - 4 }} />
-        })}
+    <div className="hrope" aria-hidden="true">
+      {Array.from({ length: FLOATS }, (_, i) => {
+        const colour = floatColour((i + 0.5) / FLOATS) || (i % 2 ? 'white' : '')
+        return <i key={i} className={`float${colour ? ` float--${colour}` : ''}`} style={{ left: `${(i * 100) / FLOATS}%` }} />
+      })}
     </div>
   )
 }

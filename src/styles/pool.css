@@ -17,9 +17,10 @@
 /* The water: depth shading, and caustics as a pre-drawn texture in two drifting layers. Only
    their transform animates, on their own compositor layers, so nothing is redrawn per frame. */
 .water { position: fixed; inset: 0; z-index: 0; pointer-events: none; background: linear-gradient(180deg, var(--water-top), var(--water-bottom)); }
-.caustics { position: fixed; inset: -25%; z-index: 0; pointer-events: none; opacity: 0; transition: opacity 1.2s ease; }
-.caustics--ready { opacity: var(--caustic); }
-.caustics > div { position: absolute; inset: 0; background-size: cover; will-change: transform; }
+.caustics { position: fixed; inset: -25%; z-index: 0; pointer-events: none; opacity: var(--caustic); }
+.caustics > div { position: absolute; inset: 0; background-image: url('/caustics.png'); background-repeat: repeat; will-change: transform; }
+.caustics__a { background-size: 520px 520px; }
+.caustics__b { background-size: 700px 700px; background-position: 210px 140px; }
 .caustics__a { animation: drift-a 22s ease-in-out infinite alternate; }
 .caustics__b { opacity: 0.7; animation: drift-b 31s ease-in-out infinite alternate; }
 @keyframes drift-a { to { transform: translate(5%, -4%) rotate(2deg); } }
@@ -79,7 +80,7 @@
 .floor__line::after { right: 0; }
 .laneno { position: absolute; left: max(14px, env(safe-area-inset-left, 0px)); top: 26px; z-index: 2; font-family: var(--font-label); font-weight: 700; font-size: clamp(2.4rem, 6vw, 4.5rem); line-height: 1; color: var(--laneno); }
 .hrope { position: absolute; left: 0; right: 0; top: -6px; height: 12px; z-index: 2; }
-.float { position: absolute; top: 0; height: 12px; border-radius: 5px; background: var(--rope); }
+.float { position: absolute; top: 0; width: calc(2% - 4px); height: 12px; margin-left: 2px; border-radius: 5px; background: var(--rope); }
 .float--white { background: var(--rope-white); }
 .float--red { background: var(--lane-red); }
 .float--yellow { background: var(--lane-yellow); }
