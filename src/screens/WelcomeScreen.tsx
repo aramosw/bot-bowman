@@ -1,5 +1,6 @@
-import { useState } from 'react'
+import { useEffect, useRef, useState } from 'react'
 import { Icon, type IconName } from '../components/Icon'
+import { PoolLanes } from '../components/PoolLanes'
 import type { AuthState } from '../hooks/useAuth'
 import { href } from '../routes'
 
@@ -49,19 +50,35 @@ const STEPS = [
   { title: 'Review', body: 'Watch the signals, enter test results, and adjust the next week.' },
 ]
 
-const WEEK: Array<{ day: string; sessions: Array<{ kind: 'gym' | 'swim' | 'test' | 'rest'; label: string }> }> = [
-  { day: 'Mon', sessions: [{ kind: 'gym', label: 'Lower A' }, { kind: 'swim', label: 'Speed' }] },
-  { day: 'Tue', sessions: [{ kind: 'rest', label: 'Rest' }] },
-  { day: 'Wed', sessions: [{ kind: 'gym', label: 'Upper A' }, { kind: 'swim', label: 'Breaststroke' }] },
-  { day: 'Thu', sessions: [{ kind: 'gym', label: 'Lower B' }] },
-  { day: 'Fri', sessions: [{ kind: 'gym', label: 'Upper B' }, { kind: 'swim', label: 'Race pace' }] },
-  { day: 'Sat', sessions: [{ kind: 'test', label: 'Retest' }] },
-  { day: 'Sun', sessions: [{ kind: 'rest', label: 'Rest' }] },
-]
+/** Fades sections in as they scroll into view; everything shows at once when motion is reduced. */
+function useReveal() {
+  const root = useRef<HTMLDivElement>(null)
+  useEffect(() => {
+    const el = root.current
+    if (!el || !('IntersectionObserver' in window) || window.matchMedia('(prefers-reduced-motion: reduce)').matches) return
+    const items = Array.from(el.querySelectorAll<HTMLElement>('.reveal'))
+    const below = items.filter((i) => i.getBoundingClientRect().top > window.innerHeight * 0.9)
+    below.forEach((i) => i.classList.add('reveal--waiting'))
+    const io = new IntersectionObserver(
+      (entries) => {
+        for (const e of entries) {
+          if (!e.isIntersecting) continue
+          e.target.classList.remove('reveal--waiting')
+          io.unobserve(e.target)
+        }
+      },
+      { rootMargin: '0px 0px -8% 0px' },
+    )
+    below.forEach((i) => io.observe(i))
+    return () => io.disconnect()
+  }, [])
+  return root
+}
 
-/** The landing page for signed-out visitors (AUTH-7): what the app does, and how to start. Lane Lines look. */
+/** The landing page for signed-out visitors (AUTH-7): what the app does, and how to start. */
 export function WelcomeScreen({ auth }: { auth: AuthState }) {
   const signedIn = auth.status === 'signed-in'
+  const root = useReveal()
 
   const ctas = signedIn ? (
     <a className="button button--primary button--large" href={href({ name: 'home' })}>
@@ -79,73 +96,70 @@ export function WelcomeScreen({ auth }: { auth: AuthState }) {
   )
 
   return (
-    <div className="landing">
+    <div className="landing" ref={root}>
       <LandingBar signedIn={signedIn} />
-      <LaneRope />
 
       <section className="landing__hero">
-        <div className="landing__pitch">
-          <p className="landing__kicker">For swimmers and gym-goers</p>
-          <h1 className="landing__title block-type">
-            Sets in the gym.
-            <br />
-            Splits in the pool.
-          </h1>
-          <p className="landing__lede">
-            Plan your training, log every session in seconds, keep your workload in check and get suggestions on what to change
-            next. On your phone at the pool, on your laptop at home.
-          </p>
-          <div className="landing__ctas">{ctas}</div>
-        </div>
-        <div className="landing__deck">
-          <WeekPreview />
-        </div>
+        <p className="landing__kicker">For swimmers and gym-goers</p>
+        <h1 className="landing__title">
+          Sets in the gym.
+          <br />
+          <span className="landing__accent">Splits</span> in the pool.
+        </h1>
+        <p className="landing__lede">
+          Plan your training, log every session in seconds, keep your workload in check and get suggestions on what to change
+          next.
+        </p>
+        <div className="landing__ctas">{ctas}</div>
       </section>
 
-      <section className="landing__section" aria-labelledby="features">
-        <h2 id="features" className="landing__h2 block-type">
-          Everything in one place
+      <div className="landing__pool reveal">
+        <PoolLanes />
+      </div>
+
+      <section className="landing__section reveal" aria-labelledby="features">
+        <p className="landing__eyebrow">Everything in one place</p>
+        <h2 id="features" className="landing__h2">
+          One home for the pool and the gym
         </h2>
         <ul className="landing__features">
           {FEATURES.map((f) => (
             <li key={f.title} className={`landing__feature landing__feature--${f.kind}`}>
               <span className="landing__icon">
-                <Icon name={f.icon} size={22} />
+                <Icon name={f.icon} size={20} />
               </span>
               <h3>{f.title}</h3>
               <p>{f.body}</p>
-              {f.soon && <span className="pill pill--small">{f.soon}</span>}
+              {f.soon && <span className="landing__soon">{f.soon}</span>}
             </li>
           ))}
         </ul>
       </section>
 
-      <section className="landing__section" aria-labelledby="how">
-        <h2 id="how" className="landing__h2 block-type">
-          How it works
+      <section className="landing__section reveal" aria-labelledby="how">
+        <p className="landing__eyebrow">How it works</p>
+        <h2 id="how" className="landing__h2">
+          Plan, log, review. Repeat each week.
         </h2>
         <ol className="landing__steps">
           {STEPS.map((s, i) => (
             <li key={s.title}>
-              <span className="landing__step-no block-type">{i + 1}</span>
+              <span className="landing__step-no">{String(i + 1).padStart(2, '0')}</span>
               <h3>{s.title}</h3>
               <p>{s.body}</p>
             </li>
           ))}
         </ol>
-        <p className="landing__note">
-          Works offline: log with no signal at the pool, and it syncs when you&apos;re back online.
-        </p>
+        <p className="landing__note">Works offline: log with no signal at the pool, and it syncs when you&apos;re back online.</p>
       </section>
 
-      <section className="landing__final">
-        <LaneRope />
-        <h2 className="landing__h2 block-type">Your next block starts on Monday.</h2>
+      <section className="landing__final reveal">
+        <h2 className="landing__h2">Your next block starts on Monday.</h2>
         <div className="landing__ctas">{ctas}</div>
       </section>
 
       <footer className="landing__foot">
-        <span className="block-type">Set &amp; Split</span>
+        <span className="landing__wordmark">Set &amp; Split</span>
         <a href={href({ name: 'guide' })}>Guide</a>
       </footer>
       {import.meta.env.DEV && <PaletteSwitcher />}
@@ -153,31 +167,15 @@ export function WelcomeScreen({ auth }: { auth: AuthState }) {
   )
 }
 
-/**
- * A 25 m lane rope, one float per metre: red for the 5 m at each end, yellow at the 15 m marks
- * (15 m from either wall), blue and white between.
- */
-export function LaneRope() {
-  return (
-    <div className="lane-rope" aria-hidden="true">
-      {Array.from({ length: 25 }, (_, m) => {
-        const kind = m < 5 || m >= 20 ? 'red' : m === 10 || m === 14 ? 'yellow' : m % 2 ? 'white' : 'blue'
-        return <span key={m} className={`lane-rope__float lane-rope__float--${kind}`} />
-      })}
-    </div>
-  )
-}
-
 const PALETTES = [
-  { id: 'pool', label: 'Pool' },
-  { id: 'aqua', label: 'Aqua' },
-  { id: 'ink', label: 'Ink' },
-  { id: 'ocean', label: 'Ocean' },
+  { id: 'chlorine', label: 'Chlorine' },
+  { id: 'night', label: 'Night Swim' },
+  { id: 'tile', label: 'Tile' },
 ]
 
-/** Development only: try the palettes on the real page (styles/public.css, `[data-palette]`). */
+/** Development only: try the palettes on the real page (styles/lanes.css, `[data-palette]`). */
 function PaletteSwitcher() {
-  const [palette, setPalette] = useState(() => document.documentElement.dataset.palette ?? 'pool')
+  const [palette, setPalette] = useState(() => document.documentElement.dataset.palette ?? 'chlorine')
   return (
     <div className="palette-switch" role="group" aria-label="Palette (development only)">
       {PALETTES.map((p) => (
@@ -201,7 +199,7 @@ function PaletteSwitcher() {
 export function LandingBar({ signedIn }: { signedIn: boolean }) {
   return (
     <header className="landing__bar">
-      <a className="landing__brand block-type" href={href({ name: 'welcome' })}>
+      <a className="landing__wordmark" href={href({ name: 'welcome' })}>
         Set &amp; Split
       </a>
       <nav className="landing__nav" aria-label="Site">
@@ -220,35 +218,5 @@ export function LandingBar({ signedIn }: { signedIn: boolean }) {
         )}
       </nav>
     </header>
-  )
-}
-
-/** A sample week on a phone, drawn the way the calendar shows one. */
-function WeekPreview() {
-  return (
-    <div className="landing__phone" aria-hidden="true">
-      <div className="landing__phone-head">
-        <span className="block-type landing__phone-week">Week 3</span>
-        <span className="landing__phone-block">Block 1 · Build</span>
-      </div>
-      <div className="landing__phone-status">
-        <span className="landing__phone-pill landing__phone-pill--ok">Fatigue · Green</span>
-        <span className="landing__phone-pill">Readiness 4.2</span>
-      </div>
-      <ol className="landing__days">
-        {WEEK.map((d) => (
-          <li key={d.day} className="landing__day">
-            <span className="landing__day-name block-type">{d.day}</span>
-            <span className="landing__day-sessions">
-              {d.sessions.map((s) => (
-                <span key={s.label} className={`landing__chip landing__chip--${s.kind}`}>
-                  {s.label}
-                </span>
-              ))}
-            </span>
-          </li>
-        ))}
-      </ol>
-    </div>
   )
 }

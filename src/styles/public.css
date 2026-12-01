@@ -9,10 +9,6 @@
 }
 
 .auth__brand {
-  font-family: var(--font-block);
-  font-size: 1.8rem;
-  font-weight: 800;
-  text-transform: uppercase;
   color: var(--ink);
   text-decoration: none;
 }
