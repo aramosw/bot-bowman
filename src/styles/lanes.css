@@ -20,6 +20,13 @@
   --lane-red: #ef5350;
   --lane-yellow: #ffc53d;
   --paper: var(--ground);
+  --swim: #2447d5;
+  --gym: #c2410c;
+  --test: #6d28d9;
+  --warn: #b45309;
+  --warn-bg: #fbf0dc;
+  --ok: #15803d;
+  --ok-bg: #e3f4e8;
   min-height: 100dvh;
   background: var(--ground);
   color: var(--ink);
@@ -208,12 +215,41 @@
 
 /* "Splits", underlined with a lane rope: red at each end, yellow at the 15 m marks */
 .landing__accent {
-  padding-bottom: 0.04em;
-  background:
-    linear-gradient(90deg, var(--lane-red) 0 20%, transparent 20% 80%, var(--lane-red) 80%) left bottom / 100% 0.075em no-repeat,
-    linear-gradient(90deg, transparent 39%, var(--lane-yellow) 39% 43%, transparent 43% 57%, var(--lane-yellow) 57% 61%, transparent 61%) left bottom / 100% 0.075em no-repeat,
-    repeating-linear-gradient(90deg, var(--accent) 0 0.16em, transparent 0.16em 0.22em) left bottom / 100% 0.075em no-repeat;
+  position: relative;
   color: var(--accent);
+}
+
+/* Floats with room between them, set well below the letters and a little wider than the word */
+.landing__accent::after {
+  content: '';
+  position: absolute;
+  left: -0.04em;
+  right: -0.04em;
+  bottom: -0.1em;
+  height: 0.085em;
+  --float: 0.28em;
+  --gap: 0.14em;
+  -webkit-mask: repeating-linear-gradient(90deg, #000 0 var(--float), transparent var(--float) calc(var(--float) + var(--gap)));
+  mask: repeating-linear-gradient(90deg, #000 0 var(--float), transparent var(--float) calc(var(--float) + var(--gap)));
+  background: linear-gradient(
+    90deg,
+    var(--lane-red) 0 20%,
+    var(--accent) 20% 38%,
+    var(--lane-yellow) 38% 45%,
+    var(--accent) 45% 55%,
+    var(--lane-yellow) 55% 62%,
+    var(--accent) 62% 80%,
+    var(--lane-red) 80%
+  );
+  border-radius: 0.05em;
+  transform-origin: left;
+  animation: rope-in 1.1s 0.45s cubic-bezier(0.2, 0.7, 0.2, 1) both;
+}
+
+@keyframes rope-in {
+  from {
+    transform: scaleX(0);
+  }
 }
 
 .landing__lede {
@@ -503,11 +539,6 @@
   font-weight: 700;
   letter-spacing: 0.04em;
   line-height: 1;
-}
-
-.landing__note {
-  margin: 40px 0 0;
-  color: var(--muted);
 }
 
 /* The closing call, on deep water */

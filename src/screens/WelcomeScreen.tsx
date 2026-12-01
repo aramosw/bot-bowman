@@ -1,5 +1,6 @@
-import { useEffect, useRef, useState } from 'react'
+import { useEffect, useRef, useState, type ReactNode } from 'react'
 import { Icon, type IconName } from '../components/Icon'
+import { CoachExample, FatigueExample, OfflineExample, SwimSetExample, WeekExample } from '../components/LandingExamples'
 import { PoolLanes } from '../components/PoolLanes'
 import type { AuthState } from '../hooks/useAuth'
 import { href } from '../routes'
@@ -9,13 +10,13 @@ const FEATURES: Array<{ icon: IconName; kind: string; title: string; body: strin
     icon: 'calendar',
     kind: 'plan',
     title: 'Calendar',
-    body: 'Day, week and month views of your blocks. Every session in its slot, with its status at a glance. Move a session within its week in a tap.',
+    body: 'Day, week and month views of your training blocks. Every session in its slot, with its status at a glance. Move a session within its week in a tap.',
   },
   {
     icon: 'dumbbell',
     kind: 'gym',
     title: 'Gym Logging',
-    body: 'Set by set, with last time’s numbers beside you. Substitute, skip or add an exercise; jumps from video frames; session RPE and load.',
+    body: 'Set by set, with last time’s numbers beside you. Substitute, skip or add an exercise, then finish with session RPE and load.',
   },
   {
     icon: 'waves',
@@ -27,13 +28,13 @@ const FEATURES: Array<{ icon: IconName; kind: string; title: string; body: strin
     icon: 'stopwatch',
     kind: 'test',
     title: 'Tests',
-    body: 'Test weeks with a checklist, your results, and the numbers worked out from them, such as critical swim speed.',
+    body: 'Test weeks with a checklist, your results, and the numbers worked out from them.',
   },
   {
     icon: 'pulse',
     kind: 'fatigue',
     title: 'Fatigue Signals',
-    body: 'Jump drops, slowing reps, rising stroke counts and load spikes, read from what you log. Green, amber or red, with the reasons.',
+    body: 'Jump drops, slowing reps, rising stroke counts and load spikes, read from what you log.',
   },
   {
     icon: 'chat',
@@ -48,6 +49,30 @@ const STEPS = [
   { title: 'Plan', body: 'Build your blocks, week types and sessions, or start from the starter plan and change it.' },
   { title: 'Log', body: 'Readiness in the morning, then each gym and swim session as you finish it.' },
   { title: 'Review', body: 'Watch the signals, enter test results, and adjust the next week.' },
+]
+
+/** How the app sits alongside an existing routine, each with a small example of the screen. */
+const STORIES: Array<{ title: string; body: string; example: ReactNode }> = [
+  {
+    title: 'Your sessions, on your days',
+    body: 'Club sessions, a coach’s programme or your own gym split: put them on the days and times you train, and the calendar takes it from there.',
+    example: <WeekExample />,
+  },
+  {
+    title: 'Log it before you’re dry',
+    body: 'Tap As Planned for the warm-up, then enter the main set rep by rep from the pace clock. Last week’s times sit beside this week’s.',
+    example: <SwimSetExample />,
+  },
+  {
+    title: 'See fatigue before it costs you',
+    body: 'Your jumps, rep times and stroke counts are checked against your recent sessions. When they slip, you see which ones and by how much.',
+    example: <FatigueExample />,
+  },
+  {
+    title: 'Suggestions you can check',
+    body: 'Ask the coach about a missed session or a heavy week. Each change comes with its reasoning, and nothing moves until you accept it.',
+    example: <CoachExample />,
+  },
 ]
 
 /** Fades sections in as they scroll into view; everything shows at once when motion is reduced. */
@@ -117,6 +142,26 @@ export function WelcomeScreen({ auth }: { auth: AuthState }) {
         <PoolLanes />
       </div>
 
+      <section className="landing__section" aria-labelledby="fits">
+        <div className="reveal">
+          <p className="landing__eyebrow">Fits around your training</p>
+          <h2 id="fits" className="landing__h2">
+            Bring the training you already do
+          </h2>
+        </div>
+        <div className="landing__stories">
+          {STORIES.map((s) => (
+            <article key={s.title} className="landing__story reveal">
+              <div className="landing__story-text">
+                <h3>{s.title}</h3>
+                <p>{s.body}</p>
+              </div>
+              <div className="landing__story-example">{s.example}</div>
+            </article>
+          ))}
+        </div>
+      </section>
+
       <section className="landing__section reveal" aria-labelledby="features">
         <p className="landing__eyebrow">Everything in one place</p>
         <h2 id="features" className="landing__h2">
@@ -150,7 +195,22 @@ export function WelcomeScreen({ auth }: { auth: AuthState }) {
             </li>
           ))}
         </ol>
-        <p className="landing__note">Works offline: log with no signal at the pool, and it syncs when you&apos;re back online.</p>
+      </section>
+
+      <section className="landing__section landing__offline reveal" aria-labelledby="offline">
+        <div className="landing__offline-text">
+          <p className="landing__eyebrow">Works offline</p>
+          <h2 id="offline" className="landing__h2">
+            No signal at the pool? Log anyway.
+          </h2>
+          <p className="landing__body">
+            Everything saves on your phone first, so poolside dead zones and basement gyms don&apos;t matter. It syncs to your
+            account, and your laptop, as soon as you&apos;re back online.
+          </p>
+        </div>
+        <div className="landing__story-example">
+          <OfflineExample />
+        </div>
       </section>
 
       <section className="landing__final reveal">
