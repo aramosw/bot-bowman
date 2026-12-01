@@ -1,5 +1,5 @@
 """Draws the app icons: the logo's lower-case s (Hanken Grotesk, bold; outline in scripts/icon-s.json)
-over five floats of lane rope (red, blue, yellow, blue, red), on a transparent background.
+over five beads of lane rope (red, blue, yellow, blue, red), on a transparent background.
 
 Writes public/favicon.svg (the s turns white when the browser is in dark mode), favicon.ico, the
 PWA PNGs (transparent), and the two that platforms show on a tile of their own: the maskable icon
@@ -18,8 +18,8 @@ import zlib
 INK = (11, 18, 32)
 WHITE = (255, 255, 255)
 FLOAT_COLOURS = [(239, 83, 80), (95, 134, 232), (255, 197, 61), (95, 134, 232), (239, 83, 80)]
-# The rope, in the 120-unit box: five floats under the s.
-FLOAT_W, FLOAT_H, FLOAT_GAP, ROPE_Y = 10.5, 7.0, 3.0, 79.0
+# The rope, in the 120-unit box: five beads under the s (a bead is a float as wide as it is tall).
+FLOAT_W, FLOAT_H, FLOAT_GAP, ROPE_Y = 9.0, 9.0, 2.5, 78.0
 ROPE_X0 = 60 - (5 * FLOAT_W + 4 * FLOAT_GAP) / 2
 
 with open('scripts/icon-s.json') as f:

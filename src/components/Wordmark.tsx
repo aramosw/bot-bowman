@@ -1,4 +1,4 @@
-/** Five floats of lane rope: red at the walls, blue, and yellow at the 15 m mark. The logo's ampersand. */
+/** Five beads of lane rope: red at the walls, blue, and yellow at the 15 m mark. The logo's ampersand. */
 export function RopeAmpersand({ className }: { className?: string }) {
   return (
     <span className={`rope-amp${className ? ` ${className}` : ''}`} aria-hidden="true">
