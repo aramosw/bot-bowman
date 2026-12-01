@@ -1,0 +1,164 @@
+// Small pieces of the app with example data, for the landing page. Drawn here, not live; hidden from
+// screen readers, since the copy beside each says the same in words.
+import { useEffect, useState, type CSSProperties } from 'react'
+
+const WEEK: Array<{ day: string; items: Array<{ kind: 'swim' | 'gym'; label: string; time: string }> }> = [
+  { day: 'Mon', items: [{ kind: 'swim', label: 'Club swim', time: '06:30' }, { kind: 'gym', label: 'Lower A', time: '18:00' }] },
+  { day: 'Tue', items: [] },
+  { day: 'Wed', items: [{ kind: 'swim', label: 'Masters', time: '19:00' }] },
+  { day: 'Thu', items: [{ kind: 'gym', label: 'Upper A', time: '07:00' }] },
+  { day: 'Fri', items: [{ kind: 'swim', label: 'Club swim', time: '06:30' }] },
+]
+
+export function WeekExample() {
+  return (
+    <div className="excard" aria-hidden="true">
+      <div className="excard__head">
+        <span className="excard__title">This Week</span>
+        <span className="expill expill--soft">Your days, your times</span>
+      </div>
+      <ul className="exrows exweek">
+        {WEEK.map((d) => (
+          <li key={d.day}>
+            <b>{d.day}</b>
+            <span className="exweek__items">
+              {d.items.length === 0 && <span className="exweek__rest">Rest</span>}
+              {d.items.map((s) => (
+                <span key={s.label + s.time} className="exweek__item" style={{ '--k': `var(--${s.kind})` } as CSSProperties}>
+                  {s.label}
+                  <small>{s.time}</small>
+                </span>
+              ))}
+            </span>
+          </li>
+        ))}
+      </ul>
+    </div>
+  )
+}
+
+const REPS = ['1:18.4', '1:19.0', '1:18.7', '1:19.6', '1:20.1', '1:19.3', '', '']
+
+export function SwimSetExample() {
+  return (
+    <div className="excard" aria-hidden="true">
+      <div className="excard__head">
+        <span className="excard__title">Main · 8 × 100 m free</span>
+        <span className="muted">@ 1:40</span>
+      </div>
+      <ol className="exreps">
+        {REPS.map((t, i) => (
+          <li key={i} className={t ? undefined : 'muted'}>
+            <small>{i + 1}</small>
+            {t || '–'}
+          </li>
+        ))}
+      </ol>
+      <span className="muted">Stroke count 34 → 36 · Set RPE 7</span>
+    </div>
+  )
+}
+
+export function OfflineExample() {
+  return (
+    <div className="excard" aria-hidden="true">
+      <div className="excard__head">
+        <span className="excard__title">Swim 2 · Breaststroke</span>
+        <span className="sync">
+          <span className="sync__off">Offline · 3 to sync</span>
+          <span className="sync__on">
+            Syncing<b>…</b>
+          </span>
+          <span className="sync__done">Synced</span>
+        </span>
+      </div>
+      <ul className="exrows">
+        <li>Warm-up · 400 m · as planned</li>
+        <li>Main · 6 × 50 m breast · 0:41–0:43</li>
+        <li>Session RPE 6 · 75 min</li>
+      </ul>
+      <span className="muted">Saved on this phone first, then to your account.</span>
+    </div>
+  )
+}
+
+const FATIGUE: Array<{ title: string; status: 'amber' | 'red' | 'green'; label: string; signals: string[]; note: string }> = [
+  {
+    title: 'Gym · Thursday',
+    status: 'amber',
+    label: 'Gym example',
+    signals: ['Jump height 6% below your last four sessions', 'Squat felt harder: same 100 kg, RIR 3 → 1'],
+    note: 'Two signals today. Lower B can drop its accessories.',
+  },
+  {
+    title: 'Pool · Wednesday',
+    status: 'amber',
+    label: 'Pool example',
+    signals: ['Main set 1.4 s per 100 slower than last week', 'Stroke count up 2 across the main set'],
+    note: 'Two signals in the water. Keep the kick sets easy.',
+  },
+  {
+    title: 'Week 6 · Sunday',
+    status: 'red',
+    label: 'Red week example',
+    signals: ['Signals on 4 of the last 7 days', 'Readiness 2 / 5 three mornings running'],
+    note: 'Bring the deload forward a week?',
+  },
+  {
+    title: 'Monday',
+    status: 'green',
+    label: 'Green day example',
+    signals: ['Jumps within 2% of your last four sessions', 'Load this week in line with your 4-week average'],
+    note: 'No signals. Train as planned.',
+  },
+]
+
+/** Fatigue examples take turns every few seconds; a dot picks one, and hovering holds it. */
+export function FatigueExamples() {
+  const [at, setAt] = useState(0)
+  const [held, setHeld] = useState(false)
+  useEffect(() => {
+    if (held || window.matchMedia('(prefers-reduced-motion: reduce)').matches) return
+    const timer = window.setInterval(() => setAt((i) => (i + 1) % FATIGUE.length), 5000)
+    return () => window.clearInterval(timer)
+  }, [held, at])
+  return (
+    <div className="excard fatigue" onMouseEnter={() => setHeld(true)} onMouseLeave={() => setHeld(false)}>
+      {FATIGUE.map((f, i) => (
+        <div key={f.title} className={`fx${i === at ? ' is-on' : ''}`} aria-hidden={i !== at}>
+          <div className="excard__head">
+            <span className="excard__title">{f.title}</span>
+            <span className={`expill expill--${f.status}`}>{f.status[0].toUpperCase() + f.status.slice(1)}</span>
+          </div>
+          <ul className="exrows">
+            {f.signals.map((s) => (
+              <li key={s}>{s}</li>
+            ))}
+          </ul>
+          <span className="muted">{f.note}</span>
+        </div>
+      ))}
+      <div className="fx-dots" role="group" aria-label="Fatigue examples">
+        {FATIGUE.map((f, i) => (
+          <button key={f.title} type="button" aria-pressed={i === at} aria-label={f.label} onClick={() => setAt(i)} />
+        ))}
+      </div>
+    </div>
+  )
+}
+
+export function CoachExample() {
+  return (
+    <div className="excard" aria-hidden="true">
+      <p className="exme">Missed Wednesday’s swim. Can I move it to Saturday?</p>
+      <p style={{ margin: 0 }}>Yes. Saturday has no session, and Friday’s gym is upper body, so your legs will be fresh for the kick sets.</p>
+      <div className="exproposal">
+        <b>Masters · Wed 19:00 → Sat 10:00</b>
+        <span className="exproposal__acts">
+          <span>Accept</span>
+          <span>Reject</span>
+        </span>
+      </div>
+    </div>
+  )
+}

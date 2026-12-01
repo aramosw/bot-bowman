@@ -1,0 +1,203 @@
+/* The landing page over a big pool seen from above. Each section is a lane: ropes between, the
+   dark floor line with a T at each end, a lane number. In the order of How It Works (plan, log,
+   review), ending on the deck: starting blocks with lane lines between them, then a seven-segment
+   pace clock counting down to Monday with training kit drawn to scale all round it. Colours come
+   from the palette tokens in styles/lanes.css. */
+.poolpage {
+  --t: 28px;
+  --col: 1080px;
+  position: relative;
+  overflow-x: clip;
+  background-color: var(--tile);
+  background-image: linear-gradient(var(--grout) 1px, transparent 1px), linear-gradient(90deg, var(--grout) 1px, transparent 1px);
+  background-size: var(--t) var(--t);
+  line-height: 1.6;
+}
+
+/* The water: depth shading, and caustics drawn from noise in two drifting layers */
+.water { position: fixed; inset: 0; z-index: 0; pointer-events: none; background: linear-gradient(180deg, var(--water-top), var(--water-bottom)); }
+.caustics { position: fixed; inset: -25%; z-index: 0; pointer-events: none; mix-blend-mode: screen; opacity: var(--caustic); }
+.caustics svg { position: absolute; inset: 0; width: 100%; height: 100%; }
+.caustics__a { animation: drift-a 22s ease-in-out infinite alternate; }
+.caustics__b { opacity: 0.7; animation: drift-b 31s ease-in-out infinite alternate; }
+@keyframes drift-a { to { transform: translate(5%, -4%) rotate(2deg); } }
+@keyframes drift-b { to { transform: translate(-6%, 5%) rotate(-2deg); } }
+
+.poolpage .landing__bar { margin-inline: 0; }
+.pool { position: relative; z-index: 1; }
+
+/* Lanes */
+.lane { position: relative; padding-block: clamp(84px, 13vh, 136px); }
+.lane__inner {
+  position: relative; z-index: 3;
+  max-width: var(--col); margin: 0 auto;
+  padding-left: max(16px, env(safe-area-inset-left, 0px)); padding-right: max(16px, env(safe-area-inset-right, 0px));
+  display: grid; gap: 32px; align-items: center;
+}
+@media (min-width: 900px) {
+  .lane__inner--split { grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 64px; }
+  .lane--flip .lane__inner--split .copy { order: 2; }
+}
+.copy { display: grid; gap: 14px; max-width: 30em; min-width: 0; }
+.eyebrow { display: inline-flex; align-items: center; gap: 10px; margin: 0; color: var(--muted); font-family: var(--font-label); font-weight: 700; font-size: 1rem; letter-spacing: 0.16em; text-transform: uppercase; }
+.eyebrow::before { content: ''; width: 14px; height: 6px; border-radius: 3px; background: var(--lane-yellow); }
+.poolpage h1 { margin: 0; font-size: clamp(2.7rem, 7.4vw, 5.6rem); font-weight: 650; line-height: 1.02; letter-spacing: -0.04em; text-wrap: balance; }
+.poolpage h2 { margin: 0; font-size: clamp(1.8rem, 3.6vw, 2.6rem); font-weight: 650; line-height: 1.08; letter-spacing: -0.035em; text-wrap: balance; }
+.copy p { margin: 0; color: var(--ink-2); font-size: 1.08rem; }
+.accent { color: var(--accent); }
+.hero .lane__inner { justify-items: center; text-align: center; }
+.hero .copy { max-width: 980px; justify-items: center; gap: 0; }
+.hero .copy p { max-width: 560px; margin-top: 40px; font-size: 1.15rem; }
+.ctas { display: flex; flex-wrap: wrap; gap: 10px; justify-content: center; margin-top: 32px; }
+
+/* Panels over the water */
+.panel { padding: 28px; border-radius: 26px; background: color-mix(in srgb, var(--ground) 90%, transparent); -webkit-backdrop-filter: blur(6px); backdrop-filter: blur(6px); box-shadow: 0 0 0 1px color-mix(in srgb, var(--hair) 80%, transparent); }
+.hero .panel { padding: clamp(28px, 5vw, 56px); }
+.sheet { width: 100%; padding: clamp(24px, 4vw, 44px); border-radius: 30px; background: color-mix(in srgb, var(--ground) 94%, transparent); -webkit-backdrop-filter: blur(8px); backdrop-filter: blur(8px); box-shadow: 0 0 0 1px color-mix(in srgb, var(--hair) 80%, transparent), 0 30px 60px -40px rgb(4 20 50 / 0.6); }
+.sheet__head { display: grid; gap: 12px; margin-bottom: 32px; }
+
+/* Pool detail behind each lane: the floor line with a T at each end, and the lane number */
+.floor { position: absolute; inset: 0; z-index: 1; overflow: hidden; pointer-events: none; }
+.floor__line { position: absolute; left: 5%; right: 7%; top: 50%; height: calc(var(--t) * 2); transform: translateY(-50%); background: var(--line); opacity: 0.7; }
+.floor__line::before, .floor__line::after { content: ''; position: absolute; top: 50%; width: calc(var(--t) * 2); height: calc(var(--t) * 6); transform: translateY(-50%); background: inherit; }
+.floor__line::before { left: 0; }
+.floor__line::after { right: 0; }
+.laneno { position: absolute; left: max(14px, env(safe-area-inset-left, 0px)); top: 26px; z-index: 2; font-family: var(--font-label); font-weight: 700; font-size: clamp(2.4rem, 6vw, 4.5rem); line-height: 1; color: var(--laneno); }
+.hrope { position: absolute; left: 0; right: 0; top: -6px; height: 12px; z-index: 2; }
+.float { position: absolute; top: 0; height: 12px; border-radius: 5px; background: var(--rope); }
+.float--white { background: var(--rope-white); }
+.float--red { background: var(--lane-red); }
+.float--yellow { background: var(--lane-yellow); }
+
+/* Kit left floating in the pool */
+.drift { position: absolute; z-index: 2; pointer-events: none; animation: bob 6s ease-in-out infinite alternate; filter: drop-shadow(10px 16px 6px rgb(8 40 90 / 0.3)); }
+.drift svg { display: block; }
+@keyframes bob { from { transform: translate(0, 0) rotate(var(--r, 0deg)); } to { transform: translate(6px, -8px) rotate(calc(var(--r, 0deg) + 6deg)); } }
+
+/* Example cards (example data) */
+.example { display: grid; place-items: center; min-width: 0; }
+.excard { width: 100%; max-width: 380px; display: grid; gap: 12px; padding: 18px; border: 1px solid var(--hair); border-radius: 18px; background: var(--card); box-shadow: 0 1px 2px rgb(11 18 32 / 0.05), 0 24px 48px -26px rgb(4 20 50 / 0.55); font-size: 0.88rem; }
+.excard__head { display: flex; justify-content: space-between; align-items: center; gap: 10px; }
+.excard__title { font-weight: 650; }
+.excard .muted { color: var(--muted); }
+.expill { padding: 3px 10px; border-radius: 999px; font-size: 0.75rem; font-weight: 700; white-space: nowrap; }
+.expill--amber { background: var(--warn-bg); color: var(--warn); }
+.expill--red { background: var(--bad-bg); color: var(--bad); }
+.expill--green { background: var(--ok-bg); color: var(--ok); }
+.expill--soft { background: var(--tint); color: var(--muted); font-weight: 600; }
+.exrows { display: grid; gap: 6px; margin: 0; padding: 0; list-style: none; }
+.exrows li { padding: 8px 11px; border-radius: 10px; background: var(--tint); }
+.exweek li { display: flex; gap: 10px; align-items: flex-start; padding: 0; background: none; }
+.exweek b { width: 34px; padding-top: 6px; color: var(--muted); font-family: var(--font-label); font-size: 0.95rem; letter-spacing: 0.04em; text-transform: uppercase; }
+.exweek__items { flex: 1; display: flex; flex-wrap: wrap; gap: 6px; }
+.exweek__item { padding: 6px 10px; border-left: 3px solid var(--k); border-radius: 10px; background: var(--tint); font-weight: 600; }
+.exweek__rest { padding: 6px 0; color: var(--muted); }
+.exweek small { color: var(--muted); font-weight: 500; margin-left: 6px; }
+.exreps { display: grid; grid-template-columns: repeat(4, 1fr); gap: 6px; margin: 0; padding: 0; list-style: none; }
+.exreps li { display: grid; padding: 7px 8px; border-radius: 10px; background: var(--tint); font-family: var(--font-label); font-weight: 700; font-size: 1.05rem; font-variant-numeric: tabular-nums; }
+.exreps small { font-family: var(--font-sans); font-size: 0.68rem; color: var(--muted); font-weight: 600; }
+.exme { justify-self: end; max-width: 85%; margin: 0; padding: 9px 13px; border-radius: 14px; background: var(--tint); }
+.exproposal { display: grid; gap: 8px; padding: 12px; border: 1px solid var(--hair); border-radius: 12px; }
+.exproposal__acts { display: flex; gap: 6px; }
+.exproposal__acts span { padding: 6px 14px; border: 1px solid var(--hair); border-radius: 999px; font-size: 0.8rem; font-weight: 600; }
+.exproposal__acts span:first-child { background: var(--accent); border-color: var(--accent); color: var(--on-accent); }
+
+/* Fatigue examples, stacked in one cell and crossfading */
+.fatigue { grid-template-rows: auto auto; }
+.fx { grid-area: 1 / 1; display: grid; gap: 12px; align-content: start; opacity: 0; visibility: hidden; transition: opacity 0.6s ease, visibility 0s 0.6s; }
+.fx.is-on { opacity: 1; visibility: visible; transition: opacity 0.6s ease; }
+.fx-dots { grid-row: 2; display: flex; justify-content: center; gap: 4px; margin-top: 2px; }
+.fx-dots button { display: grid; place-items: center; width: 26px; height: 26px; padding: 0; border: 0; border-radius: 50%; background: transparent; cursor: pointer; }
+.fx-dots button::before { content: ''; width: 7px; height: 7px; border-radius: 50%; background: var(--hair); transition: background 0.3s, transform 0.3s; }
+.fx-dots button[aria-pressed='true']::before { background: var(--accent); transform: scale(1.25); }
+.fx-dots button:focus-visible { outline: 2px solid var(--accent); outline-offset: 1px; }
+
+/* Offline: the sync badge crossfades offline, syncing, synced */
+.sync { display: grid; font-size: 0.75rem; font-weight: 700; }
+.sync > span { grid-area: 1 / 1; justify-self: end; padding: 3px 10px; border-radius: 999px; white-space: nowrap; opacity: 0; animation: 10s ease-in-out infinite both; }
+.sync__on b { font-weight: inherit; animation: pulse 0.7s ease-in-out infinite alternate; }
+@keyframes pulse { from { opacity: 1; } to { opacity: 0.35; } }
+.sync__off { background: var(--warn-bg); color: var(--warn); animation-name: sync-off; }
+.sync__on { background: var(--tint); color: var(--accent); animation-name: sync-on; }
+.sync__done { background: var(--ok-bg); color: var(--ok); animation-name: sync-done; }
+@keyframes sync-off { 0%, 34% { opacity: 1; transform: none; } 42%, 90% { opacity: 0; transform: translateY(-3px); } 98%, 100% { opacity: 1; transform: none; } }
+@keyframes sync-on { 0%, 34% { opacity: 0; transform: translateY(3px); } 42%, 60% { opacity: 1; transform: none; } 68%, 100% { opacity: 0; transform: translateY(-3px); } }
+@keyframes sync-done { 0%, 60% { opacity: 0; transform: translateY(3px); } 68%, 90% { opacity: 1; transform: none; } 98%, 100% { opacity: 0; transform: translateY(-3px); } }
+
+/* Everything in one place: one panel divided by hairlines */
+.features { display: grid; grid-template-columns: repeat(auto-fit, minmax(280px, 1fr)); gap: 1px; margin: 0; padding: 0; overflow: hidden; border: 1px solid var(--hair); border-radius: 24px; background: var(--hair); list-style: none; }
+.features li { display: grid; align-content: start; gap: 10px; padding: 28px 26px 30px; background: var(--ground); transition: background 0.3s; }
+.features li:hover { background: var(--card); }
+.features h3, .steps h3 { margin: 8px 0 0; font-size: 1.1rem; font-weight: 650; letter-spacing: -0.01em; }
+.features p, .steps p { margin: 0; color: var(--ink-2); line-height: 1.6; }
+.features__icon { display: inline-grid; place-items: center; width: 40px; height: 40px; border-radius: 12px; background: var(--tint); color: var(--k, var(--accent)); }
+.features__soon { justify-self: start; padding: 4px 10px; border-radius: 999px; background: var(--tint); color: var(--muted); font-size: 0.78rem; font-weight: 600; }
+
+/* How it works: numbered like heats */
+.steps { display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 32px; margin: 0; padding: 0; list-style: none; }
+.steps li { display: grid; align-content: start; gap: 8px; padding-top: 22px; border-top: 1px solid var(--hair); }
+.steps__no { color: var(--accent); font-family: var(--font-label); font-size: 1.6rem; font-weight: 700; letter-spacing: 0.04em; line-height: 1; }
+
+/* The deck: non-slip tiles, the gutter at the pool edge, starting blocks */
+.deck {
+  position: relative; z-index: 3; overflow: hidden;
+  padding-bottom: clamp(64px, 10vh, 110px);
+  background-color: var(--deck);
+  background-image: linear-gradient(var(--deck-grout) 1px, transparent 1px), linear-gradient(90deg, var(--deck-grout) 1px, transparent 1px);
+  background-size: 44px 44px;
+}
+.deck::before { content: ''; position: absolute; left: 0; right: 0; top: 0; height: 14px; background: repeating-linear-gradient(90deg, var(--gutter) 0 10px, var(--deck-grout) 10px 14px); box-shadow: inset 0 -1px 0 var(--deck-grout); }
+/* Lane lines between the blocks: faint, fading out towards the board */
+.deck__lines { position: absolute; left: 0; right: 0; top: 14px; height: 150px; z-index: 1; pointer-events: none;
+  background-image: linear-gradient(90deg, var(--deck-line) 2px, transparent 2px);
+  background-size: calc(100% / 9) 100%; background-position: calc(100% / 18 - 1px) 0;
+  -webkit-mask-image: linear-gradient(#000 55%, transparent); mask-image: linear-gradient(#000 55%, transparent); }
+/* Starting blocks: the plain white block, with its blue top and the lane number */
+.blocks { position: relative; z-index: 2; display: grid; grid-template-columns: repeat(8, 1fr); width: calc(100% * 8 / 9); margin: 0 0 0 calc(100% / 18); padding: 18px 0 0; list-style: none; }
+.blocks li { justify-self: center; display: grid; place-items: start center; width: clamp(30px, 5.4vw, 64px); aspect-ratio: 1 / 1.1; padding-top: 6%; border-radius: 8px 8px 5px 5px; background: linear-gradient(var(--block-top) 0 64%, var(--block) 64%); box-shadow: 0 8px 14px -8px rgb(0 0 0 / 0.5), inset 0 -5px 0 rgb(0 0 0 / 0.08); font-family: var(--font-label); font-weight: 700; font-size: clamp(0.95rem, 2vw, 1.4rem); color: #fff; }
+
+/* Below the blocks: the countdown board with kit all round it, drawn to scale (--s px per cm) */
+.poolside { --s: 1.25; position: relative; z-index: 2; display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 640px) minmax(0, 1fr); grid-template-areas: 'left board right' 'below below below'; gap: 8px 28px; max-width: 1240px; margin: clamp(40px, 7vh, 72px) auto 0; padding-left: max(16px, env(safe-area-inset-left, 0px)); padding-right: max(16px, env(safe-area-inset-right, 0px)); }
+.kitzone { position: relative; min-height: 200px; pointer-events: none; }
+.kitzone--left { grid-area: left; }
+.kitzone--right { grid-area: right; }
+.kitzone--below { grid-area: below; min-height: 170px; }
+.kitzone > svg { position: absolute; overflow: visible; filter: drop-shadow(0 5px 4px rgb(0 0 0 / 0.22)); }
+
+/* An LED advertising board, with a pace clock counting down to Monday */
+.board { grid-area: board; display: grid; gap: 22px; justify-items: center; overflow: hidden; padding: clamp(26px, 4vw, 44px); border-radius: 16px; background-color: var(--board); background-image: radial-gradient(rgb(255 255 255 / 0.07) 1px, transparent 1.4px); background-size: 6px 6px; color: #fff; text-align: center; box-shadow: 0 30px 50px -30px rgb(0 0 0 / 0.75), inset 0 0 0 1px rgb(255 255 255 / 0.07); }
+.poolpage .board h2 { font-size: clamp(2rem, 4.6vw, 3.4rem); }
+.board .ctas { margin-top: 0; }
+.board .button:not(.button--primary) { border-color: rgb(255 255 255 / 0.3); background: transparent; color: #fff; }
+/* The countdown: a seven-segment pace clock, unlit segments faintly showing */
+.led { display: flex; align-items: flex-start; justify-content: center; gap: clamp(6px, 1.4vw, 14px); padding: 18px clamp(14px, 3vw, 26px) 12px; border-radius: 10px; background: #000; box-shadow: inset 0 0 0 2px #191919, inset 0 0 36px rgb(255 59 48 / 0.07); }
+.led__group { display: grid; justify-items: center; gap: 6px; }
+.led__digits { display: flex; gap: clamp(3px, 0.6vw, 6px); }
+.led__digits svg { display: block; width: clamp(26px, 5vw, 46px); height: auto; }
+.seg { fill: rgb(255 59 48 / 0.07); }
+.seg--on { fill: #ff3b30; filter: drop-shadow(0 0 2.5px rgb(255 59 48 / 0.9)); }
+.led__unit { font-family: var(--font-label); font-weight: 700; font-size: 0.72rem; letter-spacing: 0.18em; text-transform: uppercase; color: rgb(255 255 255 / 0.5); }
+.led__colon { position: relative; align-self: stretch; width: 8px; margin-top: 4px; }
+.led__colon::before, .led__colon::after { content: ''; position: absolute; left: 1px; width: 6px; height: 6px; border-radius: 2px; background: #ff3b30; box-shadow: 0 0 6px rgb(255 59 48 / 0.8); animation: blink 1s steps(1) infinite; }
+.led__colon::before { top: 30%; }
+.led__colon::after { top: 58%; }
+@keyframes blink { 50% { opacity: 0.12; } }
+
+.poolfoot { position: relative; z-index: 3; display: flex; flex-wrap: wrap; align-items: center; gap: 8px 24px; padding: 28px max(20px, env(safe-area-inset-right)) max(28px, env(safe-area-inset-bottom)) max(20px, env(safe-area-inset-left)); background: var(--deck); color: var(--muted); font-size: 0.9rem; }
+.poolfoot a { color: var(--muted); }
+
+@media (max-width: 900px) {
+  .drift { display: none; }
+  .poolside { --s: 0.8; grid-template-columns: minmax(0, 1fr); grid-template-areas: 'board' 'below'; }
+  .kitzone--left, .kitzone--right { display: none; }
+  .kitzone--below { min-height: 140px; }
+  .kitzone--below > :nth-child(even) { display: none; }
+}
+@media (max-width: 700px) {
+  .poolpage { --t: 22px; }
+  .panel { padding: 20px; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .caustics svg, .sync > span, .sync__on b, .drift, .led__colon::before, .led__colon::after { animation: none; }
+  .sync__done { opacity: 1; }
+}
