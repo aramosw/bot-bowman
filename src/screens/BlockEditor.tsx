@@ -3,6 +3,7 @@ import { useState } from 'react'
 import { EditableTitle } from '../components/EditableTitle'
 import { Icon } from '../components/Icon'
 import { NumberInput, TextInput } from '../components/inputs'
+import { WaterHeader } from '../components/pool/Water'
 import {
   addWeek,
   createBlock,
@@ -22,7 +23,8 @@ import type { Block, LayoutEntry, SessionTemplate, Slot, WeekLayouts, WeekPlan, 
 import { isMonday, sortBlocks, upcomingMonday, WEEK_TYPE_LABEL, WEEK_TYPES, weeksOf } from '../lib/blocks'
 import { appToday } from '../lib/clock'
 import { confirmAction } from '../lib/confirm'
-import { addDays, dayShort, formatDayMonth, formatRange, mondayOf } from '../lib/dates'
+import { weekEnd } from '../lib/calendar'
+import { addDays, dayShort, formatDayMonth, formatRange, mondayOf, type IsoDate } from '../lib/dates'
 import { href, navigate } from '../routes'
 
 const DAYS = ['Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat', 'Sun']
@@ -49,12 +51,40 @@ export function BlockEditor({ blockId }: { blockId: string }) {
   return <EditBlock blockId={blockId} />
 }
 
-function BackToPlan() {
+const BACK = { href: href({ name: 'plan' }), label: 'Plan' }
+
+/** The block on the water: its dates, its name (renamed in place), and a bead a week on glass. */
+function BlockHeader({ block, weeks, today }: { block: Block; weeks: WeekPlan[]; today: IsoDate }) {
+  const now = weeks.find((w) => w.startDate <= today && weekEnd(w) >= today)
+  const special = weeks.filter((w) => w.type !== 'normal').map((w) => `${WEEK_TYPE_LABEL[w.type].toLowerCase()} in week ${w.weekNo}`)
   return (
-    <a className="back-link label" href={href({ name: 'plan' })}>
-      <Icon name="chevronLeft" size={16} />
-      Plan
-    </a>
+    <WaterHeader back={BACK} eyebrow={formatRange(block.startDate, block.endDate)} className="template-head">
+      <h1 className="visually-hidden">{block.name}</h1>
+      <EditableTitle label="Block name" value={block.name} onChange={(name) => updateBlock(block.id, { name })} />
+      <div className="water-note block-head__weeks">
+        <div className="block-head__line">
+          <span>
+            {weeks.length} week{weeks.length === 1 ? '' : 's'}
+          </span>
+          {special.length > 0 && <span>{special.join(' · ')}</span>}
+        </div>
+        {weeks.length > 0 && (
+          <span className="block-rope" aria-hidden="true">
+            {weeks.map((w) => (
+              <span key={w.id} className="block-rope__week">
+                <i
+                  className={['block-rope__bead', `block-rope__bead--${w.type}`, w === now && 'is-shown', weekEnd(w) < today && 'is-past']
+                    .filter(Boolean)
+                    .join(' ')}
+                >
+                  {w === now ? w.weekNo : w.type === 'test' ? 'T' : w.type === 'deload' ? 'D' : ''}
+                </i>
+              </span>
+            ))}
+          </span>
+        )}
+      </div>
+    </WaterHeader>
   )
 }
 
@@ -96,9 +126,9 @@ function NewBlockForm({ blocks }: { blocks: Block[] }) {
   }
 
   return (
+    <>
+      <WaterHeader back={BACK} title="New Block" lede="A run of weeks with their sessions. Set deload and test weeks once it's made." />
     <section className="editor block-editor">
-      <BackToPlan />
-      <h1 className="screen-title">New Block</h1>
       <div className="card block-editor__form">
         <label className="field">
           <span>Name</span>
@@ -157,6 +187,7 @@ function NewBlockForm({ blocks }: { blocks: Block[] }) {
         <p className="muted">Weeks start as training weeks; set deload and test weeks next.</p>
       </div>
     </section>
+    </>
   )
 }
 
@@ -168,10 +199,12 @@ function EditBlock({ blockId }: { blockId: string }) {
   if (block === null || !weekRows || !templates) return <p className="muted">Loading…</p>
   if (!block) {
     return (
-      <section className="editor">
-        <BackToPlan />
-        <p className="banner">Block not found.</p>
-      </section>
+      <>
+        <WaterHeader back={BACK} title="Block Not Found" />
+        <section className="editor">
+          <p className="banner">Block not found.</p>
+        </section>
+      </>
     )
   }
 
@@ -188,13 +221,9 @@ function EditBlock({ blockId }: { blockId: string }) {
   }
 
   return (
+    <>
+      <BlockHeader block={block} weeks={weeks} today={today} />
     <section className="editor block-editor">
-      <BackToPlan />
-      <h1 className="visually-hidden">{block.name}</h1>
-      <EditableTitle label="Block name" value={block.name} onChange={(name) => updateBlock(blockId, { name })} />
-      <p className="muted">
-        {formatRange(block.startDate, block.endDate)} · {weeks.length} week{weeks.length === 1 ? '' : 's'}
-      </p>
       {error && <p className="banner" role="alert">{error}</p>}
 
       <h2 className="section-title">Dates and Times</h2>
@@ -224,7 +253,7 @@ function EditBlock({ blockId }: { blockId: string }) {
       </div>
 
       <h2 className="section-title">Weeks</h2>
-      <ol className="plain-list block-weeks">
+      <ol className="plain-list card block-weeks">
         {weeks.map((w) => (
           <WeekRow key={w.id} week={w} onType={(type) => run(() => setWeekType(w.id, type))} />
         ))}
@@ -254,15 +283,16 @@ function EditBlock({ blockId }: { blockId: string }) {
         </button>
       </div>
     </section>
+    </>
   )
 }
 
 function WeekRow({ week, onType }: { week: WeekPlan; onType: (type: WeekType) => void }) {
   return (
-    <li className={`card block-week block-week--${week.type}`}>
+    <li className={`block-week block-week--${week.type}`}>
       <span className="block-week__name">
         <strong>Week {week.weekNo}</strong>
-        <span className="label">
+        <span>
           {dayShort(week.startDate)} {formatDayMonth(week.startDate)}
         </span>
       </span>

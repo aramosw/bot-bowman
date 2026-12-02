@@ -102,6 +102,10 @@
   font-weight: 600;
 }
 
+.editor .section-title {
+  margin: 8px 0 -2px;
+}
+
 [data-palette='night'] .editor .input {
   border-color: var(--hair);
 }
@@ -930,7 +934,7 @@
 /* Block editor (PLAN-4–6) */
 .block-editor__form {
   display: grid;
-  grid-template-columns: repeat(auto-fill, minmax(150px, 1fr));
+  grid-template-columns: repeat(auto-fill, minmax(130px, 1fr));
   gap: 12px;
   align-items: end;
 }
@@ -942,33 +946,71 @@
   margin: 0;
 }
 
+/* The weeks: a row each in one card, with the week's type as a switch */
 .block-weeks {
-  display: grid;
-  gap: 8px;
-  margin: 0 0 12px;
+  display: flex;
+  flex-direction: column;
+  margin: 0;
+  padding: 4px 16px;
 }
 
 .block-week {
   display: grid;
-  grid-template-columns: minmax(110px, auto) minmax(0, 1fr);
+  grid-template-columns: minmax(84px, auto) minmax(0, 1fr);
   gap: 10px 14px;
   align-items: center;
-  padding: 12px 14px;
-  border-left: 4px solid transparent;
+  padding: 12px 0;
 }
 
-.block-week--deload {
-  border-left-color: var(--deload);
-}
-
-.block-week--test {
-  border-left-color: var(--test);
+.block-week + .block-week {
+  box-shadow: inset 0 1px 0 var(--hair);
 }
 
 .block-week__name {
   display: flex;
   flex-direction: column;
-  gap: 2px;
+}
+
+.block-week__name strong {
+  font-size: 15px;
+  font-weight: 650;
+}
+
+.block-week__name span {
+  font-size: 12px;
+  color: var(--muted);
+}
+
+.block-week--deload .block-week__name strong::after,
+.block-week--test .block-week__name strong::after {
+  content: '';
+  display: inline-block;
+  width: 8px;
+  height: 8px;
+  margin-left: 6px;
+  border-radius: 50%;
+  vertical-align: 2px;
+  background: #a3adbb;
+}
+
+.block-week--test .block-week__name strong::after {
+  background: var(--lane-red);
+}
+
+/* On the water: the weeks and a bead each */
+.block-head__weeks {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.block-head__line {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  gap: 4px 12px;
+  font-size: 13px;
+  font-weight: 600;
 }
 
 .block-week__note {
@@ -1007,6 +1049,12 @@
 
 .layout-day__name {
   padding-top: 8px;
+  font-family: var(--font-label);
+  font-size: 15px;
+  font-weight: 700;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: var(--muted);
 }
 
 .layout-slot {
@@ -1021,9 +1069,12 @@
 }
 
 .layout-slot__label {
-  font: 600 10px var(--font-mono);
-  color: var(--muted);
   padding: 0 4px;
+  font-family: var(--font-label);
+  font-size: 12px;
+  font-weight: 700;
+  letter-spacing: 0.08em;
+  color: var(--muted);
 }
 
 .layout-chip {
