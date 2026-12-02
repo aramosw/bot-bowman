@@ -85,7 +85,7 @@ describe('low_readiness', () => {
   it('fires with 2 items at 2 or below', () => {
     const [sig] = fatigueEngine(data({ readiness: [r({ sleep: 2, stress: 1 })] }), TH).signalsOn('2026-12-02')
     expect(sig).toMatchObject({ type: 'low_readiness', value: 2, refs: ['rdy-2026-12-02'] })
-    expect(sig.text).toBe('Sleep 2/5 · Stress 1/5 (2 items ≤ 2)')
+    expect(sig.text).toBe('Sleep and stress low on the check-in')
   })
 
   it('needs two items, and ignores unanswered (0) items', () => {

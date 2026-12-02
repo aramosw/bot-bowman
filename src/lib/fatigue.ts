@@ -52,6 +52,12 @@ export interface Signal {
   counts: boolean
 }
 
+/** "Sleep", "Sleep and stress", "Sleep, stress and motivation". */
+function sentenceList(items: string[]): string {
+  const words = items.map((w, i) => (i === 0 ? w : w.toLowerCase()))
+  return words.length < 2 ? words.join('') : `${words.slice(0, -1).join(', ')} and ${words.at(-1)}`
+}
+
 export interface FatigueData {
   sessions: Session[]
   setLogs: SetLog[]
@@ -181,7 +187,7 @@ export function fatigueEngine(data: FatigueData, th: FatigueThresholds, options:
         type: 'low_readiness',
         date,
         value: low.length,
-        text: `${low.map(([label, v]) => `${label} ${v}/5`).join(' · ')} (${low.length} items ≤ ${th.readinessLowScore})`,
+        text: `${sentenceList(low.map(([label]) => label))} low on the check-in`,
         refs: [r.id],
         counts: true,
       },
