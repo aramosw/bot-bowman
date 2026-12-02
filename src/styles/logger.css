@@ -578,64 +578,60 @@
   gap: 8px;
 }
 
+/* Figures: a tinted tile each, the name small over the value */
 .metrics {
   margin: 0;
   display: grid;
-  gap: 10px;
+  gap: 6px;
 }
 
 .metric {
   display: grid;
   gap: 2px;
+  padding: 8px 11px;
+  border-radius: 10px;
+  background: var(--tint);
 }
 
 .metric dt {
-  font-size: 0.8rem;
+  font-size: 12px;
   color: var(--muted);
 }
 
 .metric dd {
   margin: 0;
+  font-size: 14px;
 }
 
+.metric strong {
+  font-family: var(--font-label);
+  font-size: 16px;
+  font-weight: 700;
+}
 /* Test week results */
 .test-week {
   max-width: 1100px;
   margin: 0 auto;
   display: grid;
-  gap: 12px;
+  gap: 14px;
 }
 
-.test-week .screen-title,
-.test-week > p {
-  margin: 0;
+.test-week__sessions {
+  gap: 14px;
 }
 
 .test-summary {
-  display: grid;
-  gap: 12px;
-}
-
-.test-summary__head {
-  display: flex;
-  align-items: center;
-  gap: 12px;
-}
-
-.test-summary__name {
   display: flex;
   flex-direction: column;
-  gap: 2px;
-  flex: 1;
-  min-width: 0;
+  gap: 12px;
 }
 
-.test-summary__name .display {
-  font-size: 1.75rem;
+.test-summary__title {
+  font-size: 19px;
 }
 
 .test-summary__edit {
-  justify-self: start;
+  align-self: stretch;
 }
 
 .test-week__conditions {
@@ -643,6 +639,59 @@
   font-size: 0.85rem;
 }
 
+/* On the water: the test week's red bead, and a bead a test, filled once its results are in */
+.test-bead {
+  display: inline-grid;
+  place-items: center;
+  width: 20px;
+  height: 20px;
+  border-radius: 50%;
+  background-color: var(--lane-red);
+  background-image: var(--lit);
+  box-shadow: var(--floor);
+  color: #ffffff;
+  font-size: 11px;
+  letter-spacing: 0;
+}
+
+.water-head__eyebrow:has(.test-bead) {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.test-progress {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 10px 14px;
+  border-radius: 16px;
+  background: var(--glass);
+  font-size: 14px;
+  font-weight: 600;
+}
+
+.test-progress__rope {
+  position: relative;
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+
+.test-progress__rope::before {
+  content: '';
+  position: absolute;
+  left: 0;
+  right: 0;
+  top: 50%;
+  height: 2px;
+  margin-top: -1px;
+  background: var(--cable);
+}
+
+.test-progress__rope .float {
+  position: relative;
+}
 @media (min-width: 900px) {
   .test-week__sessions {
     grid-template-columns: repeat(2, minmax(0, 1fr));

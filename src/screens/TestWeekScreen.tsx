@@ -1,5 +1,5 @@
 import { useLiveQuery } from 'dexie-react-hooks'
-import { Icon } from '../components/Icon'
+import { WaterHeader } from '../components/pool/Water'
 import { StatusMark } from '../components/StatusMark'
 import { TestMetrics } from '../components/TestMetrics'
 import { db } from '../db/db'
@@ -33,18 +33,38 @@ export function TestWeekScreen({ weekPlanId }: { weekPlanId: string }) {
   const tests = planned.filter((p) => byTemplate.has(p.templateId))
   const readinessById = new Map(readiness.map((r) => [r.id, r]))
 
-  return (
-    <section className="test-week">
-      <a className="back-link label" href={href({ name: 'calendar', view: 'week', date: week.startDate })}>
-        <Icon name="chevronLeft" size={16} />
-        Week {week.weekNo}
-      </a>
-      <p className="label">
-        {weekLabel(week, blockWeeks ? lastWeekNo(blockWeeks, week.blockId) : undefined)}
-        {week.notes ? ` · ${week.notes}` : ''}
-      </p>
-      <h1 className="screen-title">Test Results</h1>
+  // A bead per test on the water: filled once its results are in.
+  const entered = tests.filter((p) => data.sessions.some((s) => s.id === testSessionIdFor(p.id)))
 
+  return (
+    <>
+      <WaterHeader
+        back={{ href: href({ name: 'calendar', view: 'week', date: week.startDate }), label: `Week ${week.weekNo}` }}
+        eyebrow={
+          <>
+            <span className="test-bead" aria-hidden="true">
+              T
+            </span>
+            {weekLabel(week, blockWeeks ? lastWeekNo(blockWeeks, week.blockId) : undefined)}
+            {week.notes ? ` · ${week.notes}` : ''}
+          </>
+        }
+        title="Test Week"
+      >
+        {tests.length > 0 && (
+          <div className="test-progress">
+            <span className="test-progress__rope" aria-hidden="true">
+              {tests.map((p) => (
+                <i key={p.id} className={`float float--test ${entered.includes(p) ? 'float--done' : 'float--planned'}`} />
+              ))}
+            </span>
+            <span>
+              {entered.length} of {tests.length} tests in
+            </span>
+          </div>
+        )}
+      </WaterHeader>
+    <section className="test-week">
       <TestMetrics metrics={weekMetrics(data.tests)} />
 
       {tests.length === 0 && <p className="muted">No tests planned this week.</p>}
@@ -65,6 +85,7 @@ export function TestWeekScreen({ weekPlanId }: { weekPlanId: string }) {
         })}
       </ol>
     </section>
+    </>
   )
 }
 
@@ -88,18 +109,14 @@ function SessionSummary(props: {
 
   return (
     <li className="card test-summary">
-      <div className="test-summary__head">
-        <span className="kind-tile kind-tile--test">
-          <Icon name="stopwatch" />
+      <div className="card__head">
+        <span className="kind">
+          <i className="kind__dot kind__dot--test" aria-hidden="true" />
+          {dayShort(date)} {formatDayMonth(date)}
         </span>
-        <span className="test-summary__name">
-          <h2 className="display">{template.name}</h2>
-          <span className="label">
-            {dayShort(date)} {formatDayMonth(date)}
-          </span>
-        </span>
-        <StatusMark status={planned.status} />
+        {session ? <span className="chip chip--ok">Saved</span> : <StatusMark status={planned.status} />}
       </div>
+      <h2 className="card__title test-summary__title">{template.name}</h2>
       {conditions.length > 0 && <p className="muted test-week__conditions">{conditions.join(' · ')}</p>}
       {session?.notes && <p className="test-week__conditions">{session.notes}</p>}
       <dl className="metrics">
@@ -110,7 +127,7 @@ function SessionSummary(props: {
           </div>
         ))}
       </dl>
-      <a className="button test-summary__edit" href={href({ name: 'log', plannedSessionId: planned.id })}>
+      <a className={`button${session ? '' : ' button--primary'} test-summary__edit`} href={href({ name: 'log', plannedSessionId: planned.id })}>
         {session ? 'Edit Results' : 'Enter Results'}
       </a>
     </li>
