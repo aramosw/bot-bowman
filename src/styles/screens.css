@@ -610,20 +610,27 @@
   box-shadow: inset 0 0 0 2px var(--accent);
 }
 
+.swatch__tile,
+.swatch__tile--clock::before,
+.swatch__tile--clock::after {
+  background-size: 100% 100%, 11px 11px, 11px 11px;
+}
+
 .swatch__tile {
   display: block;
   height: 54px;
   border-radius: 9px;
-  background-size: 100% 100%, 11px 11px, 11px 11px;
 }
 
-.swatch__tile--chlorine {
+.swatch__tile--chlorine,
+.swatch__tile--clock::before {
   background-color: #7fc3ec;
   background-image: linear-gradient(rgb(0 95 175 / 0.16), rgb(0 55 135 / 0.42)), linear-gradient(#68b2e0 1px, transparent 1px),
     linear-gradient(90deg, #68b2e0 1px, transparent 1px);
 }
 
-.swatch__tile--night {
+.swatch__tile--night,
+.swatch__tile--clock::after {
   background-color: #0e3d66;
   background-image: linear-gradient(rgb(2 10 30 / 0.2), rgb(2 8 24 / 0.6)), linear-gradient(#0b3457 1px, transparent 1px),
     linear-gradient(90deg, #0b3457 1px, transparent 1px);
@@ -642,21 +649,14 @@
   top: 0;
   bottom: 0;
   width: 50%;
-  background-size: 100% 100%, 11px 11px, 11px 11px;
 }
 
 .swatch__tile--clock::before {
   left: 0;
-  background-color: #7fc3ec;
-  background-image: linear-gradient(rgb(0 95 175 / 0.16), rgb(0 55 135 / 0.42)), linear-gradient(#68b2e0 1px, transparent 1px),
-    linear-gradient(90deg, #68b2e0 1px, transparent 1px);
 }
 
 .swatch__tile--clock::after {
   right: 0;
-  background-color: #0e3d66;
-  background-image: linear-gradient(rgb(2 10 30 / 0.2), rgb(2 8 24 / 0.6)), linear-gradient(#0b3457 1px, transparent 1px),
-    linear-gradient(90deg, #0b3457 1px, transparent 1px);
 }
 
 .account {
@@ -1306,7 +1306,6 @@
   gap: 6px;
 }
 
-.coach__proposals,
 .evidence__list {
   display: grid;
   gap: 10px;
