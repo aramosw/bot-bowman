@@ -1,6 +1,7 @@
 // Writes for test results entry (S5, TEST-1). Deterministic ids, as in logging.ts: one test
 // session per planned session, one result per test and attempt, so two devices merge.
-import { sortTests, type TestDef } from '../lib/testBattery'
+import { sortTests, testsOf, type TestDef } from '../lib/testBattery'
+import type { TestWithResults } from '../lib/testMetrics'
 import { srpe } from '../lib/status'
 import { TIME_PRECISION_S } from '../lib/swimTime'
 import { db } from './db'
@@ -129,6 +130,17 @@ export async function saveTestArrayValue(
     values[index] = value ?? null
     await save('testResults', { ...current, [field]: values.some((v) => v !== null) ? values : undefined })
   })
+}
+
+/** Each planned test session's tests with that session's results, for the derived metrics. */
+export function testsWithResults(planned: PlannedSession[], defs: TestDef[], results: TestResult[]): TestWithResults[] {
+  return planned.flatMap((p) =>
+    testsOf(defs, p.templateId).map((def) => ({
+      def,
+      templateId: p.templateId,
+      results: results.filter((r) => r.testSessionId === testSessionIdFor(p.id)),
+    })),
+  )
 }
 
 /** The test's main number is in: a time, a height, or reps for a lift. */

@@ -1,8 +1,7 @@
 import { useLiveQuery } from 'dexie-react-hooks'
 import { db } from '../db/db'
-import { testSessionIdFor } from '../db/testing'
+import { testsWithResults } from '../db/testing'
 import type { TemplateTest, TestResult, TestSession } from '../db/types'
-import { testsOf } from '../lib/testBattery'
 import type { TestWithResults } from '../lib/testMetrics'
 
 export interface TestWeek {
@@ -22,13 +21,6 @@ export function useTestWeek(weekPlanId?: string): TestWeek | undefined {
     const sessions = await db.testSessions.where('weekPlanId').equals(weekPlanId).toArray()
     const results = await db.testResults.where('testSessionId').anyOf(sessions.map((s) => s.id)).toArray()
     const defs = await db.templateTests.where('templateId').anyOf([...new Set(planned.map((p) => p.templateId))]).toArray()
-    const tests = planned.flatMap((p) =>
-      testsOf(defs, p.templateId).map((def) => ({
-        def,
-        templateId: p.templateId,
-        results: results.filter((r) => r.testSessionId === testSessionIdFor(p.id)),
-      })),
-    )
-    return { sessions, results, defs, tests }
+    return { sessions, results, defs, tests: testsWithResults(planned, defs, results) }
   }, [weekPlanId])
 }
