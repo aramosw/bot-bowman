@@ -45,6 +45,8 @@ interface Props {
   hero?: boolean
   /** Two columns: copy and an example. */
   split?: boolean
+  /** Copy straight on the water, with a wide example below it. */
+  open?: boolean
   /** Kit floating in the lane. */
   drift?: ReactNode
   /** For links to the lane from the footer. */
@@ -56,7 +58,7 @@ interface Props {
  * One section of the landing page as a lane of the pool, seen from above. Its starting block stands on
  * the deck past the right-hand wall, in view when the pool pans across for signing in.
  */
-export function Lane({ no, rope = true, flip, hero, split, drift, id, children }: Props) {
+export function Lane({ no, rope = true, flip, hero, split, open, drift, id, children }: Props) {
   return (
     <section id={id} className={`lane${hero ? ' hero' : ''}${flip ? ' lane--flip' : ''}`}>
       {rope && <LaneRope />}
@@ -68,7 +70,7 @@ export function Lane({ no, rope = true, flip, hero, split, drift, id, children }
         {no}
       </span>
       {drift}
-      <div className={`lane__inner${split ? ' lane__inner--split' : ''}`}>{children}</div>
+      <div className={`lane__inner${split ? ' lane__inner--split' : ''}${open ? ' lane__inner--open' : ''}`}>{children}</div>
     </section>
   )
 }

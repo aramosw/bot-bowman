@@ -1,5 +1,9 @@
 // Training kit seen from above, drawn in centimetres so everything is to scale: the symbol's size in
-// cm times `--s` (pixels per cm, set on a parent) gives its size on the page. Colour from `colour`.
+// cm times `--s` (pixels per cm, set on a parent) gives its size on the page. Colour from `colour`,
+// taken from the rope's colours (kitColours.ts).
+//
+// One level of detail for all of it: a shape, one or two features, one highlight from the top left,
+// and ink (#14213d) for the dark parts. Shadows come from the page (styles/pool.css), the same for all.
 import type { CSSProperties } from 'react'
 
 const SIZES = {
@@ -9,13 +13,15 @@ const SIZES = {
   paddles: [42, 23],
   suit: [34, 40],
   towel: [40, 28],
-  bag: [34, 48],
   bottle: [8, 26],
   cap: [20, 24],
   mat: [60, 180],
 } as const
 
 export type KitName = keyof typeof SIZES
+
+const INK = '#14213d'
+const HIGHLIGHT = 'rgb(255 255 255 / .45)'
 
 interface Props {
   name: KitName
@@ -38,45 +44,35 @@ export function Kit({ name, colour, style }: Props) {
 
 const FIN = (
   <>
-    <path d="M3 4 C3 1.2 9 1.2 9 4 L9.6 16 L11.2 34 C11.2 37.2 .8 37.2 .8 34 L2.4 16 Z" fill="var(--kit)" stroke="rgb(0 0 0 / .2)" strokeWidth=".4" />
-    <ellipse cx="6" cy="8.5" rx="2.3" ry="4.6" fill="rgb(0 0 0 / .35)" />
-    <path d="M2.6 17 L1.2 34 M9.4 17 L10.8 34" stroke="rgb(0 0 0 / .25)" strokeWidth=".9" />
-    <rect x="5.2" y="22" width="1.6" height="8" rx=".8" fill="rgb(0 0 0 / .3)" />
+    <path d="M2.4 15 L1 33 C1 36.6 11 36.6 11 33 L9.6 15 Z" fill="var(--kit)" />
+    <rect x="2.6" y="1.5" width="6.8" height="16" rx="3.4" fill={INK} />
+    <path d="M3.8 19 L2.9 31" stroke={HIGHLIGHT} strokeWidth="1.3" strokeLinecap="round" />
   </>
 )
 
 const PADDLE = (
   <>
-    <path d="M9 1 C14 .6 19 4 19 10.4 C19 16.4 16 21.4 10 21.8 C5 22.1 1.5 18.4 1.5 12.4 C1.5 6.2 4 1.5 9 1 Z" fill="var(--kit)" stroke="rgb(0 0 0 / .2)" strokeWidth=".4" />
-    <rect x="5" y="5" width="9" height="3.6" rx="1.8" fill="none" stroke="#111827" strokeWidth=".7" opacity=".7" />
-    <path d="M6 16.5 Q10 19.5 14 16.5" stroke="#111827" strokeWidth=".7" fill="none" opacity=".7" />
-    <g fill="rgb(255 255 255 / .45)">
-      <circle cx="7" cy="11.5" r=".7" />
-      <circle cx="10" cy="11.5" r=".7" />
-      <circle cx="13" cy="11.5" r=".7" />
-      <circle cx="8.5" cy="14" r=".7" />
-      <circle cx="11.5" cy="14" r=".7" />
-    </g>
+    <path d="M9 1 C14 .6 19 4 19 10.4 C19 16.4 16 21.4 10 21.8 C5 22.1 1.5 18.4 1.5 12.4 C1.5 6.2 4 1.5 9 1 Z" fill="var(--kit)" />
+    <rect x="5" y="9.4" width="10" height="3.2" rx="1.6" fill={INK} opacity=".8" />
+    <path d="M5 6.2 C6.4 4 8.4 3.2 11 3.3" stroke={HIGHLIGHT} strokeWidth="1.4" fill="none" strokeLinecap="round" />
   </>
 )
 
-/** The kit drawings, once per page; `Kit` uses them. */
+/** The kit drawings, once per page; `Kit` uses them. Also a wet footprint (`#kit-foot`), for the deck. */
 export function KitSymbols() {
   return (
     <svg width="0" height="0" style={{ position: 'absolute' }} aria-hidden="true">
       <defs>
         <symbol id="kit-kickboard" viewBox="0 0 30 45">
-          <path d="M3 12 C3 5 8 1.5 15 1.5 C22 1.5 27 5 27 12 L27.4 13 C25.6 14 25.6 18 27.4 19 L27 40 C27 42.6 25 44 22.5 44 L7.5 44 C5 44 3 42.6 3 40 L2.6 19 C4.4 18 4.4 14 2.6 13 Z" fill="var(--kit)" stroke="rgb(0 0 0 / .18)" strokeWidth=".4" />
-          <path d="M3 29 C10 25.5 20 25.5 27 29 L27 40 C27 42.6 25 44 22.5 44 L7.5 44 C5 44 3 42.6 3 40 Z" fill="rgb(255 255 255 / .32)" />
-          <path d="M6 8 C9 4.5 21 4.5 24 8" stroke="rgb(255 255 255 / .4)" strokeWidth=".8" fill="none" strokeLinecap="round" />
+          <path d="M3 13 C3 5.5 8.5 1.5 15 1.5 C21.5 1.5 27 5.5 27 13 V40 C27 42.6 25 44 22.5 44 H7.5 C5 44 3 42.6 3 40 Z" fill="var(--kit)" />
+          <path d="M3 31 H27 V40 C27 42.6 25 44 22.5 44 H7.5 C5 44 3 42.6 3 40 Z" fill="rgb(0 0 0 / .1)" />
+          <path d="M7 11.5 C8 7.4 11 5.2 15 5.2" stroke={HIGHLIGHT} strokeWidth="1.6" fill="none" strokeLinecap="round" />
         </symbol>
+        {/* A pull buoy from above: a foam block with a band round its middle */}
         <symbol id="kit-buoy" viewBox="0 0 14 24">
-          <ellipse cx="7" cy="6.6" rx="6.3" ry="6.1" fill="var(--kit)" />
-          <ellipse cx="7" cy="17.4" rx="6.3" ry="6.1" fill="#14213d" />
-          <rect x="2.4" y="9.6" width="9.2" height="4.8" fill="#14213d" />
-          <rect x="2.4" y="9.6" width="9.2" height="2.4" fill="var(--kit)" />
-          <path d="M2.4 12 H11.6" stroke="rgb(255 255 255 / .35)" strokeWidth=".3" />
-          <ellipse cx="4.6" cy="4.4" rx="1.8" ry="2.3" fill="rgb(255 255 255 / .3)" />
+          <rect x="1" y="1" width="12" height="22" rx="2.6" fill="var(--kit)" />
+          <rect x="1" y="10.2" width="12" height="3.6" fill="rgb(255 255 255 / .85)" />
+          <path d="M3 3.4 V8" stroke="rgb(255 255 255 / .35)" strokeWidth="1" strokeLinecap="round" />
         </symbol>
         <symbol id="kit-fins" viewBox="0 0 26 38">
           <g>{FIN}</g>
@@ -87,32 +83,14 @@ export function KitSymbols() {
           <g transform="translate(41.5 0) scale(-1 1)">{PADDLE}</g>
         </symbol>
         <symbol id="kit-suit" viewBox="0 0 34 40">
-          <path d="M3 1 H31 L32.2 22 L30 39 H19.6 L17 13.5 L14.4 39 H4 L1.8 22 Z" fill="#0b1220" />
-          <path d="M28.2 1 H31 L32.2 22 L30 39 H26.6 L29 22 Z" fill="var(--kit)" />
-          <path d="M5.8 1 H3 L1.8 22 L4 39 H7.4 L5 22 Z" fill="var(--kit)" />
-          <rect x="3" y="1" width="28" height="3.2" fill="#1f2937" />
-          <path d="M15.6 4.2 L15.6 7 M18.4 4.2 L18.4 7" stroke="#e5e7eb" strokeWidth=".6" />
-          <path d="M9 6 L12.5 30 M25 6 L21.5 30" stroke="rgb(255 255 255 / .14)" strokeWidth=".5" />
+          <path d="M3 1 H31 L32.2 22 L30 39 H19.6 L17 13.5 L14.4 39 H4 L1.8 22 Z" fill={INK} />
+          <rect x="3" y="1" width="28" height="4.2" fill="var(--kit)" />
+          <path d="M6.4 8 L5.4 22" stroke="rgb(255 255 255 / .16)" strokeWidth="1.5" strokeLinecap="round" />
         </symbol>
         <symbol id="kit-towel" viewBox="0 0 40 28">
-          <rect x=".5" y="2" width="38" height="25" rx="2" fill="var(--kit)" />
-          <path d="M38.5 4 V25 M37.2 3 V26 M35.9 2.4 V26.6" stroke="rgb(0 0 0 / .18)" strokeWidth=".5" />
-          <rect x=".5" y="7" width="38" height="2.6" fill="rgb(255 255 255 / .85)" />
-          <rect x=".5" y="19.4" width="38" height="2.6" fill="rgb(255 255 255 / .85)" />
-          <path d="M2 2 H36" stroke="rgb(255 255 255 / .35)" strokeWidth=".8" />
-        </symbol>
-        <symbol id="kit-bag" viewBox="0 0 34 48">
-          <clipPath id="kit-bag-clip">
-            <rect x="2" y="6" width="30" height="40" rx="6" />
-          </clipPath>
-          <rect x="2" y="6" width="30" height="40" rx="6" fill="#1e293b" />
-          <g clipPath="url(#kit-bag-clip)" stroke="rgb(255 255 255 / .16)" strokeWidth=".5">
-            <path d="M-10 6 L30 46 M-4 6 L36 46 M2 6 L42 46 M8 6 L48 46 M14 6 L54 46 M20 6 L60 46 M-16 6 L24 46 M-22 6 L18 46" />
-            <path d="M44 6 L4 46 M38 6 L-2 46 M32 6 L-8 46 M26 6 L-14 46 M20 6 L-20 46 M50 6 L10 46 M56 6 L16 46 M62 6 L22 46" />
-          </g>
-          <rect x="2" y="38" width="30" height="8" rx="3" fill="var(--kit)" />
-          <path d="M8 6 Q17 1 26 6" stroke="#cbd5e1" strokeWidth="1" fill="none" />
-          <circle cx="17" cy="3.2" r="1.4" fill="var(--kit)" />
+          <rect x=".5" y="2" width="38" height="25" rx="2.2" fill="var(--kit)" />
+          <rect x=".5" y="12" width="38" height="3.6" fill="rgb(255 255 255 / .85)" />
+          <path d="M3 4.4 H35" stroke="rgb(255 255 255 / .35)" strokeWidth="1" strokeLinecap="round" />
         </symbol>
         <symbol id="kit-bottle" viewBox="0 0 8 26">
           <rect x=".5" y="5" width="7" height="20.5" rx="3" fill="var(--kit)" />
@@ -123,16 +101,16 @@ export function KitSymbols() {
         </symbol>
         <symbol id="kit-cap" viewBox="0 0 20 24">
           <ellipse cx="10" cy="12" rx="9" ry="11" fill="var(--kit)" />
-          <path d="M10 1.5 V22.5" stroke="rgb(0 0 0 / .12)" strokeWidth=".6" />
           <ellipse cx="6.6" cy="7.5" rx="2.6" ry="4" fill="rgb(255 255 255 / .25)" />
-          <ellipse cx="10" cy="12" rx="9" ry="11" fill="none" stroke="rgb(0 0 0 / .15)" strokeWidth=".4" />
         </symbol>
         <symbol id="kit-mat" viewBox="0 0 60 180">
-          <rect x="2" y="2" width="56" height="150" rx="3" fill="var(--kit)" />
-          <path d="M8 2 V152 M52 2 V152" stroke="rgb(255 255 255 / .18)" strokeWidth="1" />
-          <rect x="0" y="146" width="60" height="32" rx="16" fill="var(--kit)" />
-          <rect x="0" y="146" width="60" height="32" rx="16" fill="rgb(0 0 0 / .2)" />
-          <path d="M6 162 H54" stroke="rgb(255 255 255 / .2)" strokeWidth="1.5" />
+          <rect x="2" y="2" width="56" height="176" rx="5" fill="var(--kit)" />
+          <path d="M9 10 V170" stroke="rgb(255 255 255 / .22)" strokeWidth="2.2" strokeLinecap="round" />
+        </symbol>
+        {/* A wet footprint: the ball of the foot and the heel, no toes */}
+        <symbol id="kit-foot" viewBox="0 0 16 36">
+          <ellipse cx="8.4" cy="12.5" rx="4.6" ry="6.8" fill="rgb(15 55 105)" />
+          <ellipse cx="7.6" cy="27.5" rx="3.5" ry="4.3" fill="rgb(15 55 105)" />
         </symbol>
       </defs>
     </svg>

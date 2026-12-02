@@ -1,8 +1,8 @@
 import { useEffect, useLayoutEffect, useRef, useState, type CSSProperties, type RefObject } from 'react'
-import { Icon, type IconName } from '../components/Icon'
 import { Deck, KitZone } from '../components/pool/Deck'
-import { CoachExample, FatigueExamples, OfflineExample, SwimSetExample, WeekExample } from '../components/pool/Examples'
+import { CoachExample, FatigueExamples, SwimSetExample, WeekExample } from '../components/pool/Examples'
 import { Kit, KitSymbols, type KitName } from '../components/pool/Kit'
+import { KIT_COLOURS } from '../components/pool/kitColours'
 import { Lane } from '../components/pool/Lane'
 import { PoolWater } from '../components/pool/PoolWater'
 import { Wordmark } from '../components/Wordmark'
@@ -10,43 +10,6 @@ import type { AuthState } from '../hooks/useAuth'
 import { heldPalette, holdPalette, type Palette } from '../lib/palette'
 import { href } from '../routes'
 import { AuthScreen, type AuthMode } from './AuthScreen'
-
-const FEATURES: Array<{ icon: IconName; colour?: string; title: string; body: string; soon?: string }> = [
-  {
-    icon: 'calendar',
-    title: 'Calendar',
-    body: 'Day, week and month views of your training blocks. Every session in its slot, with its status at a glance. Move a session within its week in a tap.',
-  },
-  {
-    icon: 'dumbbell',
-    colour: 'var(--gym)',
-    title: 'Gym Logging',
-    body: 'Set by set, with last time’s numbers beside you. Substitute, skip or add an exercise, then finish with session RPE and load.',
-  },
-  {
-    icon: 'waves',
-    title: 'Swim Logging',
-    body: 'Built for wet hands on the pool deck. Log a whole set as planned, as a summary or rep by rep, from the pace clock or video.',
-  },
-  {
-    icon: 'stopwatch',
-    colour: 'var(--test)',
-    title: 'Tests',
-    body: 'Test weeks with a checklist, your results, and the numbers worked out from them.',
-  },
-  {
-    icon: 'pulse',
-    colour: 'var(--warn)',
-    title: 'Fatigue Signals',
-    body: 'Jump drops, slowing reps, rising stroke counts and load spikes, read from what you log.',
-  },
-  {
-    icon: 'chat',
-    title: 'AI Coach',
-    body: 'Debriefs after a session and proposes changes to your plan with the evidence behind them. You accept or reject each one.',
-    soon: 'Coach credits coming soon',
-  },
-]
 
 const STEPS = [
   { title: 'Plan', body: 'Build your blocks, week types and sessions, or start from the starter plan and change it.' },
@@ -77,6 +40,21 @@ function Headline() {
   )
 }
 
+/** Where a real screen of the app will go: a phone, holding a placeholder for now. */
+function AppPreview() {
+  return (
+    <div className="phone" role="img" aria-label="A screen of the app, coming soon">
+      <div className="phone__screen">
+        <span className="phone__notch" />
+        <p>
+          App preview
+          <small>Coming soon</small>
+        </p>
+      </div>
+    </div>
+  )
+}
+
 /** Kit floating in a lane, at 1.5 px per cm. `turn` is its resting angle. */
 function Drift({ name, colour, turn, style }: { name: KitName; colour: string; turn: number; style: CSSProperties }) {
   return (
@@ -86,7 +64,7 @@ function Drift({ name, colour, turn, style }: { name: KitName; colour: string; t
   )
 }
 
-/** Fades each lane's panels up as they scroll into view; everything shows at once when motion is reduced. */
+/** Fades each lane's panels up just before they scroll into view; everything shows at once when motion is reduced. */
 function useReveal() {
   const root = useRef<HTMLDivElement>(null)
   useEffect(() => {
@@ -102,7 +80,7 @@ function useReveal() {
           io.unobserve(e.target)
         }
       },
-      { rootMargin: '0px 0px -8% 0px' },
+      { rootMargin: '0px 0px 10% 0px' },
     )
     below.forEach((i) => io.observe(i))
     // The ropes' wave runs only on ropes in view, so the beads off screen cost nothing.
@@ -113,22 +91,9 @@ function useReveal() {
       { rootMargin: '60px 0px' },
     )
     el.querySelectorAll('.hrope').forEach((r) => ropes.observe(r))
-    // Lanes and the deck as they arrive: lane numbers slide in, the deck's kit scatters into place.
-    // Leaving downwards (scrolling back up past one) resets it for next time.
-    const seen = new IntersectionObserver(
-      (entries) => {
-        for (const e of entries) {
-          if (e.isIntersecting) e.target.classList.add('is-seen')
-          else if (e.boundingClientRect.top > 0) e.target.classList.remove('is-seen')
-        }
-      },
-      { threshold: 0.12 },
-    )
-    el.querySelectorAll('.lane, .deck').forEach((l) => seen.observe(l))
     return () => {
       io.disconnect()
       ropes.disconnect()
-      seen.disconnect()
     }
   }, [])
   return root
@@ -176,7 +141,7 @@ export function WelcomeScreen({ auth, panel = null }: { auth: AuthState; panel?:
             <Lane no={1} rope={false} hero>
               <div className="copy panel">
                 <Headline />
-                <p>Plan your training, log every session in seconds, keep your workload in check and get suggestions on what to change next.</p>
+                <p>For swimmers who gym and gymmers who swim. Plan your week, log every set and every split in seconds, and see what to change next.</p>
                 <div className="ctas">{ctas}</div>
                 <ul className="proof">
                   <li>Works offline</li>
@@ -186,13 +151,11 @@ export function WelcomeScreen({ auth, panel = null }: { auth: AuthState; panel?:
               </div>
             </Lane>
 
-            <Lane no={2} id="how">
-              <div className="sheet reveal">
-                <div className="sheet__head">
-                  <p className="eyebrow">How it works</p>
-                  <h2>Plan, log, review. Repeat each week.</h2>
-                </div>
-                <ol className="steps">
+            <Lane no={2} id="how" split>
+              <div className="copy panel reveal">
+                <p className="eyebrow">How it works</p>
+                <h2>Plan, log, review. Repeat each week.</h2>
+                <ol className="steps steps--stack">
                   {STEPS.map((s, i) => (
                     <li key={s.title}>
                       <span className="steps__no">{String(i + 1).padStart(2, '0')}</span>
@@ -202,62 +165,45 @@ export function WelcomeScreen({ auth, panel = null }: { auth: AuthState; panel?:
                   ))}
                 </ol>
               </div>
+              <div className="example reveal reveal--late">
+                <AppPreview />
+              </div>
             </Lane>
 
-            <Lane no={3} split>
-              <div className="copy panel reveal">
+            <Lane no={3} open>
+              <div className="copy open">
                 <p className="eyebrow">Fits around your training</p>
                 <h2>Bring the training you already do</h2>
                 <p>Club sessions, a coach’s programme or your own gym split: put your sessions on the days and times you train, and the calendar takes it from there.</p>
               </div>
-              <div className="example reveal reveal--late">
-                <WeekExample />
+              <div className="example example--wide reveal">
+                <WeekExample wide />
               </div>
             </Lane>
 
-            <Lane no={4} split flip drift={<Drift name="kickboard" colour="#1d6fe0" turn={18} style={{ right: '3%', top: '18%' }} />}>
+            <Lane no={4} split flip id="offline" drift={<Drift name="kickboard" colour={KIT_COLOURS.blue} turn={18} style={{ right: '3%', top: '18%' }} />}>
               <div className="copy panel reveal">
                 <p className="eyebrow">Logging</p>
                 <h2>Log it before you’re dry</h2>
-                <p>Tap As Planned for the warm-up, then enter the main set rep by rep from the pace clock. Last week’s times sit beside this week’s.</p>
+                <p>Tap As Planned for the warm-up, then enter the main set rep by rep from the pace clock. No signal at the pool? It saves on your phone and syncs when you’re back online.</p>
               </div>
               <div className="example reveal reveal--late">
                 <SwimSetExample />
               </div>
             </Lane>
 
-            <Lane no={5} split id="offline">
-              <div className="copy panel reveal">
-                <p className="eyebrow">Works offline</p>
-                <h2>No signal at the pool? Log anyway.</h2>
-                <p>Everything saves on your phone first, so poolside and basement gyms don’t matter. It syncs to your account, and your laptop, as soon as you’re back online.</p>
-              </div>
-              <div className="example reveal reveal--late">
-                <OfflineExample />
-              </div>
-            </Lane>
-
-            <Lane no={6} split flip drift={<Drift name="buoy" colour="#ffc53d" turn={-24} style={{ left: '3%', bottom: '16%', animationDuration: '7s' }} />}>
-              <div className="copy panel reveal">
+            <Lane no={5} open drift={<Drift name="buoy" colour={KIT_COLOURS.yellow} turn={-24} style={{ left: '3%', bottom: '16%' }} />}>
+              <div className="copy open">
                 <p className="eyebrow">Fatigue</p>
                 <h2>See fatigue before it costs you</h2>
                 <p>Your jumps, rep times and stroke counts are checked against your recent sessions. When they slip, you see which ones and by how much.</p>
               </div>
-              <div className="example reveal reveal--late">
-                <FatigueExamples />
+              <div className="example example--wide reveal">
+                <FatigueExamples wide />
               </div>
             </Lane>
 
-            <Lane
-              no={7}
-              split
-              drift={
-                <>
-                  <Drift name="kickboard" colour="#ef4444" turn={30} style={{ right: '4%', top: '30%', animationDuration: '8s' }} />
-                  <Drift name="buoy" colour="#22c55e" turn={60} style={{ left: '4%', top: '22%', animationDuration: '9s' }} />
-                </>
-              }
-            >
+            <Lane no={6} split drift={<Drift name="kickboard" colour={KIT_COLOURS.red} turn={30} style={{ right: '4%', top: '30%' }} />}>
               <div className="copy panel reveal">
                 <p className="eyebrow">AI coach</p>
                 <h2>Suggestions you can check</h2>
@@ -267,28 +213,6 @@ export function WelcomeScreen({ auth, panel = null }: { auth: AuthState; panel?:
                 <CoachExample />
               </div>
             </Lane>
-
-            <Lane no={8}>
-              <div className="sheet reveal">
-                <div className="sheet__head">
-                  <p className="eyebrow">Everything in one place</p>
-                  <h2>One home for the pool and the gym</h2>
-                </div>
-                <ul className="features">
-                  {FEATURES.map((f) => (
-                    <li key={f.title} style={f.colour ? ({ '--k': f.colour } as CSSProperties) : undefined}>
-                      <span className="features__icon">
-                        <Icon name={f.icon} size={20} />
-                      </span>
-                      <h3>{f.title}</h3>
-                      <p>{f.body}</p>
-                      {f.soon && <span className="features__soon">{f.soon}</span>}
-                    </li>
-                  ))}
-                </ul>
-              </div>
-            </Lane>
-
           </div>
           <Deck ctas={ctas} footer={<PoolFooter signedIn={signedIn} />} />
         </div>
@@ -350,9 +274,86 @@ function EndDeck({ panel, auth }: { panel: AuthMode | null; auth: AuthState }) {
   }, [panel])
   return (
     <div className="authlayer" ref={layer} inert={!panel}>
+      <EndPrints layer={layer} open={!!panel} card={shown} />
       <KitZone zone="auth" />
       {shown && <AuthScreen key={shown} mode={shown} auth={auth} />}
     </div>
+  )
+}
+
+/**
+ * Wet footprints on the end deck: out of the pool low down, then across and up to the foot of the card,
+ * the newest darkest. Laid out each time the deck opens, and again if the window or the card changes size.
+ */
+function EndPrints({ layer, open, card }: { layer: RefObject<HTMLDivElement | null>; open: boolean; card: AuthMode | null }) {
+  const [prints, setPrints] = useState<{ w: number; h: number; steps: Array<{ x: number; y: number; turn: number; side: number; o: number }> }>()
+  useLayoutEffect(() => {
+    const el = layer.current
+    if (!el || !open) return
+    const lay = () => {
+      const c = el.querySelector<HTMLElement>('.auth__card')
+      const w = el.clientWidth
+      const h = el.clientHeight
+      if (!c || !w || !h) return
+      const cx = c.offsetLeft
+      const cb = c.offsetTop + c.offsetHeight
+      const cw = c.offsetWidth
+      const y0 = Math.min(h - 40, cb + (h - cb) * 0.7)
+      const P = [
+        [14, y0],
+        [cx * 1.1, y0 + 10],
+        [cx + cw * 0.2, cb + 90],
+        [cx + cw * 0.32, cb + 6],
+      ]
+      const at = (t: number) => {
+        const u = 1 - t
+        return [0, 1].map((k) => u * u * u * P[0][k] + 3 * u * u * t * P[1][k] + 3 * u * t * t * P[2][k] + t * t * t * P[3][k])
+      }
+      const samples: Array<{ len: number; p: number[]; q: number[] }> = []
+      let len = 0
+      let q = at(0)
+      for (let i = 1; i <= 300; i++) {
+        const p = at(i / 300)
+        len += Math.hypot(p[0] - q[0], p[1] - q[1])
+        samples.push({ len, p, q })
+        q = p
+      }
+      const stride = 40
+      const n = Math.floor(len / stride)
+      const steps = []
+      let j = 0
+      for (let k = 0; k < n; k++) {
+        while (j < samples.length - 1 && samples[j].len < (k + 0.5) * stride) j++
+        const { p, q: prev } = samples[j]
+        const angle = Math.atan2(p[1] - prev[1], p[0] - prev[0])
+        const side = k % 2 ? 1 : -1
+        steps.push({ x: p[0] - Math.sin(angle) * 9 * side, y: p[1] + Math.cos(angle) * 9 * side, turn: (angle * 180) / Math.PI + 90, side, o: 0.08 + (0.3 * k) / n })
+      }
+      setPrints({ w, h, steps })
+    }
+    lay()
+    const ro = new ResizeObserver(lay)
+    ro.observe(el)
+    const c = el.querySelector('.auth__card')
+    if (c) ro.observe(c)
+    return () => ro.disconnect()
+  }, [layer, open, card])
+  if (!prints) return null
+  return (
+    <svg className="endprints" viewBox={`0 0 ${prints.w} ${prints.h}`} aria-hidden="true">
+      {prints.steps.map((s, k) => (
+        <use
+          key={k}
+          href="#kit-foot"
+          x="-8"
+          y="-18"
+          width="16"
+          height="36"
+          style={{ '--k': k, '--o': s.o.toFixed(2) } as CSSProperties}
+          transform={`translate(${s.x.toFixed(1)} ${s.y.toFixed(1)}) rotate(${s.turn.toFixed(1)}) scale(${s.side} 1)`}
+        />
+      ))}
+    </svg>
   )
 }
 
@@ -401,7 +402,6 @@ function PoolFooter({ signedIn }: { signedIn: boolean }) {
       </div>
       <div className="poolfoot__base">
         <span>© {YEAR} Set &amp; Split</span>
-        <span>Saves on your phone first · Syncs when you’re back online</span>
       </div>
     </footer>
   )

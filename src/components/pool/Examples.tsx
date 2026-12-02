@@ -13,9 +13,9 @@ const WEEK: Array<{ day: string; items: Array<{ kind: 'swim' | 'gym'; label: str
 /** Each session's place in the week, for the stagger as they drop in. */
 const ORDER = new Map(WEEK.flatMap((d) => d.items).map((s, i) => [s, i]))
 
-export function WeekExample() {
+export function WeekExample({ wide }: { wide?: boolean }) {
   return (
-    <div className="excard" aria-hidden="true">
+    <div className={`excard${wide ? ' excard--wide' : ''}`} aria-hidden="true">
       <div className="excard__head">
         <span className="excard__title">This Week</span>
         <span className="expill expill--soft">Your days, your times</span>
@@ -46,41 +46,18 @@ export function SwimSetExample() {
   return (
     <div className="excard" aria-hidden="true">
       <div className="excard__head">
-        <span className="excard__title">Main · 8 × 100 m free</span>
-        <span className="muted">@ 1:40</span>
+        <span className="excard__title">Main · 8 × 100 m free @ 1:40</span>
+        <span className="expill expill--amber">Offline · saved</span>
       </div>
       <ol className="exreps">
         {REPS.map((t, i) => (
-          <li key={i} className={t ? 'exreps__time' : 'muted'} style={t ? { animationDelay: `${0.25 + i * 0.16}s` } : undefined}>
+          <li key={i} className={t ? undefined : 'muted'}>
             <small>{i + 1}</small>
             {t || '–'}
           </li>
         ))}
       </ol>
-      <span className="muted">Stroke count 34 → 36 · Set RPE 7</span>
-    </div>
-  )
-}
-
-export function OfflineExample() {
-  return (
-    <div className="excard" aria-hidden="true">
-      <div className="excard__head">
-        <span className="excard__title">Swim 2 · Breaststroke</span>
-        <span className="sync">
-          <span className="sync__off">Offline · 3 to sync</span>
-          <span className="sync__on">
-            Syncing<b>…</b>
-          </span>
-          <span className="sync__done">Synced</span>
-        </span>
-      </div>
-      <ul className="exrows">
-        <li>Warm-up · 400 m · as planned</li>
-        <li>Main · 6 × 50 m breast · 0:41–0:43</li>
-        <li>Session RPE 6 · 75 min</li>
-      </ul>
-      <span className="muted">Saved on this phone first, then to your account.</span>
+      <span className="muted">Stroke count 34 → 36 · Set RPE 7 · Last week 1:19.8 average</span>
     </div>
   )
 }
@@ -116,17 +93,11 @@ const FATIGUE: Array<{ title: string; status: 'amber' | 'red' | 'green'; label: 
   },
 ]
 
-/** Fatigue examples take turns every few seconds; a dot picks one, and hovering holds it. */
-export function FatigueExamples() {
+/** Fatigue examples, one at a time: its dots pick which (nothing changes while you read). */
+export function FatigueExamples({ wide }: { wide?: boolean }) {
   const [at, setAt] = useState(0)
-  const [held, setHeld] = useState(false)
-  useEffect(() => {
-    if (held || window.matchMedia('(prefers-reduced-motion: reduce)').matches) return
-    const timer = window.setInterval(() => setAt((i) => (i + 1) % FATIGUE.length), 5000)
-    return () => window.clearInterval(timer)
-  }, [held, at])
   return (
-    <div className="excard fatigue" onMouseEnter={() => setHeld(true)} onMouseLeave={() => setHeld(false)}>
+    <div className={`excard fatigue${wide ? ' excard--wide' : ''}`}>
       {FATIGUE.map((f, i) => (
         <div key={f.title} className={`fx${i === at ? ' is-on' : ''}`} aria-hidden={i !== at}>
           <div className="excard__head">

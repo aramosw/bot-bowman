@@ -64,7 +64,8 @@ html.pool-locked { overflow: hidden; }
   display: grid; gap: 32px; align-items: center;
 }
 @media (min-width: 900px) {
-  .lane__inner--split { grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 64px; }
+  .lane__inner--split { grid-template-columns: minmax(0, 5fr) minmax(0, 6fr); gap: 56px; }
+  .lane--flip .lane__inner--split { grid-template-columns: minmax(0, 6fr) minmax(0, 5fr); }
   .lane--flip .lane__inner--split .copy { order: 2; }
 }
 .copy { display: grid; gap: 14px; max-width: 30em; min-width: 0; }
@@ -79,7 +80,7 @@ html.pool-locked { overflow: hidden; }
 .hero .copy p { max-width: 560px; margin-top: 40px; font-size: 1.15rem; }
 .ctas { display: flex; flex-wrap: wrap; gap: 10px; justify-content: center; margin-top: 32px; }
 
-/* On load the hero rises in, a beat apart; further down, each lane's panels fade up as they
+/* On load the hero rises in, a beat apart; further down, each lane's panels fade up just before they
    scroll into view (the example a little after the copy), and the rep times come in one by one. */
 .hero .copy > * { animation: rise 0.9s cubic-bezier(0.2, 0.7, 0.2, 1) both; }
 .hero .copy > :nth-child(2) { animation-delay: 0.1s; }
@@ -87,29 +88,46 @@ html.pool-locked { overflow: hidden; }
 .hero .copy > :nth-child(4) { animation-delay: 0.3s; }
 .hero .panel { animation: rise 0.9s cubic-bezier(0.2, 0.7, 0.2, 1) both; }
 @keyframes rise { from { opacity: 0; transform: translateY(18px); } }
-.reveal { transition: opacity 0.9s cubic-bezier(0.2, 0.7, 0.2, 1), transform 0.9s cubic-bezier(0.2, 0.7, 0.2, 1); }
+.reveal { transition: opacity 0.6s ease, transform 0.6s cubic-bezier(0.2, 0.7, 0.2, 1); }
 .reveal--late { transition-delay: 0.12s; }
-.reveal--waiting { opacity: 0; transform: translateY(28px); }
-.reveal:not(.reveal--waiting) .exreps__time { animation: rep-in 0.5s cubic-bezier(0.2, 0.7, 0.2, 1) both; }
-@keyframes rep-in { from { opacity: 0; transform: translateY(6px); } }
+.reveal--waiting { opacity: 0; transform: translateY(12px); }
+
+/* Open lanes: the copy straight on the water, a wide example below it covering the floor line */
+.lane__inner--open { justify-items: center; gap: 30px; text-align: center; }
+.copy.open { max-width: 36em; justify-items: center; }
+.copy.open .eyebrow, .copy.open p { color: var(--ink); }
+.copy.open p { font-size: 1.12rem; }
+.example--wide { width: 100%; }
+.lane__inner--open .excard { text-align: left; }
+.excard.excard--wide { max-width: 620px; padding: 22px; font-size: 0.95rem; }
+.lane__inner--split .excard { max-width: 460px; padding: 20px; font-size: 0.93rem; }
+
+/* Where a real screen of the app will go: a phone, holding a placeholder for now */
+.phone { width: min(250px, 70vw); aspect-ratio: 9 / 19; padding: 10px; border-radius: 40px; background: #0b1220; box-shadow: inset 0 0 0 2px #2a3240, 0 30px 50px -30px rgb(4 20 50 / 0.6); }
+.phone__screen { position: relative; display: grid; place-items: center; height: 100%; border-radius: 31px; background: repeating-linear-gradient(135deg, var(--tint) 0 14px, var(--card) 14px 28px); color: var(--muted); font-weight: 600; text-align: center; }
+.phone__screen p { margin: 0; }
+.phone__screen small { display: block; margin-top: 4px; font-weight: 500; }
+.phone__notch { position: absolute; top: 9px; left: 50%; width: 76px; height: 22px; margin-left: -38px; border-radius: 12px; background: #0b1220; }
 
 /* Panels over the water */
 .panel { padding: 28px; border-radius: 26px; background: color-mix(in srgb, var(--ground) 95%, transparent); box-shadow: 0 0 0 1px color-mix(in srgb, var(--hair) 80%, transparent); }
-.hero .panel { padding: clamp(28px, 5vw, 56px); }
+.hero .panel { padding: clamp(28px, 5vw, 56px); background: var(--ground); }
 .sheet { width: 100%; padding: clamp(24px, 4vw, 44px); border-radius: 30px; background: color-mix(in srgb, var(--ground) 97%, transparent); box-shadow: 0 0 0 1px color-mix(in srgb, var(--hair) 80%, transparent), 0 30px 60px -40px rgb(4 20 50 / 0.6); }
 .sheet__head { display: grid; gap: 12px; margin-bottom: 32px; }
 
 /* Pool detail behind each lane: the floor line with a T at each end, and the lane number */
 .floor { position: absolute; inset: 0; z-index: 1; overflow: hidden; pointer-events: none; }
-.floor__line { position: absolute; left: 5%; right: 7%; top: 50%; height: calc(var(--t) * 2); transform: translateY(-50%); background: var(--line); opacity: 0.7; }
-.floor__line::before, .floor__line::after { content: ''; position: absolute; top: 50%; width: calc(var(--t) * 2); height: calc(var(--t) * 6); transform: translateY(-50%); background: inherit; }
+.floor__line { position: absolute; left: 5%; right: 7%; top: 50%; height: var(--t); transform: translateY(-50%); background: var(--line); opacity: 0.4; }
+.hero .floor__line { top: 80%; }
+.floor__line::before, .floor__line::after { content: ''; position: absolute; top: 50%; width: var(--t); height: calc(var(--t) * 4); transform: translateY(-50%); background: inherit; }
 .floor__line::before { left: 0; }
 .floor__line::after { right: 0; }
 .laneno { position: absolute; left: max(14px, env(safe-area-inset-left, 0px)); top: 26px; z-index: 2; font-family: var(--font-label); font-weight: 700; font-size: clamp(2.4rem, 6vw, 4.5rem); line-height: 1; color: var(--laneno); }
 .hrope { position: absolute; left: 0; right: 0; top: -6px; height: 12px; z-index: 2; }
 /* Beads on a cable, lit from the top left; a wave runs along each rope in view (.is-live) */
-.hrope::before { content: ''; position: absolute; left: 0; right: 0; top: 5px; height: 2px; background: rgb(15 39 71 / 0.45); }
-.bead { position: absolute; top: 0; width: 12px; height: 12px; margin-left: -6px; border-radius: 50%; background-color: var(--rope); background-image: radial-gradient(circle at 34% 30%, rgb(255 255 255 / 0.6), transparent 46%), radial-gradient(circle at 60% 70%, transparent 50%, rgb(0 0 0 / 0.2)); box-shadow: 0 1px 2px rgb(0 0 0 / 0.2); }
+.hrope::before { content: ''; position: absolute; left: 0; right: 0; top: 5.25px; height: 1.5px; background: rgb(20 33 61 / 0.4); }
+.bead { position: absolute; top: 0; width: 12px; height: 12px; margin-left: -6px; border-radius: 50%; background-color: var(--rope); background-image: radial-gradient(circle at 32% 30%, rgb(255 255 255 / 0.6) 0 16%, transparent 19%); box-shadow: 6px 11px 5px rgb(0 45 100 / 0.1); }
+[data-palette='night'] .bead { box-shadow: 6px 11px 5px rgb(0 0 0 / 0.2); }
 .bead--white { background-color: var(--rope-white); }
 .bead--red { background-color: var(--lane-red); }
 .bead--yellow { background-color: var(--lane-yellow); }
@@ -117,9 +135,8 @@ html.pool-locked { overflow: hidden; }
 @keyframes wave { from { transform: translateY(-1.5px); } to { transform: translateY(1.5px); } }
 
 /* Kit left floating in the pool */
-.drift { position: absolute; z-index: 2; pointer-events: none; will-change: transform; animation: bob 6s ease-in-out infinite alternate; filter: drop-shadow(10px 16px 6px rgb(8 40 90 / 0.3)); }
+.drift { position: absolute; z-index: 2; pointer-events: none; transform: rotate(var(--r, 0deg)); }
 .drift svg { display: block; }
-@keyframes bob { from { transform: translate(0, 0) rotate(var(--r, 0deg)); } to { transform: translate(6px, -8px) rotate(calc(var(--r, 0deg) + 6deg)); } }
 
 /* Example cards (example data) */
 .example { display: grid; place-items: center; min-width: 0; }
@@ -154,35 +171,16 @@ html.pool-locked { overflow: hidden; }
 .fx { grid-area: 1 / 1; display: grid; gap: 12px; align-content: start; opacity: 0; visibility: hidden; transition: opacity 0.6s ease, visibility 0s 0.6s; }
 .fx.is-on { opacity: 1; visibility: visible; transition: opacity 0.6s ease; }
 .fx-dots { grid-row: 2; display: flex; justify-content: center; gap: 4px; margin-top: 2px; }
-.fx-dots button { display: grid; place-items: center; width: 26px; height: 26px; padding: 0; border: 0; border-radius: 50%; background: transparent; cursor: pointer; }
+.fx-dots button { display: grid; place-items: center; width: 44px; height: 44px; padding: 0; border: 0; border-radius: 50%; background: transparent; cursor: pointer; }
 .fx-dots button::before { content: ''; width: 7px; height: 7px; border-radius: 50%; background: var(--hair); transition: background 0.3s, transform 0.3s; }
 .fx-dots button[aria-pressed='true']::before { background: var(--accent); transform: scale(1.25); }
 .fx-dots button:focus-visible { outline: 2px solid var(--accent); outline-offset: 1px; }
 
-/* Offline: the sync badge crossfades offline, syncing, synced */
-.sync { display: grid; font-size: 0.75rem; font-weight: 700; }
-.sync > span { grid-area: 1 / 1; justify-self: end; padding: 3px 10px; border-radius: 999px; white-space: nowrap; opacity: 0; animation: 10s ease-in-out infinite both; }
-.sync__on b { font-weight: inherit; animation: pulse 0.7s ease-in-out infinite alternate; }
-@keyframes pulse { from { opacity: 1; } to { opacity: 0.35; } }
-.sync__off { background: var(--warn-bg); color: var(--warn); animation-name: sync-off; }
-.sync__on { background: var(--tint); color: var(--accent); animation-name: sync-on; }
-.sync__done { background: var(--ok-bg); color: var(--ok); animation-name: sync-done; }
-@keyframes sync-off { 0%, 34% { opacity: 1; transform: none; } 42%, 90% { opacity: 0; transform: translateY(-3px); } 98%, 100% { opacity: 1; transform: none; } }
-@keyframes sync-on { 0%, 34% { opacity: 0; transform: translateY(3px); } 42%, 60% { opacity: 1; transform: none; } 68%, 100% { opacity: 0; transform: translateY(-3px); } }
-@keyframes sync-done { 0%, 60% { opacity: 0; transform: translateY(3px); } 68%, 90% { opacity: 1; transform: none; } 98%, 100% { opacity: 0; transform: translateY(-3px); } }
-
-/* Everything in one place: one panel divided by hairlines */
-.features { display: grid; grid-template-columns: repeat(auto-fit, minmax(280px, 1fr)); gap: 1px; margin: 0; padding: 0; overflow: hidden; border: 1px solid var(--hair); border-radius: 24px; background: var(--hair); list-style: none; }
-.features li { display: grid; align-content: start; gap: 10px; padding: 28px 26px 30px; background: var(--ground); transition: background 0.3s; }
-.features li:hover { background: var(--card); }
-.features h3, .steps h3 { margin: 8px 0 0; font-size: 1.1rem; font-weight: 650; letter-spacing: -0.01em; }
-.features p, .steps p { margin: 0; color: var(--ink-2); line-height: 1.6; }
-.features__icon { display: inline-grid; place-items: center; width: 40px; height: 40px; border-radius: 12px; background: var(--tint); color: var(--k, var(--accent)); }
-.features__soon { justify-self: start; padding: 4px 10px; border-radius: 999px; background: var(--tint); color: var(--muted); font-size: 0.78rem; font-weight: 600; }
-
-/* How it works: numbered like heats */
-.steps { display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 32px; margin: 0; padding: 0; list-style: none; }
-.steps li { display: grid; align-content: start; gap: 8px; padding-top: 22px; border-top: 1px solid var(--hair); }
+/* How it works: numbered like heats, listed down the panel */
+.steps h3 { margin: 8px 0 0; font-size: 1.1rem; font-weight: 650; letter-spacing: -0.01em; }
+.steps p { margin: 0; color: var(--ink-2); line-height: 1.6; }
+.steps { display: grid; grid-template-columns: minmax(0, 1fr); gap: 20px; margin-top: 18px; margin: 0; padding: 0; list-style: none; }
+.steps li { display: grid; align-content: start; gap: 8px; padding-top: 16px; border-top: 1px solid var(--hair); }
 .steps__no { color: var(--accent); font-family: var(--font-label); font-size: 1.6rem; font-weight: 700; letter-spacing: 0.04em; line-height: 1; }
 
 /* The side deck: non-slip tiles, and the gutter at the pool edge */
@@ -194,7 +192,7 @@ html.pool-locked { overflow: hidden; }
   background-size: 44px 44px;
 }
 .deck { padding-right: var(--pan-w); }
-.deck::before { content: ''; position: absolute; left: 0; right: var(--pan-w); top: 0; height: 14px; background: repeating-linear-gradient(90deg, var(--gutter) 0 10px, var(--deck-grout) 10px 14px); box-shadow: inset 0 -1px 0 var(--deck-grout); }
+.deck::before { content: ''; position: absolute; left: 0; right: calc(var(--pan-w) - 14px); top: 0; height: 14px; background: repeating-linear-gradient(90deg, var(--gutter) 0 10px, var(--deck-grout) 10px 14px); box-shadow: inset 0 -1px 0 var(--deck-grout); }
 /* The countdown board with kit all round it, drawn to scale (--s px per cm) */
 .poolside { --s: 1.25; position: relative; z-index: 2; display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 640px) minmax(0, 1fr); grid-template-areas: 'left board right' 'below below below'; gap: 8px 28px; max-width: 1240px; margin: clamp(40px, 7vh, 72px) auto 0; padding-left: max(16px, env(safe-area-inset-left, 0px)); padding-right: max(16px, env(safe-area-inset-right, 0px)); }
 .kitzone { position: relative; min-height: 200px; pointer-events: none; }
@@ -204,20 +202,20 @@ html.pool-locked { overflow: hidden; }
 .kitzone > svg { position: absolute; overflow: visible; filter: drop-shadow(0 5px 4px rgb(0 0 0 / 0.22)); }
 
 /* An LED advertising board, with a pace clock counting down to Monday */
-.board { grid-area: board; display: grid; gap: 22px; justify-items: center; overflow: hidden; padding: clamp(26px, 4vw, 44px); border-radius: 16px; background-color: var(--board); background-image: radial-gradient(rgb(255 255 255 / 0.07) 1px, transparent 1.4px); background-size: 6px 6px; color: #fff; text-align: center; box-shadow: 0 30px 50px -30px rgb(0 0 0 / 0.75), inset 0 0 0 1px rgb(255 255 255 / 0.07); }
-.poolpage .board h2 { font-size: clamp(2rem, 4.6vw, 3.4rem); }
+.board { grid-area: board; display: grid; gap: 18px; justify-items: center; overflow: hidden; padding: clamp(22px, 3.4vw, 36px); border-radius: 16px; background-color: var(--board); background-image: radial-gradient(rgb(255 255 255 / 0.07) 1px, transparent 1.4px); background-size: 6px 6px; color: #fff; text-align: center; box-shadow: 0 30px 50px -30px rgb(0 0 0 / 0.75), inset 0 0 0 1px rgb(255 255 255 / 0.07); }
+.poolpage .board h2 { font-size: clamp(1.7rem, 3.8vw, 2.7rem); }
 .board .ctas { margin-top: 0; }
 .board .button:not(.button--primary) { border-color: rgb(255 255 255 / 0.3); background: transparent; color: #fff; }
 /* The countdown: a seven-segment pace clock, unlit segments faintly showing */
 .led { display: flex; align-items: flex-start; justify-content: center; gap: clamp(6px, 1.4vw, 14px); padding: 18px clamp(14px, 3vw, 26px) 12px; border-radius: 10px; background: #000; box-shadow: inset 0 0 0 2px #191919, inset 0 0 36px rgb(255 59 48 / 0.07); }
 .led__group { display: grid; justify-items: center; gap: 6px; }
 .led__digits { display: flex; gap: clamp(3px, 0.6vw, 6px); }
-.led__digits svg { display: block; width: clamp(26px, 5vw, 46px); height: auto; }
+.led__digits svg { display: block; width: clamp(24px, 4.2vw, 40px); height: auto; }
 .seg { fill: rgb(255 59 48 / 0.07); }
 .seg--on { fill: #ff3b30; filter: drop-shadow(0 0 2.5px rgb(255 59 48 / 0.9)); }
 .led__unit { font-family: var(--font-label); font-weight: 700; font-size: 0.72rem; letter-spacing: 0.18em; text-transform: uppercase; color: rgb(255 255 255 / 0.5); }
 .led__colon { position: relative; align-self: stretch; width: 8px; margin-top: 4px; }
-.led__colon::before, .led__colon::after { content: ''; position: absolute; left: 1px; width: 6px; height: 6px; border-radius: 2px; background: #ff3b30; box-shadow: 0 0 6px rgb(255 59 48 / 0.8); animation: blink 1s steps(1) infinite; }
+.led__colon::before, .led__colon::after { content: ''; position: absolute; left: 1px; width: 6px; height: 6px; border-radius: 2px; background: #ff3b30; box-shadow: 0 0 6px rgb(255 59 48 / 0.8); }
 .led__colon::before { top: 30%; }
 .led__colon::after { top: 58%; }
 @keyframes blink { 50% { opacity: 0.12; } }
@@ -229,12 +227,12 @@ html.pool-locked { overflow: hidden; }
 .poolfoot__brand p { margin: 0; }
 .poolfoot__brand .landing__wordmark { justify-self: start; }
 .poolfoot__cols { display: grid; grid-template-columns: repeat(2, minmax(110px, auto)); gap: 24px 48px; }
-.poolfoot__cols div { display: grid; gap: 8px; align-content: start; justify-items: start; }
+.poolfoot__cols div { display: grid; align-content: start; justify-items: start; }
 .poolfoot__cols h3 { margin: 0 0 2px; color: var(--muted); font-family: var(--font-label); font-size: 0.85rem; font-weight: 700; letter-spacing: 0.14em; text-transform: uppercase; }
 [data-palette='night'] .poolfoot__cols h3 { color: var(--ink-2); }
-.poolfoot__cols a, .poolfoot__cols button { padding: 0; border: 0; background: none; color: var(--ink-2); font: inherit; text-decoration: none; cursor: pointer; }
+.poolfoot__cols a, .poolfoot__cols button { display: inline-flex; align-items: center; min-height: 44px; padding: 0; border: 0; background: none; color: var(--ink-2); font: inherit; text-decoration: none; cursor: pointer; }
 .poolfoot__cols a:hover, .poolfoot__cols button:hover { color: var(--ink); text-decoration: underline; text-underline-offset: 3px; }
-.poolfoot__base { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 8px 24px; padding-top: 18px; border-top: 1px solid var(--deck-grout); font-size: 0.84rem; }
+.poolfoot__base { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 8px 24px; font-size: 0.84rem; }
 
 /* Finish. One light from above for every surface: a hairline ring, a soft fall-off, a highlight on the
    top edge. Hairlines go to half a pixel on sharp screens. */
@@ -282,14 +280,14 @@ html.pool-locked { overflow: hidden; }
 .excard__head { padding-bottom: 12px; border-bottom: var(--hairw) solid var(--hair); }
 .exrows li, .exreps li, .exweek__item { border-radius: 8px; }
 .exme { border-bottom-right-radius: 4px; }
-.features { border-width: var(--hairw); }
-.features__icon { box-shadow: inset 0 0 0 var(--hairw) color-mix(in srgb, var(--k, var(--accent)) 22%, transparent); transition: background-color 0.2s; }
-.features li:hover .features__icon { background: color-mix(in srgb, var(--k, var(--accent)) 14%, var(--tint)); }
 .steps li { border-top-width: var(--hairw); }
 
-/* Kit shares one light, from the top left */
-.drift { filter: drop-shadow(5px 9px 5px rgb(8 40 90 / 0.28)); }
-.kitzone > svg { filter: drop-shadow(3px 5px 3px rgb(0 0 0 / 0.22)); }
+/* Kit shares one light, from the top left: on the deck a small soft shadow, in the water a shadow cast
+   onto the floor below */
+.drift { filter: drop-shadow(7px 12px 3px rgb(0 45 100 / 0.18)); }
+.kitzone > svg { filter: drop-shadow(2px 3px 2px rgb(15 30 55 / 0.22)); }
+[data-palette='night'] .drift { filter: drop-shadow(7px 12px 3px rgb(0 0 0 / 0.3)); }
+[data-palette='night'] .kitzone > svg { filter: drop-shadow(2px 3px 2px rgb(0 0 0 / 0.4)); }
 
 /* The board: a frame, four screws, brighter unit labels */
 .board { background-image: radial-gradient(circle at 16px 16px, #3a414c 2.5px, #12161c 3.2px, transparent 3.6px), radial-gradient(circle at calc(100% - 16px) 16px, #3a414c 2.5px, #12161c 3.2px, transparent 3.6px), radial-gradient(circle at 16px calc(100% - 16px), #3a414c 2.5px, #12161c 3.2px, transparent 3.6px), radial-gradient(circle at calc(100% - 16px) calc(100% - 16px), #3a414c 2.5px, #12161c 3.2px, transparent 3.6px), radial-gradient(rgb(255 255 255 / 0.07) 1px, transparent 1.4px); background-size: auto, auto, auto, auto, 6px 6px; box-shadow: 0 0 0 5px #20252d, 0 0 0 6px #3b4350, 0 34px 50px -26px rgb(0 0 0 / 0.75), inset 0 1px 0 rgb(255 255 255 / 0.1); }
@@ -300,8 +298,10 @@ html.pool-locked { overflow: hidden; }
 .poolend { position: absolute; top: 0; bottom: 0; left: 100%; z-index: 1; width: var(--pan-w); background-color: var(--deck); background-image: linear-gradient(var(--deck-grout) 1px, transparent 1px), linear-gradient(90deg, var(--deck-grout) 1px, transparent 1px); background-size: 44px 44px; }
 .poolend::before { content: ''; position: absolute; left: 0; top: 0; bottom: 0; width: 14px; background: repeating-linear-gradient(180deg, var(--gutter) 0 10px, var(--deck-grout) 10px 14px); box-shadow: inset -1px 0 0 var(--deck-grout); }
 .hrope::after { content: ''; position: absolute; left: 100%; top: 5px; width: 220px; height: 2px; background: var(--deck-line); -webkit-mask-image: linear-gradient(90deg, #000 40%, transparent); mask-image: linear-gradient(90deg, #000 40%, transparent); }
-.lblock { position: absolute; left: calc(100% + 6px); top: 50%; z-index: 2; display: grid; place-items: center start; width: 62px; height: 56px; margin-top: -28px; padding-left: 10px; border-radius: 8px 5px 5px 8px; background: linear-gradient(90deg, var(--block-top) 0 62%, var(--block) 62%); box-shadow: 8px 2px 14px -8px rgb(0 0 0 / 0.5), inset -5px 0 0 rgb(0 0 0 / 0.08), inset 0 1px 0 rgb(255 255 255 / 0.25); color: #fff; font-family: var(--font-label); font-size: 1.35rem; font-weight: 700; font-variant-numeric: tabular-nums; }
+.lblock { position: absolute; left: calc(100% + 6px); top: 50%; z-index: 2; display: grid; place-items: center start; width: 62px; height: 56px; margin-top: -28px; padding-left: 10px; border-radius: 8px 5px 5px 8px; background: linear-gradient(90deg, var(--block-top) 0 62%, var(--block) 62%); box-shadow: 2px 3px 3px rgb(15 30 55 / 0.25), inset -4px 0 0 rgb(0 0 0 / 0.06); color: #fff; font-family: var(--font-label); font-size: 1.35rem; font-weight: 700; font-variant-numeric: tabular-nums; }
 .hero .lblock { top: calc(50% + var(--barh, 73px) / 2); }
+.lblock::after { content: ''; position: absolute; z-index: -1; left: 5px; top: 5px; bottom: 5px; width: calc(62% - 10px); border-radius: 4px; background: rgb(255 255 255 / 0.13); }
+.lblock::before { content: ''; position: absolute; left: -4px; top: 16%; bottom: 16%; width: 4px; border-radius: 2px; background: #14213d; }
 
 /* As the pool pans the landing content fades, and comes back once it has returned */
 .lane__inner, .drift, .poolside, .poolfoot { transition: opacity 0.5s ease 0.55s; }
@@ -374,44 +374,20 @@ html.pool-locked { overflow: hidden; }
   .loader i { animation: none; }
 }
 
-/* The side deck's scene, in the part of it on screen once the pool has panned: put out a moment after
-   the pan lands, put away as it pans back. Anchored to the bottom, as tall as the screen below the bar,
-   so it fills the view when signing in from the bottom of the page. */
-.deckscene { position: absolute; left: var(--pan-w); right: var(--pan-w); bottom: 0; z-index: 1; height: min(calc(100% - 14px), calc(100vh - var(--barh, 73px))); pointer-events: none; visibility: hidden; transition: visibility 0s 0.45s; }
-.deckscene--prints { top: 14px; height: auto; }
-.auth-on .deckscene { visibility: visible; transition: none; }
-.deckscene > * { position: absolute; opacity: 0; transition: opacity 0.35s ease, translate 0.8s cubic-bezier(0.2, 0.8, 0.2, 1), rotate 0.8s cubic-bezier(0.2, 0.8, 0.2, 1); }
-.auth-on .deckscene > * { opacity: 1; transition-delay: calc(0.8s + var(--i, 0) * 110ms); }
-.deckscene svg { display: block; overflow: visible; }
-.deckscene .shade { filter: drop-shadow(3px 5px 3px rgb(0 0 0 / 0.22)); }
-.deckscene--prints > svg { inset: 0; width: 100%; height: 100%; opacity: 1; }
-.prints use { opacity: 0; transition: opacity 0.3s ease; }
-.auth-on .prints use { opacity: var(--o); transition: opacity 0.5s ease calc(0.9s + var(--k) * 120ms); }
-@media (prefers-reduced-motion: no-preference) {
-  .poolpage:not(.auth-on) .deckscene:not(.deckscene--prints) > * { translate: 0 -26px; rotate: -7deg; }
-}
-@media (max-width: 760px) {
-  .deckscene { display: none; }
+/* Every target at least 44 px, without moving what's drawn */
+.poolpage .landing__nav > a:not(.button) { display: inline-flex; align-items: center; min-height: 44px; }
+.poolpage .landing__wordmark { display: inline-flex; align-items: center; min-height: 44px; margin: -11px 0; }
+.authlayer .auth__forgot { display: inline-flex; align-items: center; min-height: 44px; margin: -10px 0; }
+.authlayer .link-button { min-height: 44px; }
+.authlayer .auth__reveal { inset: 2px 2px 2px auto; }
+@media (max-width: 640px) {
+  .poolpage .landing__nav > a:not(.button) { display: none; }
 }
 
-/* Pool rules, with a few of our own */
-.rules { width: 236px; overflow: hidden; border-radius: 10px; background: #fff; color: #0b1220; transform: rotate(var(--r, 0deg)); box-shadow: 4px 8px 18px -6px rgb(0 0 0 / 0.35), inset 0 0 0 1px rgb(0 0 0 / 0.06); }
-.rules__head { margin: 0; padding: 11px 16px 9px; background: #d62828; color: #fff; font: 700 1.35rem / 1 var(--font-label); letter-spacing: 0.14em; text-align: center; text-transform: uppercase; }
-.rules__list { display: grid; gap: 9px; margin: 14px 16px 10px; padding: 0; list-style: none; font: 700 1rem / 1.1 var(--font-label); letter-spacing: 0.05em; text-transform: uppercase; }
-.rules__list li { display: flex; align-items: center; gap: 10px; }
-.rules__list li::before { content: ''; flex: none; box-sizing: border-box; width: 18px; height: 18px; border: 2.5px solid #d62828; border-radius: 50%; background: linear-gradient(45deg, transparent calc(50% - 1.3px), #d62828 calc(50% - 1.3px) calc(50% + 1.3px), transparent calc(50% + 1.3px)); }
-.rules__foot { margin: 4px 16px 14px; padding-top: 10px; border-top: 1px dashed #cbd5e1; color: #3d4757; font-size: 0.86rem; font-style: italic; }
-
-/* A pace clock lying on the deck, its hands keeping real time */
-.paceclock { width: 118px; height: 118px; }
-.paceclock svg { width: 100%; height: 100%; filter: drop-shadow(3px 5px 4px rgb(0 0 0 / 0.25)); }
-.paceclock__hand { position: absolute; left: 50%; top: 50%; width: 3px; height: 46px; margin: -40px 0 0 -1.5px; border-radius: 2px; background: #ef4444; transform-origin: 50% 40px; animation: sweep 60s linear infinite; animation-delay: var(--sec, 0s); }
-.paceclock__hand--min { width: 4px; height: 34px; margin: -30px 0 0 -2px; background: #111827; transform-origin: 50% 30px; animation-duration: 3600s; animation-delay: var(--min, 0s); }
-.paceclock__pin { position: absolute; left: 50%; top: 50%; width: 9px; height: 9px; margin: -4.5px 0 0 -4.5px; border-radius: 50%; background: #111827; box-shadow: inset 0 0 0 2px #ef4444; }
-@keyframes sweep { to { transform: rotate(1turn); } }
-@media (prefers-reduced-motion: reduce) {
-  .paceclock__hand { animation: none; }
-}
+/* Wet footprints on the end deck, from the pool to the card, put down just after the pan lands */
+.endprints { position: absolute; inset: 0; z-index: 0; width: 100%; height: 100%; overflow: visible; pointer-events: none; }
+.endprints use { opacity: 0; transition: opacity 0.3s ease; }
+.auth-on .endprints use { opacity: var(--o); transition: opacity 0.5s ease calc(0.95s + var(--k) * 110ms); }
 
 /* Motion, unless the reader has asked for less. Every piece moves only transform and opacity. */
 .exreply { display: grid; margin: 0; }
@@ -422,33 +398,11 @@ html.pool-locked { overflow: hidden; }
   /* The headline, word by word */
   .hero .copy > h1 { animation: none; }
   .hero h1 .w { display: inline-block; animation: word 0.8s cubic-bezier(0.2, 0.7, 0.2, 1) both; animation-delay: calc(var(--d) * 65ms); }
-  /* Lane numbers slide in as each lane arrives */
-  .laneno { transition: transform 0.9s cubic-bezier(0.2, 0.7, 0.2, 1), opacity 0.9s; }
-  .lane:not(.is-seen) .laneno { opacity: 0; transform: translateX(-28px); }
-  /* How it works: the line over each step draws across */
-  .steps li { position: relative; }
-  .steps li::before { content: ''; position: absolute; left: 0; right: 0; top: -1px; height: 2px; background: var(--accent); transform: scaleX(0); transform-origin: left; transition: transform 1s cubic-bezier(0.6, 0, 0.2, 1); }
-  .steps li:nth-child(2)::before { transition-delay: 0.15s; }
-  .steps li:nth-child(3)::before { transition-delay: 0.3s; }
-  .reveal:not(.reveal--waiting) .steps li::before { transform: none; }
-  /* The week's sessions drop into place */
-  .reveal:not(.reveal--waiting) .exweek__item { animation: pop 0.55s cubic-bezier(0.2, 0.9, 0.3, 1.2) both; animation-delay: calc(0.3s + var(--i, 0) * 80ms); }
-  /* Feature icons answer the pointer */
-  .features li:hover .features__icon svg { animation: wiggle 0.5s ease-in-out; }
-  /* The coach: the proposal waits for the reply, then its Accept pulses */
+  /* The coach: the proposal waits for the reply */
   .exproposal { transition: opacity 0.4s, transform 0.4s; }
   .exproposal.is-waiting { opacity: 0; transform: translateY(6px); }
-  .exproposal.is-ready .exproposal__acts span:first-child { animation: nudge 1.2s ease-in-out 0.2s 2; }
-  /* The deck: kit scatters into place as it arrives, digits flick as they change */
-  .kitzone > svg { transition: translate 0.9s cubic-bezier(0.2, 0.8, 0.2, 1), rotate 0.9s cubic-bezier(0.2, 0.8, 0.2, 1), opacity 0.5s; transition-delay: calc(var(--i, 0) * 45ms); }
-  .deck:not(.is-seen) .kitzone > svg { opacity: 0; translate: var(--fx, 0) -40px; rotate: -24deg; }
-  .led__digits svg { animation: flick 0.45s ease-out; }
 }
 @keyframes word { from { opacity: 0; transform: translateY(0.38em) rotate(2deg); } }
-@keyframes pop { from { opacity: 0; transform: translateY(6px) scale(0.94); } }
-@keyframes wiggle { 30% { transform: rotate(-10deg); } 60% { transform: rotate(7deg); } }
-@keyframes nudge { 50% { box-shadow: 0 0 0 6px color-mix(in srgb, var(--accent) 25%, transparent); } }
-@keyframes flick { from { opacity: 0.45; } }
 
 @media (max-width: 900px) {
   .drift { display: none; }
@@ -462,6 +416,7 @@ html.pool-locked { overflow: hidden; }
   .lblock { width: 40px; height: 40px; margin-top: -20px; padding-left: 6px; font-size: 1.05rem; }
   .authlayer { padding: 20px 12px max(28px, env(safe-area-inset-bottom)) 56px; }
   .kitzone--auth { --s: 0.85; }
+  .endprints { display: none; }
 }
 @media (max-width: 700px) {
   .poolpage { --t: 22px; }
@@ -469,8 +424,7 @@ html.pool-locked { overflow: hidden; }
   .poolfoot__cols { grid-template-columns: repeat(2, minmax(0, 1fr)); }
 }
 @media (prefers-reduced-motion: reduce) {
-  .caustics > div, .sync > span, .sync__on b, .drift, .hrope .bead, .led__colon::before, .led__colon::after, .hero .copy > *, .hero .panel, .exreps__time { animation: none; }
+  .caustics > div, .hrope .bead, .hero .copy > *, .hero .panel { animation: none; }
   .reveal { transition: none; }
-  .sync__done { opacity: 1; }
   .world, .authlayer { transition-duration: 0.01s !important; }
 }
