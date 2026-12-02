@@ -10,7 +10,8 @@ export default defineConfig({
       registerType: 'autoUpdate',
       includeAssets: ['favicon.svg', 'favicon.ico', 'apple-touch-icon-180x180.png'],
       // woff2 too, so the display font works offline.
-      workbox: { globPatterns: ['**/*.{js,css,html,ico,png,svg,woff2}'] },
+      // The link-preview image is for sites a link is shared on, not the app, so it isn't kept offline.
+      workbox: { globPatterns: ['**/*.{js,css,html,ico,png,svg,woff2}'], globIgnores: ['og-image.png'] },
       manifest: {
         name: 'Set & Split',
         short_name: 'Set & Split',

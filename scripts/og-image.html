@@ -1,0 +1,52 @@
+<!doctype html>
+<!--
+  The link preview (public/og-image.png, 1200 × 630): what shows when the site's address is shared.
+  Drawn in the landing page's own style, with its fonts. To make it again, from the repo root:
+    "C:\Program Files\Google\Chrome\Application\chrome.exe" --headless --disable-gpu --hide-scrollbars
+      --window-size=1200,630 --screenshot=public/og-image.png scripts/og-image.html
+-->
+<html lang="en-GB">
+<head>
+<meta charset="utf-8">
+<style>
+@font-face { font-family: 'Hanken Grotesk'; font-weight: 100 900; src: url('../public/fonts/hanken-grotesk.woff2') format('woff2'); }
+@font-face { font-family: 'Barlow Condensed'; font-weight: 700; src: url('../public/fonts/barlow-condensed-700.woff2') format('woff2'); }
+html, body { margin: 0; }
+body { width: 1200px; height: 630px; overflow: hidden; position: relative; font-family: 'Hanken Grotesk', sans-serif; color: #0b1220;
+  background-color: #7fc3ec; background-image: linear-gradient(#68b2e0 1px, transparent 1px), linear-gradient(90deg, #68b2e0 1px, transparent 1px); background-size: 28px 28px; }
+.water { position: absolute; inset: 0; background: linear-gradient(180deg, rgb(0 95 175 / .16), rgb(0 55 135 / .42)); }
+.caustics { position: absolute; inset: 0; opacity: .34; background: url('../public/caustics-a.svg') 0 0 / 400px 400px, url('../public/caustics-b.svg') 170px 110px / 480px 480px; }
+.line { position: absolute; left: 60px; right: 84px; top: 520px; height: 28px; background: #0f2747; opacity: .4; }
+.line::before, .line::after { content: ''; position: absolute; top: -42px; width: 28px; height: 112px; background: inherit; }
+.line::before { left: 0; }
+.line::after { right: 0; }
+.rope { position: absolute; left: 0; right: 0; top: 60px; height: 12px; display: flex; justify-content: space-between; padding: 0 2px; }
+.rope::before { content: ''; position: absolute; left: 0; right: 0; top: 5.25px; height: 1.5px; background: rgb(20 33 61 / .4); }
+.rope i { position: relative; width: 12px; height: 12px; border-radius: 50%; background: #1d4fae radial-gradient(circle at 32% 30%, rgb(255 255 255 / .6) 0 16%, transparent 19%); box-shadow: 6px 11px 5px rgb(0 45 100 / .1); }
+.rope i:nth-child(even) { background-color: #fff; }
+.rope i:nth-child(-n+15), .rope i:nth-last-child(-n+15) { background-color: #ef5350; }
+.rope i:nth-child(30), .rope i:nth-child(45) { background-color: #ffc53d; }
+.panel { position: absolute; left: 110px; right: 110px; top: 130px; bottom: 130px; display: grid; align-content: center; justify-items: center; gap: 18px; border-radius: 30px; background: #fbfcfd; text-align: center;
+  box-shadow: 0 0 0 1px rgb(11 18 32 / .12), 0 30px 60px -30px rgb(4 20 50 / .55); }
+.word { display: inline-flex; align-items: center; gap: .16em; font-weight: 700; font-size: 34px; letter-spacing: -.045em; line-height: 1; }
+.amp { display: inline-flex; align-items: center; gap: .04em; transform: translateY(-.16em); }
+.amp i { width: .19em; height: .19em; border-radius: 50%; background: #5f86e8; }
+.amp i:first-child, .amp i:last-child { background: #ef5350; }
+.amp i:nth-child(3) { background: #ffc53d; }
+h1 { margin: 0; font-size: 76px; font-weight: 650; line-height: 1.02; letter-spacing: -.045em; }
+h1 span { color: #1a5cff; }
+p { margin: 0; color: #3d4757; font-size: 24px; }
+</style>
+</head>
+<body>
+<div class="water"></div>
+<div class="caustics"></div>
+<div class="line"></div>
+<div class="rope"><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i></div>
+<div class="panel">
+  <span class="word">set<span class="amp"><i></i><i></i><i></i><i></i><i></i></span>split</span>
+  <h1>Sets in the gym.<br><span>Splits</span> in the pool.</h1>
+  <p>For swimmers who gym and gymmers who swim.</p>
+</div>
+</body>
+</html>
