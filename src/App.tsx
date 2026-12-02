@@ -1,4 +1,5 @@
 import { AppBar, sectionOf } from './components/AppBar'
+import { AnalyticsScreen } from './screens/AnalyticsScreen'
 import { BlockEditor } from './screens/BlockEditor'
 import { useCoachAccess } from './coach/useCoachAccess'
 import { CoachLocked } from './components/CoachLocked'
@@ -76,6 +77,9 @@ export default function App() {
       break
     case 'readiness':
       screen = <ReadinessScreen />
+      break
+    case 'analytics':
+      screen = <AnalyticsScreen key={route.blockId ?? ''} blockId={route.blockId} />
       break
     case 'tests':
       screen = <TestWeekScreen key={route.weekPlanId} weekPlanId={route.weekPlanId} />

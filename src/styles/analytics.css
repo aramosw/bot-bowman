@@ -1,0 +1,342 @@
+/* Analytics (S7): cards of tests, gym, swim, the fatigue timeline and adherence */
+.analytics {
+  --chart-gym: var(--gym);
+  --chart-swim: var(--swim);
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 16px;
+  align-items: start;
+}
+
+/* Cards never grow to fit a wide chart or table: those scroll inside them */
+.analytics .card {
+  min-width: 0;
+}
+
+/* On the night palette the bright gym and swim steps sit too light for marks: a step darker */
+[data-palette='night'] .analytics {
+  --chart-gym: #e9733a;
+  --chart-swim: #6a84f0;
+}
+
+.analytics__col {
+  display: contents;
+}
+
+@media (min-width: 1024px) {
+  .analytics {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+
+  .analytics__col {
+    display: grid;
+    gap: 16px;
+    align-content: start;
+  }
+
+  .analytics__wide {
+    grid-column: 1 / -1;
+  }
+}
+
+.analytics__empty {
+  padding: 8px 4px;
+}
+
+.analytics__blocks {
+  display: grid;
+  max-width: 480px;
+  margin-top: 12px;
+}
+
+.analytics__blocks-select {
+  max-width: 320px;
+  margin-top: 12px;
+}
+
+.analytics__series + .analytics__series {
+  margin-top: 18px;
+  padding-top: 14px;
+  box-shadow: inset 0 1px 0 var(--hair);
+}
+
+.analytics__series-title {
+  margin: 0 0 4px;
+  font-size: 15px;
+  font-weight: 650;
+}
+
+/* Tests: tests down, test weeks across; scrolls sideways when the weeks don't fit */
+.analytics__table-wrap {
+  overflow-x: auto;
+  margin: 4px -4px 0;
+  padding: 0 4px;
+}
+
+.analytics__table {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: 14px;
+}
+
+.analytics__table th,
+.analytics__table td {
+  padding: 8px 10px 8px 0;
+  text-align: left;
+  vertical-align: top;
+  box-shadow: inset 0 -1px 0 var(--hair);
+}
+
+.analytics__table thead th {
+  font-family: var(--font-label);
+  font-size: 12px;
+  font-weight: 700;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  color: var(--ink-2);
+  white-space: nowrap;
+}
+
+.analytics__table thead small {
+  display: block;
+  font-family: var(--font-sans);
+  font-weight: 500;
+  letter-spacing: 0;
+  text-transform: none;
+  color: var(--muted);
+}
+
+.analytics__table tbody th {
+  min-width: 96px;
+  font-weight: 600;
+}
+
+.analytics__table td {
+  min-width: 112px;
+}
+
+.analytics__table td > b,
+.analytics__table td > small,
+.analytics__change {
+  display: block;
+}
+
+.analytics__table td > small {
+  font-size: 12px;
+}
+
+.analytics__change {
+  margin-top: 4px;
+  font-size: 13px;
+  color: var(--ink-2);
+}
+
+.analytics__change .chip {
+  margin-left: 4px;
+  font-size: 11px;
+}
+
+.analytics__derived th,
+.analytics__derived td {
+  color: var(--ink-2);
+}
+
+.analytics__links {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px 16px;
+  margin-top: 10px;
+}
+
+.analytics__fixed {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px 12px;
+  margin: 6px 0 0;
+  font-size: 13px;
+}
+
+.analytics__fixed-set {
+  white-space: nowrap;
+}
+
+/* Adherence: a short track per week */
+.analytics__weeks li {
+  display: grid;
+  grid-template-columns: 64px 1fr auto;
+  align-items: center;
+  gap: 10px;
+  padding: 6px 0;
+  font-size: 14px;
+}
+
+.analytics__week-name {
+  font-weight: 600;
+}
+
+.analytics__track {
+  height: 8px;
+  border-radius: 4px;
+  background: var(--tint);
+  overflow: hidden;
+}
+
+.analytics__track span {
+  display: block;
+  height: 100%;
+  border-radius: 4px;
+  background: var(--ink-2);
+}
+
+.analytics__week-count {
+  white-space: nowrap;
+}
+
+/* Charts */
+.chart {
+  margin: 0;
+}
+
+.chart__caption {
+  min-height: 1.4em;
+  margin-bottom: 2px;
+  font-size: 13px;
+}
+
+.chart__svg {
+  display: block;
+  width: 100%;
+  height: auto;
+  overflow: visible;
+  touch-action: manipulation;
+}
+
+.chart__grid {
+  stroke: var(--hair);
+  stroke-width: 1;
+}
+
+.chart__tick {
+  fill: var(--muted);
+  font-size: 10px;
+  font-variant-numeric: tabular-nums;
+}
+
+.chart__axis {
+  fill: var(--muted);
+  font-size: 10px;
+}
+
+.chart__line {
+  fill: none;
+  stroke-width: 2;
+  stroke-linejoin: round;
+  stroke-linecap: round;
+}
+
+.chart__line--thin {
+  stroke-width: 1.5;
+}
+
+.chart__dot {
+  stroke: var(--card);
+  stroke-width: 2;
+  paint-order: stroke;
+  transition: r 0.15s;
+}
+
+.chart__dot--hollow {
+  fill: var(--card);
+  stroke-width: 2;
+}
+
+.chart__hit {
+  fill: transparent;
+  cursor: pointer;
+}
+
+.chart__legend {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 4px 14px;
+  margin-top: 8px;
+  font-size: 12px;
+}
+
+.chart-key {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+}
+
+.chart-key__mark {
+  display: inline-block;
+  flex: none;
+}
+
+.chart-key__mark--bar {
+  width: 10px;
+  height: 10px;
+  border-radius: 3px;
+}
+
+.chart-key__mark--dot {
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+}
+
+.chart-key__mark--hollow {
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  box-shadow: inset 0 0 0 2px var(--chart-swim);
+}
+
+/* The fatigue timeline: drawn at pixel size; the lanes' names stay put while the days scroll on a phone */
+.timeline__body {
+  display: flex;
+}
+
+.timeline__labels {
+  flex: none;
+}
+
+.timeline__scroll {
+  flex: 1;
+  min-width: 0;
+  overflow-x: auto;
+  overscroll-behavior-x: contain;
+}
+
+.timeline__svg {
+  display: block;
+}
+
+.timeline__band {
+  fill: var(--tint);
+}
+
+.timeline__lane {
+  font-family: var(--font-label);
+  font-weight: 700;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+}
+
+.timeline__check {
+  fill: var(--muted);
+  opacity: 0.55;
+}
+
+.timeline__day {
+  fill: transparent;
+  cursor: pointer;
+}
+
+.timeline__day--on {
+  fill: var(--ink);
+  opacity: 0.06;
+  pointer-events: none;
+}

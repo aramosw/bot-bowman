@@ -16,6 +16,8 @@ export type Route =
   /** A block's editor; `new` creates one. */
   | { name: 'block'; blockId: string }
   | { name: 'tests'; weekPlanId: string }
+  /** Tests, gym, swim and fatigue across a block (S7); the block on show, or the current one. */
+  | { name: 'analytics'; blockId?: string }
   | { name: 'settings' }
   | { name: 'niggles' }
   /** The coach: pending proposals and conversations (S6). */
@@ -58,6 +60,8 @@ export function parseHash(hash: string): Route {
       return second ? { name: 'tests', weekPlanId: second } : { name: 'home' }
     case 'block':
       return second ? { name: 'block', blockId: second } : { name: 'plan' }
+    case 'analytics':
+      return second ? { name: 'analytics', blockId: second } : { name: 'analytics' }
     case 'settings':
       return { name: 'settings' }
     case 'niggles':
@@ -137,6 +141,8 @@ export function href(route: Route): string {
       return `#/tests/${encodeURIComponent(route.weekPlanId)}`
     case 'block':
       return `#/block/${encodeURIComponent(route.blockId)}`
+    case 'analytics':
+      return route.blockId ? `#/analytics/${encodeURIComponent(route.blockId)}` : '#/analytics'
     case 'chat':
       return `#/chat/${encodeURIComponent(route.conversationId)}`
     case 'debrief':

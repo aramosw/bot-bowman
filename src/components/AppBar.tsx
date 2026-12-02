@@ -8,6 +8,7 @@ import { Wordmark } from './Wordmark'
 const LINKS: Array<{ label: string; route: Route; icon: IconName }> = [
   { label: 'Calendar', route: { name: 'home' }, icon: 'calendar' },
   { label: 'Plan', route: { name: 'plan' }, icon: 'list' },
+  { label: 'Analytics', route: { name: 'analytics' }, icon: 'chart' },
   { label: 'Coach', route: { name: 'coach' }, icon: 'chat' },
   { label: 'Settings', route: { name: 'settings' }, icon: 'sliders' },
 ]
@@ -19,7 +20,8 @@ const SECTION: Record<Route['name'], Route['name']> = {
   newLog: 'home',
   session: 'home',
   readiness: 'home',
-  tests: 'home',
+  tests: 'analytics',
+  analytics: 'analytics',
   niggles: 'home',
   plan: 'plan',
   template: 'plan',

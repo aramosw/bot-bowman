@@ -178,6 +178,7 @@ export function sceneOf(route: Route): Scene {
     case 'readiness':
       return 'readiness'
     case 'tests':
+    case 'analytics':
       return 'tests'
     case 'coach':
       return 'coachHome'
