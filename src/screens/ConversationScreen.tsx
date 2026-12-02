@@ -7,10 +7,11 @@ import { ChatComposer } from '../components/ChatComposer'
 import { ChatMessage } from '../components/ChatMessage'
 import { CoachSidebar } from '../components/CoachSidebar'
 import { EditableTitle } from '../components/EditableTitle'
-import { Icon } from '../components/Icon'
+import { KIND_LABEL } from '../components/kinds'
+import { WaterHeader } from '../components/pool/Water'
 import { db } from '../db/db'
 import type { Conversation, Proposal } from '../db/types'
-import { dayLong, formatDayMonth } from '../lib/dates'
+import { dayLong, formatDayMonth, today } from '../lib/dates'
 import { href } from '../routes'
 
 /** A debrief opened from a logged session: creates it on first open (COACH-1). */
@@ -98,23 +99,34 @@ export function ConversationScreen({ conversationId }: { conversationId: string 
     await turn(conversation!, sendMode, edited)
   }
 
+  const started = today(new Date(conversation.createdAt))
+  const eyebrow = session
+    ? [
+        `Debrief · ${KIND_LABEL[session.kind]}`,
+        `${dayLong(session.date)} ${formatDayMonth(session.date)}`,
+        session.sessionRpe !== undefined ? `RPE ${session.sessionRpe}` : undefined,
+      ]
+        .filter(Boolean)
+        .join(' · ')
+    : `${conversation.kind === 'chat' ? 'Chat' : 'Debrief'} · Started ${dayLong(started)} ${formatDayMonth(started)}`
+
   return (
+    <>
+      <WaterHeader
+        className="chat-head"
+        back={{ href: href({ name: 'coach' }), label: 'Coach' }}
+        eyebrow={
+          <>
+            {session && <i className={`float float--${session.kind} float--lit`} aria-hidden="true" />}
+            {eyebrow}
+          </>
+        }
+      >
+        <EditableTitle value={conversation.title ?? (conversation.kind === 'chat' ? 'Chat' : 'Debrief')} onChange={(t) => renameConversation(conversation.id, t)} label="Chat Name" />
+      </WaterHeader>
     <div className="coach-layout coach-layout--chat">
       <CoachSidebar activeId={conversation.id} />
       <section className="chat">
-        <header className="chat__head">
-          <a className="back-link chat__back" href={href({ name: 'coach' })}>
-            <Icon name="chevronLeft" size={18} /> Coach
-          </a>
-          <EditableTitle value={conversation.title ?? (conversation.kind === 'chat' ? 'Chat' : 'Debrief')} onChange={(t) => renameConversation(conversation.id, t)} label="Chat Name" />
-          {session && (
-            <p className="muted chat__meta">
-              {dayLong(session.date)} {formatDayMonth(session.date)} · {session.slot.toUpperCase()}
-              {session.sessionRpe !== undefined ? ` · RPE ${session.sessionRpe}` : ''}
-            </p>
-          )}
-        </header>
-
         <ol className="plain-list chat__messages">
           {messages.length === 0 && !busy && stage === 'chat' && <li className="muted chat__empty">Ask the coach anything about your training.</li>}
           {messages.map((m) => (
@@ -177,5 +189,6 @@ export function ConversationScreen({ conversationId }: { conversationId: string 
         </div>
       </section>
     </div>
+    </>
   )
 }

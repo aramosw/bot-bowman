@@ -77,15 +77,20 @@ function RowMenu({ anchor, onRename, onDelete, onClose }: MenuProps) {
   )
 }
 
-/** The Coach's list of chats and debriefs (as Claude's sidebar), with New Chat, Rename and Delete. */
-export function CoachSidebar({ activeId }: { activeId?: string }) {
-  const conversations = useLiveQuery(() => db.conversations.orderBy('createdAt').reverse().toArray(), [])
-  const ready = useLiveQuery(async () => {
+/** The last few finished sessions without a debrief yet, newest first, with their template's name. */
+export function useReadyToDebrief() {
+  return useLiveQuery(async () => {
     const finished = (await db.sessions.orderBy('date').reverse().limit(10).toArray()).filter((s) => s.finishedAt && s.kind !== 'test')
     const templates = new Map((await db.sessionTemplates.toArray()).map((t) => [t.id, t.name]))
     const debriefed = new Set((await db.conversations.where('sessionId').anyOf(finished.map((s) => s.id)).toArray()).map((c) => c.sessionId))
     return finished.filter((s) => !debriefed.has(s.id)).slice(0, 3).map((s) => ({ ...s, name: s.templateId ? templates.get(s.templateId) : undefined }))
   }, [])
+}
+
+/** The Coach's list of chats and debriefs (as Claude's sidebar), with New Chat, Rename and Delete. */
+export function CoachSidebar({ activeId }: { activeId?: string }) {
+  const conversations = useLiveQuery(() => db.conversations.orderBy('createdAt').reverse().toArray(), [])
+  const ready = useReadyToDebrief()
   const [menu, setMenu] = useState<{ id: string; anchor: DOMRect }>()
   const [renaming, setRenaming] = useState<string>()
 
@@ -104,7 +109,7 @@ export function CoachSidebar({ activeId }: { activeId?: string }) {
       </button>
 
       {!!ready?.length && (
-        <>
+        <div className="chat-side__ready">
           <h2 className="chat-side__heading">Ready to Debrief</h2>
           <ul className="plain-list chat-list">
             {ready.map((s) => (
@@ -116,7 +121,7 @@ export function CoachSidebar({ activeId }: { activeId?: string }) {
               </li>
             ))}
           </ul>
-        </>
+        </div>
       )}
 
       <h2 className="chat-side__heading">Recents</h2>

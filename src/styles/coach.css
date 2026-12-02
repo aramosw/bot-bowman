@@ -22,20 +22,55 @@
     border-right: 1px solid var(--hair);
   }
 
-  .chat__back {
-    display: none;
+}
+
+/* Home on the laptop: the chats down the left, the rest beside them */
+@media (min-width: 900px) {
+  .coach-layout--home .chat-side {
+    grid-row: 1 / span 2;
+  }
+
+  .coach-layout--home .coach-home,
+  .coach-layout--home .coach-links {
+    grid-column: 2;
+  }
+
+  .coach-layout--home {
+    row-gap: 24px;
   }
 }
 
 @media (max-width: 899px) {
-  /* Phone: the home shows the message box first and the chats under it; a chat has the whole screen. */
+  /* Phone: the home shows the message box, then the chats under it, then the links; a chat has the
+     whole screen. */
+  .coach-layout {
+    gap: 20px;
+  }
+
+  .coach-layout--home .coach-home {
+    order: 1;
+  }
+
   .coach-layout--home .chat-side {
     order: 2;
+  }
+
+  .coach-layout--home .coach-links {
+    order: 3;
+  }
+
+  .coach-layout--home .chat-side__new {
+    display: none;
   }
 
   .coach-layout--chat .chat-side {
     display: none;
   }
+}
+
+/* The home shows sessions ready to debrief as cards of their own */
+.coach-layout--home .chat-side__ready {
+  display: none;
 }
 
 .button--small {
@@ -178,27 +213,86 @@
 }
 
 /* Home */
-.coach-home {
+.coach-home,
+.coach-links {
   width: 100%;
   max-width: 720px;
   margin: 0 auto;
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
 }
 
-.coach-home__greeting {
-  margin: 6vh 0 20px;
-  font-family: var(--font-display);
-  font-size: clamp(2.4rem, 6vw, 3.4rem);
-  font-weight: 400;
-  line-height: 1.05;
-  letter-spacing: -0.01em;
-  text-align: center;
+.coach-home .section-title {
+  margin: 8px 0 -2px;
+}
+
+.coach-home__empty {
+  margin: 0;
+  font-size: 14px;
+}
+
+.debrief-card {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+
+.debrief-card__lede {
+  margin: 0;
+  font-size: 14px;
+  line-height: 1.45;
+  color: var(--ink-2);
 }
 
 .coach__proposals {
   display: grid;
+  gap: 12px;
+}
+
+.coach-links__tiles {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
   gap: 10px;
 }
 
+.coach-tile {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  color: var(--ink);
+  text-decoration: none;
+}
+
+.coach-tile b {
+  font-size: 15px;
+  font-weight: 650;
+}
+
+.coach-tile > span:last-child {
+  font-size: 13px;
+  color: var(--muted);
+}
+
+.coach-tile__icon {
+  display: grid;
+  place-items: center;
+  width: 40px;
+  height: 40px;
+  border-radius: 12px;
+  background: var(--tint);
+  color: var(--accent);
+}
+
+.coach-tile__icon--warn {
+  background: var(--warn-bg);
+  color: var(--warn);
+}
+
+.coach__foot {
+  margin: 0;
+  font-size: 13px;
+}
 /* Message box */
 .composer {
   display: grid;
@@ -290,36 +384,36 @@
   flex-direction: column;
   width: 100%;
   max-width: 760px;
-  min-height: calc(100dvh - 120px);
   margin: 0 auto;
 }
 
-.chat__head {
-  display: grid;
-  gap: 2px;
-  margin-bottom: 12px;
-  padding-bottom: 6px;
-  border-bottom: 1px solid var(--hair);
+/* The chat's name on the water, renamed in place */
+.chat-head .title-edit {
+  margin: 4px 0 0;
 }
 
-.chat__head .title-edit {
-  margin: 4px 0;
+.chat-head .title-edit__input {
+  color: var(--ink);
+  font-size: 26px;
+  text-overflow: ellipsis;
+  font-weight: 650;
+  line-height: 1.1;
+  letter-spacing: -0.04em;
 }
 
-.chat__head .title-edit__input {
-  font-size: clamp(1.6rem, 4vw, 2.1rem);
+.chat-head .title-edit__input:hover {
+  border-bottom-color: rgb(11 18 32 / 0.25);
 }
 
-.chat__meta {
-  margin: 0 0 4px;
+.chat-head .title-edit__icon {
+  color: var(--ink-2);
 }
-
 .chat__messages {
   flex: 1;
   display: flex;
   flex-direction: column;
-  gap: 22px;
-  margin: 8px 0 20px;
+  gap: 14px;
+  margin: 0 0 16px;
 }
 
 .chat__empty {
@@ -332,7 +426,7 @@
   bottom: 0;
   z-index: 5;
   padding: 16px 0 calc(14px + env(safe-area-inset-bottom));
-  background: linear-gradient(to bottom, transparent, var(--paper) 18px);
+  background: linear-gradient(to bottom, transparent, var(--deck) 18px);
 }
 
 .chat__start {
@@ -348,15 +442,28 @@
   justify-items: end;
 }
 
+/* Bubbles: yours in the pool's light blue on the right, the coach's on white on the left */
 .msg__bubble {
-  max-width: min(85%, 560px);
+  max-width: min(80%, 560px);
   margin: 0;
-  padding: 10px 16px;
-  border-radius: 18px;
-  background: var(--tint);
+  padding: 11px 14px;
+  border-radius: 16px 16px 4px 16px;
+  background: color-mix(in srgb, var(--accent) 16%, var(--card));
+  box-shadow: 0 10px 20px -16px rgb(26 92 255 / 0.6);
+  font-size: 15px;
   line-height: 1.5;
   white-space: pre-wrap;
   overflow-wrap: anywhere;
+}
+
+.msg--assistant > .md {
+  max-width: min(86%, 620px);
+  padding: 11px 14px;
+  border-radius: 16px 16px 16px 4px;
+  background: var(--card);
+  box-shadow: var(--shadow-card);
+  font-size: 15px;
+  line-height: 1.5;
 }
 
 .msg__proposals {
@@ -548,4 +655,28 @@
 
 .coach-locked .button-row {
   justify-content: center;
+}
+
+/* On the phone the home's chats are a white list, a row each */
+@media (max-width: 899px) {
+  .coach-layout--home .chat-list {
+    padding: 4px 0;
+    border-radius: var(--radius-lg);
+    background: var(--card);
+    box-shadow: var(--shadow-card);
+  }
+
+  .coach-layout--home .chat-list:empty {
+    display: none;
+  }
+
+  .coach-layout--home .chat-list__row {
+    min-height: 56px;
+    padding: 0 8px 0 16px;
+    border-radius: 0;
+  }
+
+  .coach-layout--home .chat-list__row + .chat-list__row {
+    box-shadow: inset 0 1px 0 var(--hair);
+  }
 }

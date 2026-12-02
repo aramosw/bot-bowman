@@ -22,6 +22,27 @@ const STATUS_LABEL: Record<ProposalStatus, string> = {
   stale: 'Out of Date',
 }
 
+const STATUS_CHIP: Record<ProposalStatus, string> = {
+  pending: '',
+  accepted: ' chip--ok',
+  edited: ' chip--ok',
+  rejected: '',
+  stale: ' chip--warn',
+}
+
+/** What the change is to, above it in small capitals. */
+const CHANGE_LABEL: Record<ProposalChange['kind'], string> = {
+  session_gym: 'Gym · This Week',
+  session_swim: 'Swim · This Week',
+  template_gym: 'Gym · Template',
+  template_swim: 'Swim · Template',
+  week: 'Week',
+  layout: 'Week Layout',
+  settings: 'Settings',
+  plan_draft: 'Plan',
+  note: 'Note',
+}
+
 const FIELD_LABEL: Record<string, string> = {
   sets: 'Sets',
   repMin: 'Rep Min',
@@ -73,18 +94,22 @@ export function ProposalCard({ proposal }: { proposal: Proposal }) {
 
   return (
     <article className={`card proposal proposal--${proposal.status}`}>
-      <p className="proposal__diff">
-        <strong>{proposal.diff}</strong>
-        {!pending && <span className={`pill pill--small proposal__status proposal__status--${proposal.status}`}>{STATUS_LABEL[proposal.status]}</span>}
-      </p>
-      <p className="proposal__why">{proposal.rationale}</p>
-      <p className="proposal__meta muted">
-        <span className={`grade grade--${proposal.evidenceGrade}`}>
-          {proposal.evidenceGrade} · {GRADE_LABEL[proposal.evidenceGrade]}
+      <div className="card__head">
+        <span className="proposal__kind">{CHANGE_LABEL[change.kind] ?? 'Change'}</span>
+        <span className="proposal__chips">
+          {!pending && <span className={`chip${STATUS_CHIP[proposal.status]}`}>{STATUS_LABEL[proposal.status]}</span>}
+          <span className="chip" title={GRADE_LABEL[proposal.evidenceGrade]}>
+            [{proposal.evidenceGrade}] {GRADE_LABEL[proposal.evidenceGrade]}
+          </span>
         </span>
-        <span>{proposal.source === 'literature' ? `Literature: ${proposal.evidenceIds?.join(', ')}` : 'Your Data'}</span>
+      </div>
+      <p className="proposal__diff">{proposal.diff}</p>
+      <p className="proposal__why">{proposal.rationale}</p>
+      <p className="proposal__meta">
+        From: {proposal.source === 'literature' ? `literature (${proposal.evidenceIds?.join(', ')})` : 'your data'}
         {proposal.signals?.map((s, i) => (
           <span key={i}>
+            {' · '}
             {SIGNAL_LABEL[s.type as SignalType] ?? s.type}
             {s.value ? ` ${s.value}` : ''}
           </span>
@@ -100,7 +125,7 @@ export function ProposalCard({ proposal }: { proposal: Proposal }) {
       {editing && <EditFields change={editing} onChange={setEditing} />}
       {error && <p className="banner banner--error">{error}</p>}
       {pending && (
-        <div className="button-row">
+        <div className="proposal__actions">
           {editing ? (
             <>
               <button className="button button--primary" disabled={busy} onClick={() => run(() => acceptProposal(proposal.id, editing))}>
