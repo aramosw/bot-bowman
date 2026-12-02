@@ -1,7 +1,8 @@
 import { useLiveQuery } from 'dexie-react-hooks'
-import { useState } from 'react'
+import { useState, type ReactNode } from 'react'
 import { Icon } from '../components/Icon'
 import { StarterCard } from '../components/NoPlan'
+import { WaterHeader } from '../components/pool/Water'
 import { db } from '../db/db'
 import type { AuthState } from '../hooks/useAuth'
 import { href } from '../routes'
@@ -9,91 +10,127 @@ import { useSyncState } from '../sync/useSync'
 
 const STEPS = ['Welcome', 'Your Plan', 'Next Steps'] as const
 
+type Go = (step: number) => void
+
+/** The step on the water: "Step N of 3", its title, and a bead a step on glass. Done steps can be revisited. */
+function StartHeader({ step, reached, title, go }: { step: number; reached: number; title: string; go: Go }) {
+  return (
+    <WaterHeader className="start-head" eyebrow={`Step ${step + 1} of ${STEPS.length}`} title={title}>
+      <div className="water-note">
+        <ol className="start-steps" aria-label="Steps">
+          {STEPS.map((name, i) => {
+            const state = i === step ? 'now' : i <= reached ? 'done' : 'later'
+            return (
+              <li key={name}>
+                <button
+                  type="button"
+                  className={`start-steps__bead start-steps__bead--${state}`}
+                  aria-label={`Step ${i + 1}: ${name}${state === 'done' ? ', done' : ''}`}
+                  aria-current={state === 'now' ? 'step' : undefined}
+                  disabled={state === 'later'}
+                  onClick={() => go(i)}
+                >
+                  {state === 'done' ? <Icon name="check" size={14} /> : i + 1}
+                </button>
+                <span className="start-steps__name">{name}</span>
+              </li>
+            )
+          })}
+        </ol>
+      </div>
+    </WaterHeader>
+  )
+}
+
 /** Getting started after sign-up or Use Without an Account (ONB-1): welcome, a plan, next steps. */
 export function StartScreen({ auth }: { auth: AuthState }) {
   const [step, setStep] = useState(0)
+  const [reached, setReached] = useState(0)
   const signedIn = auth.status === 'signed-in'
+  const go: Go = (to) => {
+    setStep(to)
+    setReached((r) => Math.max(r, to))
+    window.scrollTo(0, 0)
+  }
+  const header = (title: string) => <StartHeader step={step} reached={reached} title={title} go={go} />
 
   return (
     <section className="start">
-      <ol className="start__progress" aria-label="Steps">
-        {STEPS.map((name, i) => (
-          <li
-            key={name}
-            className={`start__dot${i === step ? ' start__dot--on' : ''}${i < step ? ' start__dot--done' : ''}`}
-            aria-current={i === step ? 'step' : undefined}
-          >
-            <span className="start__dot-no num">{i < step ? <Icon name="check" size={14} /> : i + 1}</span>
-            <span className="start__dot-name">{name}</span>
-          </li>
-        ))}
-      </ol>
-
       {step === 0 && (
-        <div className="start__step">
-          <h1 className="start__title display">
-            {signedIn ? 'Welcome to Set & Split.' : 'Welcome. Let’s set you up.'}
-          </h1>
+        <>
+          {header(signedIn ? 'Welcome to Set & Split' : 'Let’s Set You Up')}
           <p className="start__lede">
             {signedIn
               ? 'Your account is ready. Two quick steps: a plan to train from, then what to do first.'
               : 'Your data stays on this device. Create an account later from Settings to back it up and sync it to your other devices.'}
           </p>
-          <ul className="start__points">
+          <ul className="card start__points">
             <li>
-              <strong>Plan</strong> your blocks of weeks and the gym, swim and test sessions in them.
+              <b>Plan</b>
+              <span>Your blocks of weeks and the gym, swim and test sessions in them.</span>
             </li>
             <li>
-              <strong>Log</strong> each session as you finish it, even with no signal.
+              <b>Log</b>
+              <span>Each session as you finish it, even with no signal.</span>
             </li>
             <li>
-              <strong>Review</strong> the fatigue signals and your test results, and adjust.
+              <b>Review</b>
+              <span>The fatigue signals and your test results, and adjust.</span>
             </li>
           </ul>
-          <div className="button-row">
-            <button className="button button--primary button--large" onClick={() => setStep(1)}>
+          <div className="start__foot">
+            <button className="button button--primary button--large" onClick={() => go(1)}>
               Continue
             </button>
           </div>
-        </div>
+        </>
       )}
 
-      {step === 1 && <PlanStep signedIn={signedIn} onDone={() => setStep(2)} />}
+      {step === 1 && <PlanStep signedIn={signedIn} header={header} onDone={() => go(2)} />}
 
       {step === 2 && (
-        <div className="start__step">
-          <h1 className="start__title display">You&apos;re ready.</h1>
-          <p className="start__lede">A few things worth doing first:</p>
-          <ol className="start__next">
+        <>
+          {header('You’re Ready')}
+          <p className="start__lede">A few things worth doing first.</p>
+          <ol className="card start__points start__points--numbered">
             <li>
-              <a href={href({ name: 'plan' })}>Fill in your sessions</a>: add the exercises and swim sets to each
-              session on the Plan tab.
+              <a href={href({ name: 'plan' })}>Fill In Your Sessions</a>
+              <span>Add the exercises and swim sets to each session on the Plan tab.</span>
             </li>
             <li>
-              <a href={href({ name: 'readiness' })}>Check in each morning</a>: sleep, soreness and energy feed the
-              fatigue signals.
+              <a href={href({ name: 'readiness' })}>Check In Each Morning</a>
+              <span>Sleep, soreness and energy feed the fatigue signals.</span>
             </li>
             <li>
-              <strong>Add it to your home screen</strong>: in your phone&apos;s browser, Share → Add to Home Screen, so it
-              opens like an app and works offline.
+              <b>Add It to Your Home Screen</b>
+              <span>In your phone&apos;s browser, Share → Add to Home Screen, so it opens like an app and works offline.</span>
             </li>
             <li>
-              <a href={href({ name: 'guide' })}>Read the guide</a>: what each screen does, and the weekly workflow.
+              <a href={href({ name: 'guide' })}>Read the Guide</a>
+              <span>What each screen does, and the weekly workflow.</span>
             </li>
           </ol>
-          <div className="button-row">
+          <div className="start__foot">
             <a className="button button--primary button--large" href={href({ name: 'home' })}>
               Go to Your Calendar
             </a>
           </div>
-        </div>
+        </>
       )}
     </section>
   )
 }
 
 /** A plan to train from: the one already on the account, or blank / starter (PLAN-9). */
-function PlanStep({ signedIn, onDone }: { signedIn: boolean; onDone: () => void }) {
+function PlanStep({
+  signedIn,
+  header,
+  onDone,
+}: {
+  signedIn: boolean
+  header: (title: string) => ReactNode
+  onDone: () => void
+}) {
   const sync = useSyncState()
   const hasPlan = useLiveQuery(async () => (await db.blocks.count()) > 0 || (await db.sessionTemplates.count()) > 0)
   // A signed-in account may already have a plan from another device: wait for the first sync.
@@ -101,35 +138,35 @@ function PlanStep({ signedIn, onDone }: { signedIn: boolean; onDone: () => void 
 
   if (hasPlan === undefined || waiting) {
     return (
-      <div className="start__step">
-        <h1 className="start__title display">Your plan</h1>
+      <>
+        {header('Your Plan')}
         <p className="start__lede start__waiting" role="status">
           <span className="spinner" aria-hidden="true" /> Checking for a plan on your account…
         </p>
-      </div>
+      </>
     )
   }
 
   if (hasPlan) {
     return (
-      <div className="start__step">
-        <h1 className="start__title display">Your plan is here.</h1>
+      <>
+        {header('Your Plan Is Here')}
         <p className="start__lede">
           {signedIn ? 'It came down from your account.' : 'This device already has a plan.'} You can change it any time on
           the Plan tab.
         </p>
-        <div className="button-row">
+        <div className="start__foot">
           <button className="button button--primary button--large" onClick={onDone}>
             Continue
           </button>
         </div>
-      </div>
+      </>
     )
   }
 
   return (
-    <div className="start__step start__step--wide">
-      <h1 className="start__title display">Choose a starting point</h1>
+    <>
+      {header('Choose a Starting Point')}
       <p className="start__lede">
         A plan is your blocks of weeks and the sessions in them. Build your own, or load the starter plan and change it.
       </p>
@@ -148,6 +185,6 @@ function PlanStep({ signedIn, onDone }: { signedIn: boolean; onDone: () => void 
         </div>
         <StarterCard onLoaded={onDone} />
       </div>
-    </div>
+    </>
   )
 }

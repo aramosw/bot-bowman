@@ -104,82 +104,173 @@
   font-size: 0.85rem;
 }
 
-/* Getting started */
+/* Getting started: the step on the water, the body in cards below */
 .start {
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
   max-width: 640px;
   margin: 0 auto;
-  padding: 8px 0 32px;
+  padding: 0 0 32px;
 }
 
-.start__progress {
+.start:has(.no-plan__choices) {
+  max-width: 860px;
+}
+
+/* A bead a step on a rope: done ones rope blue with a tick, this one yellow, later ones white */
+.start-steps {
+  position: relative;
   display: flex;
-  gap: 6px;
-  margin: 0 0 28px;
+  justify-content: space-between;
+  margin: 0;
   padding: 0;
   list-style: none;
 }
 
-.start__dot {
+.start-steps::before {
+  content: '';
+  position: absolute;
+  left: 15px;
+  right: 15px;
+  top: 14px;
+  height: 2px;
+  background: var(--cable);
+}
+
+.start-steps li {
+  position: relative;
   display: flex;
-  flex: 1;
+  flex-direction: column;
   align-items: center;
-  gap: 8px;
-  padding-top: 10px;
-  border-top: 3px solid var(--hair);
-  color: var(--muted);
-  font-size: 0.8rem;
-  font-weight: 600;
+  gap: 4px;
 }
 
-.start__dot--on,
-.start__dot--done {
-  border-top-color: var(--ink);
-  color: var(--ink);
+.start-steps li:first-child {
+  align-items: flex-start;
 }
 
-.start__dot-no {
-  display: inline-grid;
+.start-steps li:last-child {
+  align-items: flex-end;
+}
+
+.start-steps__bead {
+  display: grid;
   place-items: center;
-  width: 22px;
-  height: 22px;
-  flex: none;
+  width: 30px;
+  height: 30px;
+  padding: 0;
+  border: 0;
   border-radius: 50%;
-  background: var(--tint);
-  font-size: 0.75rem;
+  font-family: var(--font-label);
+  font-size: 15px;
+  font-weight: 700;
+  color: var(--ink);
+  background-color: var(--rope-white);
+  background-image: var(--lit);
+  box-shadow: inset 0 0 0 1px var(--hair), var(--floor);
+  cursor: pointer;
 }
 
-.start__dot--on .start__dot-no,
-.start__dot--done .start__dot-no {
-  background: var(--ink);
-  color: var(--on-ink);
+.start-steps__bead--done {
+  background-color: var(--rope);
+  color: #fff;
+  box-shadow: var(--floor);
 }
 
-.start__step--wide {
-  max-width: none;
+.start-steps__bead--now {
+  background-color: var(--lane-yellow);
+  color: #0b1220;
+  box-shadow: 0 0 0 4px rgb(255 197 61 / 0.35), var(--floor);
+  cursor: default;
 }
 
-.start:has(.start__step--wide) {
-  max-width: 860px;
+.start-steps__bead--later {
+  color: var(--muted);
+  cursor: default;
 }
 
-.start__title {
-  font-size: clamp(2.2rem, 7vw, 3.2rem);
+.start-steps__name {
+  font-family: var(--font-label);
+  font-size: 12px;
+  font-weight: 700;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: var(--ink-2);
 }
 
 .start__lede {
-  margin: 14px 0 0;
+  margin: 4px 4px 0;
   color: var(--ink-2);
-  font-size: 1.05rem;
-  line-height: 1.55;
+  font-size: 15px;
+  line-height: 1.5;
 }
 
-.start__points,
-.start__next {
+.start__points {
+  display: flex;
+  flex-direction: column;
+  margin: 0;
+  padding: 4px 16px;
+  list-style: none;
+  counter-reset: point;
+}
+
+.start__points li {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  padding: 12px 0;
+  line-height: 1.45;
+}
+
+.start__points li + li {
+  box-shadow: inset 0 1px 0 var(--hair);
+}
+
+.start__points b,
+.start__points a {
+  font-size: 16px;
+  font-weight: 650;
+}
+
+.start__points span {
+  font-size: 14px;
+  color: var(--ink-2);
+}
+
+.start__points--numbered li {
+  position: relative;
+  padding-left: 34px;
+  counter-increment: point;
+}
+
+.start__points--numbered li::before {
+  content: counter(point);
+  position: absolute;
+  left: 0;
+  top: 12px;
   display: grid;
-  gap: 12px;
-  margin: 22px 0 8px;
-  padding-left: 1.2em;
-  line-height: 1.5;
+  place-items: center;
+  width: 22px;
+  height: 22px;
+  border-radius: 50%;
+  background: var(--tint);
+  font-family: var(--font-label);
+  font-size: 13px;
+  font-weight: 700;
+  color: var(--ink-2);
+}
+
+.start__foot {
+  display: flex;
+  flex-direction: column;
+  margin-top: 4px;
+}
+
+@media (min-width: 640px) {
+  .start__foot {
+    flex-direction: row;
+  }
 }
 
 .start__waiting {
@@ -201,16 +292,6 @@
 @keyframes spin {
   to {
     transform: rotate(360deg);
-  }
-}
-
-@media (max-width: 480px) {
-  .start__dot-name {
-    display: none;
-  }
-
-  .start__dot--on .start__dot-name {
-    display: inline;
   }
 }
 
