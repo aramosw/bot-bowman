@@ -1,17 +1,22 @@
-/* Design tokens: warm paper and ink, one colour per session kind. Dark mode follows the system. */
+/* Design tokens: the pool and its deck, as on the landing page. Two palettes, set as `data-palette`
+   on <html> by the local clock (lib/palette.ts): Chlorine by day, Night Swim from 17:00 to 05:00. */
 :root {
-  color-scheme: light dark;
+  color-scheme: light;
 
-  /* Warm paper and chalk (direction C, 1 Dec 2026). */
-  --paper: #f6f3ec;
+  /* The deck, and what sits on it */
+  --paper: #e9eef2;
   --card: #ffffff;
-  --ink: #151513;
-  --ink-2: #3f3e39;
-  --muted: #64625b;
-  --hair: #e4dfd4;
-  --tint: #ece7dc;
+  --ink: #0b1220;
+  --ink-2: #3d4757;
+  --muted: #5f6b7d;
+  --hair: #e1e8ef;
+  --tint: #f1f5f8;
+  /* A warm note card: what the coach or last session left you */
+  --note: #fdf6e7;
   /* Text on an ink fill. */
-  --on-ink: #f6f3ec;
+  --on-ink: #ffffff;
+  --accent: #1a5cff;
+  --on-accent: #ffffff;
 
   --swim: #2447d5;
   --gym: #c2410c;
@@ -26,46 +31,101 @@
   --warn-bg: #fbf0dc;
   --bad-bg: #fbe5e3;
 
-  --font-display: 'Instrument Serif', Georgia, 'Times New Roman', serif;
+  /* The water */
+  --tile: #7fc3ec;
+  --grout: #68b2e0;
+  --water-top: rgb(0 95 175 / 0.16);
+  --water-bottom: rgb(0 55 135 / 0.42);
+  --caustic: 0.34;
+  /* Frosted panels on the water, and the cable a rope's beads hang on */
+  --glass: rgb(255 255 255 / 0.55);
+  --cable: rgb(20 33 61 / 0.4);
+
+  /* The rope's colours */
+  --rope: #1d4fae;
+  --rope-white: #ffffff;
+  --lane-red: #ef5350;
+  --lane-yellow: #ffc53d;
+  --lane-navy: #1d3a8a;
+
+  /* The deck's tiles, the gutter at the pool's edge, the tab bar */
+  --deck: #e9eef2;
+  --deck-grout: #dfe6eb;
+  --gutter: #f7f9fb;
+  --bar: #fbfcfd;
+  --stands: #dfe5ea;
+
+  /* One light, from the top left: cards lift off the deck, beads and floating kit cast a floor shadow. */
+  --shadow-card: 0 0 0 0.5px rgb(11 18 32 / 0.13), 0 1px 2px rgb(4 20 50 / 0.06), 0 26px 50px -28px rgb(4 20 50 / 0.55),
+    inset 0 1px 0 rgb(255 255 255 / 0.9);
+  --floor: 3px 5px 3px rgb(0 45 100 / 0.16);
+  --lit: radial-gradient(circle at 32% 30%, rgb(255 255 255 / 0.6) 0 16%, transparent 19%);
+
+  --font-display: 'Hanken Grotesk Variable', system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif;
   --font-sans: 'Hanken Grotesk Variable', system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif;
+  --font-label: 'Barlow Condensed', 'Arial Narrow', system-ui, sans-serif;
   --font-mono: ui-monospace, 'SF Mono', 'Cascadia Mono', Consolas, monospace;
 
   --radius-sm: 10px;
   --radius: 14px;
-  --radius-lg: 22px;
+  --radius-lg: 18px;
   --radius-pill: 999px;
 
   /* Touch targets: 44 px on land, bigger for wet hands at the pool. */
   --tap: 44px;
   --tap-wet: 52px;
 
-  --raise: 0 1px 2px rgb(0 0 0 / 0.07), 0 0 0 1px var(--hair);
+  --raise: 0 1px 2px rgb(4 20 50 / 0.12);
 }
 
-@media (prefers-color-scheme: dark) {
-  :root {
-    --paper: #0b0c0f;
-    --card: #15171c;
-    --ink: #f3f3f0;
-    --ink-2: #c9ccd1;
-    --muted: #9aa0a8;
-    --hair: #272a31;
-    --tint: #1d2026;
-    --on-ink: #0b0c0f;
+/* Night Swim */
+[data-palette='night'] {
+  color-scheme: dark;
 
-    --swim: #8ea4ff;
-    --gym: #ff9157;
-    --test: #b79cff;
-    --deload: #4fd1c1;
-    --mobility: #9aa0a8;
+  --paper: #12171f;
+  --card: #0f141c;
+  --ink: #eef1f6;
+  --ink-2: #b6bfcd;
+  --muted: #8a94a6;
+  --hair: #1d2531;
+  --tint: #18202c;
+  --note: #2a2414;
+  --on-ink: #0b1220;
+  --accent: #4cc9ff;
+  --on-accent: #04121c;
 
-    --ok: #4ade80;
-    --warn: #fbbf24;
-    --bad: #f87171;
-    --ok-bg: #12301d;
-    --warn-bg: #3a2c0c;
-    --bad-bg: #3d1717;
+  --swim: #8ea4ff;
+  --gym: #ff9157;
+  --test: #b79cff;
+  --deload: #4fd1c1;
+  --mobility: #9aa0a8;
 
-    --raise: 0 0 0 1px var(--hair);
-  }
+  --ok: #4ade80;
+  --warn: #fbbf24;
+  --bad: #f87171;
+  --ok-bg: #12301d;
+  --warn-bg: #3a2c0c;
+  --bad-bg: #3d1717;
+
+  --tile: #0e3d66;
+  --grout: #0b3457;
+  --water-top: rgb(2 10 30 / 0.2);
+  --water-bottom: rgb(2 8 24 / 0.6);
+  --caustic: 0.16;
+  --glass: rgb(255 255 255 / 0.1);
+  --cable: rgb(220 230 245 / 0.35);
+
+  --rope: #3f7fd8;
+  --rope-white: #c9d6e6;
+
+  --deck: #12171f;
+  --deck-grout: #18202a;
+  --gutter: #232c38;
+  --bar: #0b0f15;
+  --stands: #1a212b;
+
+  --shadow-card: 0 0 0 0.5px rgb(255 255 255 / 0.1), 0 1px 2px rgb(0 0 0 / 0.3), 0 26px 50px -24px rgb(0 0 0 / 0.8),
+    inset 0 1px 0 rgb(255 255 255 / 0.05);
+  --floor: 3px 5px 3px rgb(0 0 0 / 0.3);
+  --raise: 0 1px 2px rgb(0 0 0 / 0.4);
 }
