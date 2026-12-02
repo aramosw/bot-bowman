@@ -45,6 +45,11 @@ describe('repStats', () => {
     expect(r.best).toBe(7.9)
     expect(r.mean).toBeCloseTo(8)
     expect(r.spread).toBeCloseTo(0.2)
+    expect(r.sd).toBeCloseTo(0.1414, 3)
+  })
+
+  it('has no SD for a single rep', () => {
+    expect(repStats([{ value: 7.9 }])!.sd).toBeUndefined()
   })
 
   it('is undefined with no reps', () => {

@@ -42,12 +42,21 @@ export function breastAerobicIndex(t200?: Timed, best50?: Timed): AerobicIndex |
   return { index: per50S / best50.value, per50S, paceClock: fromPaceClock(t200, best50) }
 }
 
+/** Sample standard deviation (n − 1); undefined for fewer than two values. */
+export function sampleSd(values: number[]): number | undefined {
+  if (values.length < 2) return undefined
+  const mean = values.reduce((a, b) => a + b, 0) / values.length
+  return Math.sqrt(values.reduce((sum, v) => sum + (v - mean) ** 2, 0) / (values.length - 1))
+}
+
 export interface RepStats {
   n: number
   best: number
   mean: number
   /** Slowest − fastest. */
   spread: number
+  /** Sample standard deviation: the athlete's noise for this test (SPEC §8, TEST-4). Needs two reps. */
+  sd?: number
   paceClock: boolean
 }
 
@@ -62,6 +71,7 @@ export function repStats(reps: Timed[]): RepStats | undefined {
     best,
     mean: values.reduce((a, b) => a + b, 0) / values.length,
     spread: Math.max(...values) - best,
+    sd: sampleSd(values),
     paceClock: fromPaceClock(...done),
   }
 }

@@ -19,6 +19,7 @@ function Reps({ label, stats }: { label: string; stats?: RepStats }) {
               <>
                 {' '}
                 · mean {s2(stats.mean)} · spread {stats.spread.toFixed(2)} s
+                {stats.sd !== undefined && <> · noise ±{stats.sd.toFixed(2)} s</>}
               </>
             )}
             <small className="muted">
