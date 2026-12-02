@@ -1,19 +1,53 @@
 import { useLiveQuery } from 'dexie-react-hooks'
-import { useMemo } from 'react'
+import { useMemo, useState } from 'react'
 import { AccountPanel } from '../components/AccountPanel'
 import { CoachSettings } from '../components/CoachSettings'
 import { FatigueAdviceSettings } from '../components/FatigueAdviceSettings'
 import { ThresholdSettings } from '../components/ThresholdSettings'
 import { TextInput } from '../components/inputs'
+import { WaterHeader } from '../components/pool/Water'
 import { db } from '../db/db'
 import { patch } from '../db/repo'
 import type { ExerciseUnit } from '../db/types'
 import type { AuthState } from '../hooks/useAuth'
 import { sortByName } from '../lib/exercises'
+import { heldPalette, holdPalette, type Palette } from '../lib/palette'
 import { UNIT_LABEL } from '../lib/units'
 import { href } from '../routes'
 
 const UNITS = Object.keys(UNIT_LABEL) as ExerciseUnit[]
+
+const PALETTES: Array<{ id: Palette | null; name: string; hint: string }> = [
+  { id: null, name: 'By the Clock', hint: 'Day, then night' },
+  { id: 'chlorine', name: 'Chlorine', hint: 'Always day' },
+  { id: 'night', name: 'Night Swim', hint: 'Always night' },
+]
+
+/** The pool's light: by the clock (Night Swim from 17:00 to 05:00), or always one. Kept on this device. */
+function PoolLight() {
+  const [palette, setPalette] = useState(heldPalette)
+  return (
+    <div className="card swatches" role="radiogroup" aria-label="Pool light">
+      {PALETTES.map((p) => (
+        <button
+          key={p.name}
+          type="button"
+          role="radio"
+          aria-checked={palette === p.id}
+          className={`swatch${palette === p.id ? ' swatch--on' : ''}`}
+          onClick={() => {
+            holdPalette(p.id, { remember: true })
+            setPalette(p.id)
+          }}
+        >
+          <i className={`swatch__tile swatch__tile--${p.id ?? 'clock'}`} aria-hidden="true" />
+          <b>{p.name}</b>
+          <span>{p.hint}</span>
+        </button>
+      ))}
+    </div>
+  )
+}
 
 /** S9 (part): account and sync, fatigue thresholds, and the exercise catalogue. Exercises are created from the template editor, logger or import. */
 export function SettingsScreen({ auth }: { auth: AuthState }) {
@@ -26,15 +60,22 @@ export function SettingsScreen({ auth }: { auth: AuthState }) {
   const sorted = order.flatMap((id) => byId.get(id) ?? [])
 
   return (
+    <>
+      <WaterHeader
+        title="Settings"
+        lede={
+          <>
+            New here, or not sure what a screen does? <a href={href({ name: 'guide' })}>Read the guide</a>.
+          </>
+        }
+      />
     <section className="settings">
-      <h1 className="screen-title">Settings</h1>
-      <p className="muted">
-        New here, or not sure what a screen does? <a href={href({ name: 'guide' })}>Read the guide</a>.
-      </p>
       <h2 className="section-title">Account and Sync</h2>
       <div className="card">
         <AccountPanel auth={auth} />
       </div>
+      <h2 className="section-title">Pool Light</h2>
+      <PoolLight />
       <h2 className="section-title">Coach</h2>
       <CoachSettings auth={auth} />
       <h2 className="section-title">Fatigue Thresholds</h2>
@@ -87,5 +128,6 @@ export function SettingsScreen({ auth }: { auth: AuthState }) {
         </ul>
       )}
     </section>
+    </>
   )
 }
