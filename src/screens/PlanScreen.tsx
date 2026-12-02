@@ -1,19 +1,23 @@
 import { useLiveQuery } from 'dexie-react-hooks'
+import { useState } from 'react'
 import { db } from '../db/db'
 import { addTemplate, sortTemplates } from '../db/templates'
 import type { SessionKind, SessionTemplate } from '../db/types'
-import { Icon, type IconName } from '../components/Icon'
+import { Icon } from '../components/Icon'
+import { WaterHeader } from '../components/pool/Water'
 import { StarterCard } from '../components/NoPlan'
 import { sortBlocks, weeksOf } from '../lib/blocks'
+import { weekEnd } from '../lib/calendar'
+import { appToday } from '../lib/clock'
 import { formatRange } from '../lib/dates'
 import { totalDistance } from '../lib/swimPlan'
 import { batteryLine, testsOf } from '../lib/testBattery'
 import { href, navigate } from '../routes'
 
-const SECTIONS: Array<{ kind: SessionKind; title: string; add: string; icon: IconName }> = [
-  { kind: 'gym', title: 'Gym', add: 'Add Gym Session', icon: 'dumbbell' },
-  { kind: 'swim', title: 'Swim', add: 'Add Swim Session', icon: 'waves' },
-  { kind: 'test', title: 'Tests', add: 'Add Test Session', icon: 'stopwatch' },
+const SECTIONS: Array<{ kind: SessionKind; title: string; add: string }> = [
+  { kind: 'gym', title: 'Gym', add: 'Add Gym' },
+  { kind: 'swim', title: 'Swim', add: 'Add Swim' },
+  { kind: 'test', title: 'Tests', add: 'Add Test' },
 ]
 
 /** The user's blocks (PLAN-4) and session templates by kind (PLAN-7); each opens in its editor. */
@@ -25,8 +29,20 @@ export function PlanScreen() {
   const tests = useLiveQuery(() => db.templateTests.toArray(), [])
   const blocks = useLiveQuery(() => db.blocks.toArray(), [])
   const weeks = useLiveQuery(() => db.weekPlans.toArray(), [])
-  if (!templates || !items || !exercises || !swimSets || !tests || !blocks || !weeks) return <p className="muted">Loading…</p>
+  const [showArchived, setShowArchived] = useState(false)
+  const ready = templates && items && exercises && swimSets && tests && blocks && weeks
 
+  const header = <WaterHeader title="Plan" lede="Your blocks and sessions. Open one to change it." />
+  if (!ready) {
+    return (
+      <>
+        {header}
+        <p className="muted">Loading…</p>
+      </>
+    )
+  }
+
+  const today = appToday()
   const names = Object.fromEntries(exercises.map((e) => [e.id, e.name]))
   const sorted = sortTemplates(templates)
   const archived = sorted.filter((t) => t.archived)
@@ -48,15 +64,12 @@ export function PlanScreen() {
     navigate({ name: 'template', templateId })
   }
 
-  const card = (t: SessionTemplate, icon: IconName) => (
+  const row = (t: SessionTemplate) => (
     <li key={t.id}>
-      <a className="card plan-card" href={href({ name: 'template', templateId: t.id })}>
-        <span className={`kind-tile kind-tile--${t.kind}`}>
-          <Icon name={icon} />
-        </span>
-        <span className="plan-card__text">
-          <strong className="display">{t.name}</strong>
-          <span className="muted">{summary(t)}</span>
+      <a className="plan-row" href={href({ name: 'template', templateId: t.id })}>
+        <span className="plan-row__text">
+          <b>{t.name}</b>
+          <span>{summary(t)}</span>
         </span>
         <Icon name="chevronRight" size={18} />
       </a>
@@ -64,65 +77,100 @@ export function PlanScreen() {
   )
 
   return (
-    <section className="plan">
-      <h1 className="screen-title">Plan</h1>
-      <p className="muted">Your blocks and sessions. Open one to change it.</p>
-      {blocks.length === 0 && templates.length === 0 && (
-        <div className="plan__starter">
-          <StarterCard />
-        </div>
-      )}
-      <section aria-label="Blocks">
-        <h2 className="section-title">Blocks</h2>
-        {blocks.length === 0 && <p className="muted">No blocks yet. A block is a run of weeks with their sessions.</p>}
-        <ul className="plain-list plan__list">
-          {sortBlocks(blocks).map((b) => {
-            const list = weeksOf(weeks, b.id)
-            const special = list.filter((w) => w.type !== 'normal').map((w) => `${w.type === 'test' ? 'Test' : 'Deload'} Week ${w.weekNo}`)
-            return (
-              <li key={b.id}>
-                <a className="card plan-card" href={href({ name: 'block', blockId: b.id })}>
-                  <span className="kind-tile kind-tile--block">
-                    <Icon name="calendar" />
-                  </span>
-                  <span className="plan-card__text">
-                    <strong className="display">{b.name}</strong>
-                    <span className="muted">
-                      {formatRange(b.startDate, b.endDate)} · {list.length} week{list.length === 1 ? '' : 's'}
-                      {special.length ? ` · ${special.join(', ')}` : ''}
-                    </span>
-                  </span>
-                  <Icon name="chevronRight" size={18} />
-                </a>
-              </li>
-            )
-          })}
-        </ul>
-        <button className="button plan__add" onClick={() => navigate({ name: 'block', blockId: 'new' })}>
-          <Icon name="plus" size={16} />
-          Add Block
-        </button>
-      </section>
-      {SECTIONS.map(({ kind, title, add: addLabel, icon }) => (
-        <section key={kind} aria-label={title}>
-          <h2 className="section-title">{title}</h2>
-          <ul className="plain-list plan__list">
-            {sorted.filter((t) => t.kind === kind && !t.archived).map((t) => card(t, icon))}
+    <>
+      {header}
+      <section className="plan">
+        {blocks.length === 0 && templates.length === 0 && (
+          <div className="plan__starter">
+            <StarterCard />
+          </div>
+        )}
+        <section className="plan__section" aria-label="Blocks">
+          <h2 className="section-title">Blocks</h2>
+          {blocks.length === 0 && <p className="muted plan__empty">No blocks yet. A block is a run of weeks with their sessions.</p>}
+          <ul className="plain-list plan__blocks">
+            {sortBlocks(blocks).map((b) => {
+              const list = weeksOf(weeks, b.id)
+              const now = list.find((w) => w.startDate <= today && weekEnd(w) >= today)
+              const special = list.filter((w) => w.type !== 'normal').map((w) => `${w.type === 'test' ? 'test' : 'deload'} in week ${w.weekNo}`)
+              return (
+                <li key={b.id}>
+                  <a className="card plan-block" href={href({ name: 'block', blockId: b.id })}>
+                    <div className="card__head">
+                      <span className="kind">
+                        {formatRange(b.startDate, b.endDate)} · {list.length} week{list.length === 1 ? '' : 's'}
+                      </span>
+                      {now ? (
+                        <span className="chip chip--warn">Week {now.weekNo} Now</span>
+                      ) : b.endDate < today ? (
+                        <span className="chip">Done</span>
+                      ) : null}
+                    </div>
+                    <h3 className="card__title">{b.name}</h3>
+                    {list.length > 0 && (
+                      <span className="block-rope plan-block__rope" aria-hidden="true">
+                        {list.map((w) => (
+                          <span key={w.id} className="block-rope__week">
+                            <i
+                              className={[
+                                'block-rope__bead',
+                                `block-rope__bead--${w.type}`,
+                                w === now && 'is-shown',
+                                weekEnd(w) < today && 'is-past',
+                              ]
+                                .filter(Boolean)
+                                .join(' ')}
+                            >
+                              {w === now ? w.weekNo : w.type === 'test' ? 'T' : w.type === 'deload' ? 'D' : ''}
+                            </i>
+                          </span>
+                        ))}
+                      </span>
+                    )}
+                    {special.length > 0 && <p className="plan-block__line">{special.join(' · ')}</p>}
+                  </a>
+                </li>
+              )
+            })}
           </ul>
-          <button className="button plan__add" onClick={() => add(kind)}>
-            <Icon name="plus" size={16} />
-            {addLabel}
+          <button className="button plan__add" onClick={() => navigate({ name: 'block', blockId: 'new' })}>
+            New Block
           </button>
         </section>
-      ))}
-      {archived.length > 0 && (
-        <section aria-label="Archived">
-          <h2 className="section-title">Archived</h2>
-          <ul className="plain-list plan__list plan__list--archived">
-            {archived.map((t) => card(t, SECTIONS.find((s) => s.kind === t.kind)?.icon ?? 'pulse'))}
-          </ul>
+
+        <section className="plan__section" aria-label="Sessions">
+          <h2 className="section-title">Sessions</h2>
+          <div className="plan__groups">
+            {SECTIONS.map(({ kind, title, add: addLabel }) => {
+              const list = sorted.filter((t) => t.kind === kind && !t.archived)
+              return (
+                <section key={kind} className="plan-group" aria-label={title}>
+                  <div className="plan-group__head">
+                    <span className="kind">
+                      <i className={`kind__dot kind__dot--${kind}`} aria-hidden="true" />
+                      {title}
+                    </span>
+                    <button className="small-button" onClick={() => add(kind)}>
+                      <Icon name="plus" size={14} />
+                      {addLabel}
+                    </button>
+                  </div>
+                  {list.length > 0 && <ul className="plain-list plan-list">{list.map(row)}</ul>}
+                </section>
+              )
+            })}
+          </div>
+          {archived.length > 0 && (
+            <>
+              <button className="plan__archived-toggle" aria-expanded={showArchived} onClick={() => setShowArchived(!showArchived)}>
+                Archived · {archived.length} session{archived.length === 1 ? '' : 's'}
+                <Icon name="chevronDown" size={16} />
+              </button>
+              {showArchived && <ul className="plain-list plan-list plan-list--archived">{archived.map(row)}</ul>}
+            </>
+          )}
         </section>
-      )}
-    </section>
+      </section>
+    </>
   )
 }

@@ -164,56 +164,170 @@
   gap: 6px;
 }
 
-/* Plan: centred, like the editors it opens */
+/* Plan: the blocks as cards with a bead a week, then the sessions as white lists by kind */
 .plan {
   max-width: 1100px;
   margin: 0 auto;
-}
-
-.plan__list {
-  margin: 0;
-}
-
-@media (min-width: 900px) {
-  .plan__list {
-    grid-template-columns: repeat(2, minmax(0, 1fr));
-  }
-}
-
-.plan__add {
-  margin-top: 12px;
-}
-
-.plan__list--archived .plan-card {
-  opacity: 0.7;
-}
-
-.plan-card {
   display: flex;
-  align-items: center;
+  flex-direction: column;
   gap: 14px;
-  color: inherit;
+}
+
+.plan__section {
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+}
+
+.plan .section-title {
+  margin: 8px 0 -2px;
+}
+
+.plan__empty {
+  margin: 0;
+  font-size: 14px;
+}
+
+.plan__blocks {
+  display: grid;
+  gap: 12px;
+}
+
+.plan-block {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  color: var(--ink);
   text-decoration: none;
 }
 
-.plan-card:hover {
-  border-color: color-mix(in srgb, var(--ink) 25%, var(--hair));
+.plan-block .card__title {
+  font-size: 19px;
 }
 
-.plan-card__text {
+.plan-block__rope .block-rope__week {
+  min-width: 20px;
+  min-height: 24px;
+}
+
+.plan-block__line {
+  margin: 0;
+  font-size: 13px;
+  color: var(--muted);
+}
+
+.plan__add {
+  width: 100%;
+}
+
+.plan__groups {
+  display: grid;
+  gap: 16px;
+}
+
+.plan-group {
+  min-width: 0;
   display: flex;
   flex-direction: column;
-  gap: 2px;
+  gap: 8px;
+}
+
+.plan-group__head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  padding: 0 4px;
+}
+
+/* A white list, a row a session */
+.plan-list {
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  padding: 4px 0;
+  border-radius: var(--radius-lg);
+  background: var(--card);
+  box-shadow: var(--shadow-card);
+}
+
+.plan-list > li + li {
+  box-shadow: inset 0 1px 0 var(--hair);
+}
+
+.plan-row {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  min-height: 60px;
+  padding: 8px 16px;
+  color: var(--ink);
+  text-decoration: none;
+}
+
+.plan-row:hover {
+  background: var(--tint);
+}
+
+.plan-row__text {
   flex: 1;
   min-width: 0;
+  display: flex;
+  flex-direction: column;
 }
 
-.plan-card__text .display {
-  font-size: 1.6rem;
+.plan-row__text b {
+  font-size: 16px;
+  font-weight: 650;
 }
 
-.plan-card__text .muted {
+.plan-row__text span {
+  overflow: hidden;
+  font-size: 13px;
+  color: var(--muted);
+  white-space: nowrap;
+  text-overflow: ellipsis;
+}
+
+.plan-row svg {
+  flex: none;
+  color: var(--muted);
+}
+
+.plan-list--archived {
+  opacity: 0.75;
+}
+
+.plan__archived-toggle {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  min-height: 44px;
+  border: 0;
+  background: transparent;
+  color: var(--ink-2);
+  font: inherit;
   font-size: 14px;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.plan__archived-toggle[aria-expanded='true'] svg {
+  transform: rotate(180deg);
+}
+
+@media (min-width: 900px) {
+  .plan__blocks,
+  .plan__groups {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    align-items: start;
+  }
+
+  .plan__add {
+    width: auto;
+    align-self: flex-start;
+  }
 }
 
 /* Readiness: four taps, a bead each, then what they mean for today */
