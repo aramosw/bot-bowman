@@ -3,7 +3,7 @@ import { useState } from 'react'
 import { SOURCE_OPTIONS } from '../db/swimLogging'
 import { saveTestArrayValue, saveTestResult, type TestArrayField } from '../db/testing'
 import type { PlannedSession, TestResult } from '../db/types'
-import { jumpHeightCm, jumpPrecisionCm } from '../lib/jump'
+import { defaultFps, jumpHeightCm, jumpPrecisionCm, rememberFps } from '../lib/jump'
 import { formatSwimTime } from '../lib/swimTime'
 import type { TestDef } from '../lib/testBattery'
 import { useMediaQuery } from '../hooks/useMediaQuery'
@@ -11,9 +11,6 @@ import { lapTimes } from '../lib/testMetrics'
 import { Icon } from './Icon'
 import { NumberInput, TextInput, TimeInput } from './inputs'
 import { StatusMark } from './StatusMark'
-
-const FPS_KEY = 'set-split.jumpFps'
-const defaultFps = () => Number(localStorage.getItem(FPS_KEY)) || 240
 
 interface CardProps {
   planned: PlannedSession
@@ -221,7 +218,7 @@ function JumpTestCard({ planned, def, results, startOpen }: CardProps) {
                   value={fps}
                   onChange={(next) => {
                     if (!next) return
-                    localStorage.setItem(FPS_KEY, String(next))
+                    rememberFps(next)
                     void fromFrames(result?.frames, next)
                   }}
                 />

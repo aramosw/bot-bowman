@@ -1,17 +1,11 @@
 import { useState, type CSSProperties } from 'react'
 import type { ExerciseUnit, SetLog } from '../db/types'
-import { jumpHeightCm, jumpPrecisionCm } from '../lib/jump'
+import { defaultFps, jumpHeightCm, jumpPrecisionCm, rememberFps } from '../lib/jump'
 import { Icon } from './Icon'
 import { NumberInput, TextInput } from './inputs'
 
 /** Number of inputs per unit, for the row grid. */
 const FIELDS: Record<ExerciseUnit, number> = { kg: 3, bw: 3, s: 2, cm: 2 }
-
-const FPS_KEY = 'set-split.jumpFps'
-
-function defaultFps(): number {
-  return Number(localStorage.getItem(FPS_KEY)) || 240
-}
 
 /** Flight-time entry (GYM-6): frames counted in slow motion at `fps` → height in cm. */
 function fromFrames(frames: number | undefined, fps: number): Partial<SetLog> {
@@ -95,7 +89,7 @@ export function SetRow({ unit, setNo, set, state = 'next', previous, onChange }:
               value={fps}
               onChange={(next) => {
                 if (!next) return
-                localStorage.setItem(FPS_KEY, String(next))
+                rememberFps(next)
                 onChange(fromFrames(set?.frames, next))
               }}
             />
