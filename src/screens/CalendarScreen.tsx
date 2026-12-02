@@ -86,6 +86,17 @@ export function CalendarScreen({ view = 'week', date }: Props) {
     </>
   )
 
+  // What a day's cards need from the plan, shared by the Day view and the Week view's Today.
+  const plan = {
+    sessions: d.sessions,
+    templates: d.templates,
+    templateExercises: d.templateExercises,
+    templateSwimSets: d.templateSwimSets,
+    templateTests: d.templateTests,
+    exercises: d.exercises,
+    logged: d.logged,
+  }
+
   const unplanned = (
     <div className="button-row">
       <a className="button" href={href({ name: 'newLog' })}>
@@ -116,13 +127,7 @@ export function CalendarScreen({ view = 'week', date }: Props) {
                 date={anchor}
                 title="The Day"
                 lane
-                sessions={d.sessions}
-                templates={d.templates}
-                templateExercises={d.templateExercises}
-                templateSwimSets={d.templateSwimSets}
-                templateTests={d.templateTests}
-                exercises={d.exercises}
-                logged={d.logged}
+                {...plan}
               />
               {unplanned}
             </div>
@@ -175,13 +180,7 @@ export function CalendarScreen({ view = 'week', date }: Props) {
                 <DaySessions
                   date={d.today}
                   title={`Today · ${dayShort(d.today)} ${formatDayMonth(d.today)}`}
-                  sessions={d.sessions}
-                  templates={d.templates}
-                  templateExercises={d.templateExercises}
-                  templateSwimSets={d.templateSwimSets}
-                  templateTests={d.templateTests}
-                  exercises={d.exercises}
-                  logged={d.logged}
+                  {...plan}
                 />
               )}
               <WeekView
