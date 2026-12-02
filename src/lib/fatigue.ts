@@ -85,7 +85,7 @@ export interface DayFatigue {
 
 /** §7.2 rule text for each level. Suggestions only. */
 export const LEVEL_RULE: Record<FatigueLevel, (types: number) => string> = {
-  green: (n) => (n === 0 ? 'No signals' : 'One signal: note only, no change.'),
+  green: (n) => (n === 0 ? 'No Signals' : 'One signal: note only, no change.'),
   amber: () =>
     'Two or more signals today: cut volume ≈⅓ today and keep intensity; speed work short and maximal, or postponed. Suggested, not applied.',
   red: () => 'Signals on most of the last week: consider bringing the deload forward. Suggested, not applied.',

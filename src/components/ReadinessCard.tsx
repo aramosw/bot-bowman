@@ -155,7 +155,7 @@ export function ReadinessCard({ date, today, fatigue }: Props) {
             </p>
           )}
           {fatigue.signals.length === 0 ? (
-            <p className="muted">No fatigue signals.</p>
+            <p className="muted">No Fatigue Signals</p>
           ) : (
             <ul className="lines fatigue__signals">
               {fatigue.signals.map((s, i) => (

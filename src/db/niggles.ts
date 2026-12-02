@@ -9,9 +9,9 @@ export const NIGGLE_AREAS = ['Knee', 'Shoulder', 'Lower Back', 'Hip', 'Ankle'] a
 
 /** [J] labels for the 1–3 scale. */
 export const SEVERITY_LABEL: Record<NiggleSeverity, string> = {
-  1: 'Mild: noticed, training as planned',
-  2: 'Moderate: changes how I train',
-  3: 'Severe: stops training',
+  1: 'Mild: Noticed, training as planned',
+  2: 'Moderate: Changes how I train',
+  3: 'Severe: Stops training',
 }
 
 export async function flagNiggle(n: Omit<Niggle, 'id' | 'updatedAt'>): Promise<string> {

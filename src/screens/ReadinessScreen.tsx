@@ -35,7 +35,7 @@ export function ReadinessScreen() {
             <ReadinessScores date={date} check={check} />
             <label className="field readiness__note">
               <span>
-                Note <span className="muted">(optional)</span>
+                Note <span className="muted">Optional</span>
               </span>
               <TextInput label="Readiness note" value={check?.note} onChange={(note) => saveReadiness(date, { note })} />
             </label>

@@ -48,7 +48,7 @@ export function FatiguePanel({ view }: { view: FatigueView }) {
           </ul>
         </>
       )}
-      {!today && week.length === 0 && <p className="muted fatigue__rule">No signals this week</p>}
+      {!today && week.length === 0 && <p className="muted fatigue__rule">No Signals This Week</p>}
 
       {(view.noJumps || view.noMainLifts) && (
         <p className="muted fatigue__hint">
