@@ -247,8 +247,6 @@ export function buildContext(input: ContextInput) {
   }
 }
 
-export type CoachContext = ReturnType<typeof buildContext>
-
 /** The packet as JSON with sorted keys and undefined values left out. */
 export function contextJson(input: ContextInput): string {
   return stableJson(buildContext(input))

@@ -55,8 +55,3 @@ export async function askCoach(mode: CoachMode, context: string, messages: Coach
   if (!data?.output || typeof data.output.reply !== 'string') throw new CoachError('The coach’s reply could not be read.')
   return data
 }
-
-/** The coach's reply as text for the conversation history sent back on the next call. */
-export function replyText(output: CoachOutput): string {
-  return JSON.stringify(output)
-}

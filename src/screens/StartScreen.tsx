@@ -3,7 +3,7 @@ import { useState, type ReactNode } from 'react'
 import { Icon } from '../components/Icon'
 import { StarterCard } from '../components/NoPlan'
 import { WaterHeader } from '../components/pool/Water'
-import { db } from '../db/db'
+import { hasNoPlan } from '../db/starter'
 import type { AuthState } from '../hooks/useAuth'
 import { href } from '../routes'
 import { useSyncState } from '../sync/useSync'
@@ -132,7 +132,7 @@ function PlanStep({
   onDone: () => void
 }) {
   const sync = useSyncState()
-  const hasPlan = useLiveQuery(async () => (await db.blocks.count()) > 0 || (await db.sessionTemplates.count()) > 0)
+  const hasPlan = useLiveQuery(async () => !(await hasNoPlan()))
   // A signed-in account may already have a plan from another device: wait for the first sync.
   const waiting = signedIn && !sync.lastSyncedAt && (sync.phase === 'syncing' || sync.phase === 'off')
 

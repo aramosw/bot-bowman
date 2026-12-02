@@ -12,17 +12,13 @@ const PATHS = {
   plus: <path d="M12 5v14M5 12h14" />,
   x: <path d="M6 6l12 12M18 6L6 18" />,
   pencil: <path d="M4 20h4L19 9l-4-4L4 16v4zM13.5 6.5l4 4" />,
-  repeat: <path d="M17 2l4 4-4 4M3 11V9a3 3 0 0 1 3-3h15M7 22l-4-4 4-4M21 13v2a3 3 0 0 1-3 3H3" />,
   alert: <path d="M12 4l9 16H3l9-16zM12 10v4M12 17.5v.01" />,
-  dumbbell: <path d="M6.5 6.5v11M3.5 9v6M17.5 6.5v11M20.5 9v6M6.5 12h11" />,
-  waves: <path d="M2 9q2.5-2.5 5 0t5 0 5 0 5 0M2 15q2.5-2.5 5 0t5 0 5 0 5 0" />,
   stopwatch: (
     <>
       <circle cx="12" cy="13" r="8" />
       <path d="M12 9v4l2.5 2.5M10 2h4M12 2v3" />
     </>
   ),
-  pulse: <path d="M3 12h4l2-5 4 10 2-5h6" />,
   calendar: (
     <>
       <rect x="3" y="4.5" width="18" height="16.5" rx="3" />
@@ -53,12 +49,6 @@ const PATHS = {
   stop: <rect x="6.5" y="6.5" width="11" height="11" rx="2" />,
   more: <path d="M5 12h.01M12 12h.01M19 12h.01" />,
   trash: <path d="M4 7h16M9.5 7V4.5h5V7M6.5 7l1 13h9l1-13M10 11v5M14 11v5" />,
-  sidebar: (
-    <>
-      <rect x="3" y="4" width="18" height="16" rx="3" />
-      <path d="M9 4v16" />
-    </>
-  ),
 } satisfies Record<string, ReactNode>
 
 export type IconName = keyof typeof PATHS

@@ -1,5 +1,5 @@
 // Pure helpers for blocks the user defines (PLAN-4–6): weeks, layouts, and which sessions may be replaced.
-import type { Block, LayoutEntry, LoggedState, PlannedSession, Slot, SlotTimes, WeekLayouts, WeekPlan, WeekType } from '../db/types'
+import type { Block, LayoutEntry, PlannedSession, Slot, SlotTimes, WeekLayouts, WeekPlan, WeekType } from '../db/types'
 import { addDays, mondayOf, type IsoDate } from './dates'
 
 export const WEEK_TYPES: WeekType[] = ['normal', 'deload', 'test']
@@ -44,11 +44,6 @@ export function isTouched(planned: PlannedSession, logged: Set<string>): boolean
     Object.keys(planned.overrides ?? {}).length > 0 ||
     Object.keys(planned.swimOverrides ?? {}).length > 0
   )
-}
-
-/** Planned session ids with a logged session or a test session. */
-export function loggedPlannedIds(sessions: Array<{ plannedSessionId?: string } & LoggedState>): Set<string> {
-  return new Set(sessions.flatMap((s) => (s.plannedSessionId ? [s.plannedSessionId] : [])))
 }
 
 /** Whether a block from `start` to `end` would overlap another block (ignoring `exceptId`). */
