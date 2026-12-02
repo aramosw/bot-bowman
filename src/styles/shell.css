@@ -132,7 +132,7 @@
   text-decoration: none;
 }
 
-.sync-link:has(.sync-dot--idle) {
+.sync-link:not(:has(.sync-dot)) {
   color: var(--ok);
 }
 

@@ -1,6 +1,6 @@
 import { useLiveQuery } from 'dexie-react-hooks'
 import { db } from '../db/db'
-import { href } from '../routes'
+import { Icon } from './Icon'
 import { requestSync, useSyncState, type SyncState } from '../sync/useSync'
 
 function describe(state: SyncState, pending: number): string {
@@ -53,16 +53,16 @@ function shortLabel(state: SyncState, pending: number): string {
   }
 }
 
-/** Dot and one word in the app bar, linking to Settings. */
+/** Dot (a tick once synced) and one word in the app bar. Just a status: Settings has Sync Now. */
 export function SyncDot() {
   const state = useSyncState()
   const pending = useLiveQuery(() => db.outbox.count(), []) ?? 0
   if (state.phase === 'off') return null
   const phase = state.phase === 'idle' && pending > 0 ? 'pending' : state.phase
   return (
-    <a className="sync-link" href={href({ name: 'settings' })} title={describe(state, pending)} aria-label={describe(state, pending)}>
-      <span className={`sync-dot sync-dot--${phase}`} />
+    <span className="sync-link" role="status" title={describe(state, pending)} aria-label={describe(state, pending)}>
+      {phase === 'idle' ? <Icon name="check" size={14} /> : <span className={`sync-dot sync-dot--${phase}`} />}
       {shortLabel(state, pending)}
-    </a>
+    </span>
   )
 }
