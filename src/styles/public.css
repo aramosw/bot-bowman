@@ -118,6 +118,11 @@
   max-width: 860px;
 }
 
+/* The steps' glass keeps to a phone's width on a laptop, so the beads stay together */
+.start-head .water-note {
+  max-width: 520px;
+}
+
 /* A bead a step on a rope: done ones rope blue with a tick, this one yellow, later ones white */
 .start-steps {
   position: relative;
