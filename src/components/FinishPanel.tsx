@@ -3,9 +3,8 @@ import { finishSession, reopenSession, updateSessionDetails, type SessionKey } f
 import type { Session } from '../db/types'
 import { srpe } from '../lib/status'
 import { href } from '../routes'
-import { NumberInput, TextInput } from './inputs'
+import { NumberInput, RpeKeys, TextInput } from './inputs'
 
-const RPE = [1, 2, 3, 4, 5, 6, 7, 8, 9, 10]
 /** Longer than this since the first entry means it was logged later: don't guess the duration. */
 const MAX_GUESS_MIN = 180
 
@@ -52,22 +51,15 @@ export function FinishPanel({ sessionKey, session, onDone, guessDuration = true,
       </div>
       <div className="field">
         <span>Session RPE</span>
-        <div className="rpe" role="group" aria-label="Session RPE">
-          {RPE.map((n) => (
-            <button
-              key={n}
-              className={`rpe__button${rpe === n ? ' rpe__button--on' : ''}`}
-              aria-pressed={rpe === n}
-              onClick={() => {
-                const next = rpe === n ? undefined : n
-                setRpe(next)
-                update({ sessionRpe: next })
-              }}
-            >
-              {n}
-            </button>
-          ))}
-        </div>
+        <RpeKeys
+          label="Session RPE"
+          value={rpe}
+          onPick={(n) => {
+            const next = rpe === n ? undefined : n
+            setRpe(next)
+            update({ sessionRpe: next })
+          }}
+        />
       </div>
       <div className="finish__row">
         <label className="field">

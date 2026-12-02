@@ -9,11 +9,10 @@ import { summariseSwimSet } from '../lib/swimHistory'
 import { blockLabel, formatSwimSet, formatVolume, isTimedBlock } from '../lib/swimPlan'
 import { DEFAULT_TIME_SOURCE, formatSwimTime } from '../lib/swimTime'
 import { Icon } from './Icon'
-import { NumberInput, TextInput, TimeInput } from './inputs'
+import { NumberInput, RpeKeys, TextInput, TimeInput } from './inputs'
 import { StatusMark } from './StatusMark'
 import { SwimOverridePanel } from './SwimOverridePanel'
 
-const RPE = [1, 2, 3, 4, 5, 6, 7, 8, 9, 10]
 
 const MODES: Array<[SwimDetailLevel, string]> = [
   ['as_planned', 'As Planned'],
@@ -123,18 +122,12 @@ export function SwimSetCard({ sessionKey, row, number }: { sessionKey: SessionKe
           {showsTimes && (
             <div className="field">
               <span>Set RPE</span>
-              <div className="rpe rpe--big" role="group" aria-label={`${label} set RPE`}>
-                {RPE.map((n) => (
-                  <button
-                    key={n}
-                    className={`rpe__button${log?.setRpe === n ? ' rpe__button--on' : ''}`}
-                    aria-pressed={log?.setRpe === n}
-                    onClick={() => save({ setRpe: log?.setRpe === n ? undefined : n })}
-                  >
-                    {n}
-                  </button>
-                ))}
-              </div>
+              <RpeKeys
+                big
+                label={`${label} set RPE`}
+                value={log?.setRpe}
+                onPick={(n) => save({ setRpe: log?.setRpe === n ? undefined : n })}
+              />
             </div>
           )}
         </>

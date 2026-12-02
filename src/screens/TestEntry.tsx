@@ -3,7 +3,7 @@ import type { ReactNode } from 'react'
 import { Icon } from '../components/Icon'
 import { LoggerHeader, type ProgressBead } from '../components/LoggerHeader'
 import { MovePanel } from '../components/MovePanel'
-import { NumberInput, TextInput } from '../components/inputs'
+import { NumberInput, RpeKeys, TextInput } from '../components/inputs'
 import { TestCard, YesNo } from '../components/TestCards'
 import { TestMetrics } from '../components/TestMetrics'
 import { db } from '../db/db'
@@ -107,7 +107,6 @@ export function TestEntry({ planned }: { planned: PlannedSession }) {
   )
 }
 
-const RPE = [1, 2, 3, 4, 5, 6, 7, 8, 9, 10]
 /** Tests are near-maximal efforts, so the session RPE starts at 10 until changed. */
 const TEST_RPE = 10
 
@@ -128,18 +127,7 @@ function TestLoad({ planned, session }: { planned: PlannedSession; session?: Tes
       </div>
       <div className="field">
         <span>Session RPE</span>
-        <div className="rpe" role="group" aria-label="Session RPE">
-          {RPE.map((n) => (
-            <button
-              key={n}
-              className={`rpe__button${rpe === n ? ' rpe__button--on' : ''}`}
-              aria-pressed={rpe === n}
-              onClick={() => save({ sessionRpe: n })}
-            >
-              {n}
-            </button>
-          ))}
-        </div>
+        <RpeKeys label="Session RPE" value={rpe} onPick={(n) => save({ sessionRpe: n })} />
       </div>
       <div className="finish__row">
         <label className="field">

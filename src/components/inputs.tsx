@@ -127,3 +127,18 @@ export function TimeInput({ value, onChange, label, placeholder, className }: Ti
     </span>
   )
 }
+
+const RPE = [1, 2, 3, 4, 5, 6, 7, 8, 9, 10]
+
+/** RPE 1–10 as a row of keys; the chosen one shows pressed. `onPick` gets the key tapped. */
+export function RpeKeys({ value, onPick, label, big }: { value?: number; onPick: (n: number) => void; label: string; big?: boolean }) {
+  return (
+    <div className={`rpe${big ? ' rpe--big' : ''}`} role="group" aria-label={label}>
+      {RPE.map((n) => (
+        <button key={n} className={`rpe__button${value === n ? ' rpe__button--on' : ''}`} aria-pressed={value === n} onClick={() => onPick(n)}>
+          {n}
+        </button>
+      ))}
+    </div>
+  )
+}
