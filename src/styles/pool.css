@@ -298,10 +298,8 @@ html.pool-locked { overflow: hidden; }
 .poolend { position: absolute; top: 0; bottom: 0; left: 100%; z-index: 1; width: var(--pan-w); background-color: var(--deck); background-image: linear-gradient(var(--deck-grout) 1px, transparent 1px), linear-gradient(90deg, var(--deck-grout) 1px, transparent 1px); background-size: 44px 44px; }
 .poolend::before { content: ''; position: absolute; left: 0; top: 0; bottom: 0; width: 14px; background: repeating-linear-gradient(180deg, var(--gutter) 0 10px, var(--deck-grout) 10px 14px); box-shadow: inset -1px 0 0 var(--deck-grout); }
 .hrope::after { content: ''; position: absolute; left: 100%; top: 5px; width: 220px; height: 2px; background: var(--deck-line); -webkit-mask-image: linear-gradient(90deg, #000 40%, transparent); mask-image: linear-gradient(90deg, #000 40%, transparent); }
-.lblock { position: absolute; left: calc(100% + 6px); top: 50%; z-index: 2; display: grid; place-items: center start; width: 62px; height: 56px; margin-top: -28px; padding-left: 10px; border-radius: 8px 5px 5px 8px; background: linear-gradient(90deg, var(--block-top) 0 62%, var(--block) 62%); box-shadow: 2px 3px 3px rgb(15 30 55 / 0.25), inset -4px 0 0 rgb(0 0 0 / 0.06); color: #fff; font-family: var(--font-label); font-size: 1.35rem; font-weight: 700; font-variant-numeric: tabular-nums; }
+.lblock { position: absolute; left: calc(100% + 6px); top: 50%; z-index: 2; display: grid; place-items: center start; width: 62px; height: 56px; margin-top: -28px; padding-left: 10px; border-radius: 8px 5px 5px 8px; background: linear-gradient(90deg, var(--block-top) 0 62%, var(--block) 62%); box-shadow: 8px 2px 14px -8px rgb(0 0 0 / 0.5), inset -5px 0 0 rgb(0 0 0 / 0.08), inset 0 1px 0 rgb(255 255 255 / 0.25); color: #fff; font-family: var(--font-label); font-size: 1.35rem; font-weight: 700; font-variant-numeric: tabular-nums; }
 .hero .lblock { top: calc(50% + var(--barh, 73px) / 2); }
-.lblock::after { content: ''; position: absolute; z-index: -1; left: 5px; top: 5px; bottom: 5px; width: calc(62% - 10px); border-radius: 4px; background: rgb(255 255 255 / 0.13); }
-.lblock::before { content: ''; position: absolute; left: -4px; top: 16%; bottom: 16%; width: 4px; border-radius: 2px; background: #14213d; }
 
 /* As the pool pans the landing content fades, and comes back once it has returned */
 .lane__inner, .drift, .poolside, .poolfoot { transition: opacity 0.5s ease 0.55s; }
@@ -335,7 +333,7 @@ html.pool-locked { overflow: hidden; }
 .authlayer .auth__forgot { font-size: 0.86rem; }
 .authlayer .banner { margin: 0; padding: 10px 12px; border-radius: 10px; background: var(--tint); color: var(--ink-2); font-size: 0.88rem; }
 .authlayer .banner--error { background: var(--bad-bg); color: var(--bad); }
-.authlayer .auth__switch { margin: 22px 0 0; color: var(--muted); font-size: 0.92rem; text-align: center; }
+.authlayer .auth__card > .auth__switch { margin: 22px 0 0; color: var(--muted); font-size: 0.92rem; text-align: center; }
 .authlayer .auth__alt { margin-top: 18px; }
 .authlayer .link-button { padding: 0; border: 0; background: none; color: var(--accent); font: inherit; font-size: 0.88rem; font-weight: 600; cursor: pointer; }
 .authlayer .link-button:hover:not(:disabled) { text-decoration: underline; text-underline-offset: 3px; }
