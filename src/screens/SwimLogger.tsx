@@ -1,11 +1,9 @@
 import { useState } from 'react'
 import { FinishPanel } from '../components/FinishPanel'
-import { BackToCalendar } from '../components/BackToCalendar'
 import { Icon } from '../components/Icon'
-import { useSlotTimes } from '../hooks/useSlotTimes'
 import { NumberInput, TextInput } from '../components/inputs'
+import { LoggerHeader, type ProgressBead } from '../components/LoggerHeader'
 import { MovePanel } from '../components/MovePanel'
-import { StatusMark } from '../components/StatusMark'
 import { SwimSetCard } from '../components/SwimSetCard'
 import type { SessionKey } from '../db/logging'
 import { addSwimSet, setSwimOverride } from '../db/swimLogging'
@@ -13,37 +11,43 @@ import type { SwimBlockType } from '../db/types'
 import { useSwimLog } from '../hooks/useSwimLog'
 import { BLOCK_LABEL, BLOCK_TYPES, blockLabel, formatSwimSet, STROKES } from '../lib/swimPlan'
 import { returnSpot } from '../lib/calendarReturn'
+import { shownStatus } from '../lib/status'
 import { href, navigate } from '../routes'
 
 const DURATION_CHIPS = [60, 75, 90, 105]
 
 /** S4: the swim's blocks in order (SWIM-1), each logged the same way, after the swim in ≤ 90 s. */
 export function SwimLogger({ sessionKey }: { sessionKey: SessionKey }) {
-  const slots = useSlotTimes()
   const log = useSwimLog(sessionKey)
   if (log.loading) return <p className="muted">Loading…</p>
 
   const { template, planned, session, blocks, omitted, templateEmpty } = log
-  const status = planned?.status ?? (session?.finishedAt ? 'done' : 'planned')
-  const plannedBlocks = blocks.filter((b) => b.set)
+  const status = planned ? shownStatus(planned, session) : session?.finishedAt ? 'done' : 'in-progress'
+  // A bead a block: the first not yet logged or skipped is the one in hand.
+  const current = blocks.findIndex((b) => !b.log || b.log.status === 'open')
+  const beads: ProgressBead[] = blocks.map((b, i) => ({
+    key: b.key,
+    state: b.log?.status === 'skipped' ? 'skipped' : i === current ? 'now' : b.log?.status === 'done' ? 'done' : 'open',
+  }))
+  const progress =
+    current >= 0
+      ? `Block ${current + 1} of ${blocks.length} · ${blockLabel(blocks[current].section)}`
+      : blocks.length === 1
+        ? 'Block in'
+        : `All ${blocks.length} blocks in`
 
   return (
+    <>
+      <LoggerHeader
+        date={sessionKey.date}
+        slot={sessionKey.slot}
+        kind="swim"
+        title={template?.name ?? 'Swim Session'}
+        status={status}
+        beads={beads}
+        progress={progress}
+      />
     <section className="logger swim-logger">
-      <BackToCalendar date={sessionKey.date} />
-      <header className="logger__head">
-        <p className="label logger__kicker">
-          {slots.label(sessionKey.date, sessionKey.slot)} · Swim
-          <StatusMark status={status} />
-        </p>
-        <h1 className="screen-title">{template?.name ?? 'Swim Session'}</h1>
-        {plannedBlocks.length > 0 && (
-          <div className="logger__progress" style={{ gridTemplateColumns: `repeat(${plannedBlocks.length}, minmax(0, 1fr))` }} aria-hidden="true">
-            {plannedBlocks.map((b) => (
-              <i key={b.key} className={`progress-bar progress-bar--swim progress-bar--${b.log?.status ?? 'open'}`} />
-            ))}
-          </div>
-        )}
-      </header>
       {planned && <MovePanel planned={planned} />}
 
       {templateEmpty && (
@@ -85,6 +89,7 @@ export function SwimLogger({ sessionKey }: { sessionKey: SessionKey }) {
         onDone={() => navigate({ name: 'calendar', ...returnSpot(sessionKey.date) })}
       />
     </section>
+    </>
   )
 }
 

@@ -52,8 +52,8 @@ export function TestWeekScreen({ weekPlanId }: { weekPlanId: string }) {
         title="Test Week"
       >
         {tests.length > 0 && (
-          <div className="test-progress">
-            <span className="test-progress__rope" aria-hidden="true">
+          <div className="water-progress">
+            <span className="water-progress__rope" aria-hidden="true">
               {tests.map((p) => (
                 <i key={p.id} className={`float float--test ${entered.includes(p) ? 'float--done' : 'float--planned'}`} />
               ))}

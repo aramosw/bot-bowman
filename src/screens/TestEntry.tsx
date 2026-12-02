@@ -1,10 +1,8 @@
 import { useLiveQuery } from 'dexie-react-hooks'
 import type { ReactNode } from 'react'
-import { BackToCalendar } from '../components/BackToCalendar'
 import { Icon } from '../components/Icon'
-import { useSlotTimes } from '../hooks/useSlotTimes'
+import { LoggerHeader, type ProgressBead } from '../components/LoggerHeader'
 import { MovePanel } from '../components/MovePanel'
-import { StatusMark } from '../components/StatusMark'
 import { TextInput } from '../components/inputs'
 import { TestCard, YesNo } from '../components/TestCards'
 import { TestMetrics } from '../components/TestMetrics'
@@ -23,9 +21,8 @@ import { href, navigate } from '../routes'
 /** S5: the results template (TRAINING_PLAN §7.5) for one test session, saved as it's typed. */
 export function TestEntry({ planned }: { planned: PlannedSession }) {
   const template = useLiveQuery(() => db.sessionTemplates.get(planned.templateId), [planned.templateId], null)
-  const slots = useSlotTimes()
+
   const week = useTestWeek(planned.weekPlanId)
-  const weekPlan = useLiveQuery(() => db.weekPlans.get(planned.weekPlanId), [planned.weekPlanId])
   const sessionDate = week?.sessions.find((s) => s.id === testSessionIdFor(planned.id))?.date ?? planned.date
   const readiness = useLiveQuery(() => db.readiness.get(readinessId(sessionDate)), [sessionDate], null)
   if (template === null || !week || readiness === null) return <p className="muted">Loading…</p>
@@ -50,30 +47,32 @@ export function TestEntry({ planned }: { planned: PlannedSession }) {
     navigate({ name: 'calendar', ...returnSpot(planned.date) })
   }
 
+  // A bead a test, filled once something is in for it.
+  const beads: ProgressBead[] = defs.map((d) => ({ key: d.key, state: byTest.has(d.key) ? 'done' : 'open' }))
+
   return (
-    <section className="logger test-entry">
-      <BackToCalendar date={planned.date} />
-      <header className="logger__head">
-        <p className="label logger__kicker">
-          {weekPlan ? `Test week ${weekPlan.weekNo} · ` : ''}
-          {slots.label(planned.date, planned.slot)}
-          {date !== planned.date && ` · done ${dayShort(date)} ${formatDayMonth(date)}`}
-          <StatusMark status={planned.status} />
-        </p>
-        <h1 className="screen-title">{template?.name ?? 'Test Session'}</h1>
+    <>
+      <LoggerHeader
+        date={planned.date}
+        slot={planned.slot}
+        kind="test"
+        title={template?.name ?? 'Test Session'}
+        status={planned.status}
+        note={date !== planned.date ? `Done ${dayShort(date)} ${formatDayMonth(date)}` : undefined}
+        beads={beads}
+        progress={`Results ${check.entered} of ${check.total}`}
+      >
         <ul className="plain-list check-pills" aria-label="Checklist">
           <CheckPill done={check.readiness}>Readiness</CheckPill>
           <CheckPill done={check.mealCaffeine}>Meal / Caffeine</CheckPill>
-          <CheckPill done={check.results} test>
-            Results {check.entered} of {check.total}
-          </CheckPill>
           <li>
-            <a className="pill check-pills__link" href={href({ name: 'tests', weekPlanId: planned.weekPlanId })}>
-              Week results <Icon name="arrowRight" size={14} />
+            <a className="check-pill check-pills__link" href={href({ name: 'tests', weekPlanId: planned.weekPlanId })}>
+              Week Results <Icon name="arrowRight" size={14} />
             </a>
           </li>
         </ul>
-      </header>
+      </LoggerHeader>
+    <section className="logger test-entry">
       <MovePanel planned={planned} />
 
       {defs.length === 0 && (
@@ -102,6 +101,7 @@ export function TestEntry({ planned }: { planned: PlannedSession }) {
         </button>
       </div>
     </section>
+    </>
   )
 }
 
@@ -140,9 +140,9 @@ function Conditions({ planned, session, date }: { planned: PlannedSession; sessi
   )
 }
 
-function CheckPill({ done, test, children }: { done: boolean; test?: boolean; children: ReactNode }) {
+function CheckPill({ done, children }: { done: boolean; children: ReactNode }) {
   return (
-    <li className={`pill check-pill${done ? ' check-pill--done' : ''}${test ? ' check-pill--test' : ''}`}>
+    <li className={`check-pill${done ? ' check-pill--done' : ''}`}>
       {done ? <Icon name="check" size={14} /> : <i className="check-pill__ring" aria-hidden="true" />}
       {children}
       <span className="visually-hidden">{done ? ' (done)' : ' (to do)'}</span>

@@ -28,13 +28,15 @@ interface Props {
   unit: ExerciseUnit
   setNo: number
   set?: SetLog
+  /** Done (something in it), now (the next to fill) or next. */
+  state?: 'done' | 'now' | 'next'
   /** Same set last time, shown as placeholders. */
   previous?: SetLog
   onChange: (changes: Partial<SetLog>) => void
 }
 
 /** One set: weight / reps / RIR (or cm, or seconds), plus an optional note for next time. */
-export function SetRow({ unit, setNo, set, previous, onChange }: Props) {
+export function SetRow({ unit, setNo, set, state = 'next', previous, onChange }: Props) {
   const [noteOpen, setNoteOpen] = useState(!!set?.note)
   const [frameMode, setFrameMode] = useState(set?.frames !== undefined)
   const fps = set?.fps ?? defaultFps()
@@ -42,7 +44,7 @@ export function SetRow({ unit, setNo, set, previous, onChange }: Props) {
   const ph = (v?: number) => (v === undefined ? undefined : String(v))
 
   return (
-    <div className="set-row">
+    <div className={`set-row set-row--${state}`}>
       <div className="set-row__main" style={{ '--fields': fields } as CSSProperties}>
         <span className="set-row__no">{setNo}</span>
         {(unit === 'kg' || unit === 'bw') && (

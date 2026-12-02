@@ -1,7 +1,8 @@
 // Where a session's back link and Done button go: the calendar view it was opened from
 // (Day, Week or Month), if that view shows the session's date, otherwise the session's day.
 import { periodEnd, periodStart, type CalendarView } from './calendar'
-import { dayShort, formatDayMonth, formatRange, isIsoDate, monthName, monthOf, type IsoDate } from './dates'
+import { appToday } from './clock'
+import { daysBetween, dayShort, formatDayMonth, formatRange, isIsoDate, mondayOf, monthName, monthOf, type IsoDate } from './dates'
 
 const KEY = 'set-split.calendarReturn'
 const VIEWS: CalendarView[] = ['day', 'week', 'month']
@@ -38,9 +39,23 @@ export function returnSpot(date: IsoDate, from: CalendarSpot | undefined = remem
   return { view: 'day', date }
 }
 
-/** "Mon 30 Nov", "30 Nov – 6 Dec" or "December", for the back link. */
-export function spotLabel(spot: CalendarSpot): string {
-  if (spot.view === 'week') return formatRange(periodStart('week', spot.date), periodEnd('week', spot.date))
-  if (spot.view === 'month') return monthName(monthOf(spot.date))
+/** For the back link: where the view sits from today ("This Week", "Tomorrow"), or else its dates. */
+export function spotLabel(spot: CalendarSpot, today: IsoDate = appToday()): string {
+  if (spot.view === 'week') {
+    const away = Math.round(daysBetween(mondayOf(today), periodStart('week', spot.date)) / 7)
+    if (away === 0) return 'This Week'
+    if (away === 1) return 'Next Week'
+    if (away === -1) return 'Last Week'
+    return formatRange(periodStart('week', spot.date), periodEnd('week', spot.date))
+  }
+  if (spot.view === 'month') {
+    const month = monthOf(spot.date)
+    if (month === monthOf(today)) return 'This Month'
+    return monthName(month)
+  }
+  const away = daysBetween(today, spot.date)
+  if (away === 0) return 'Today'
+  if (away === 1) return 'Tomorrow'
+  if (away === -1) return 'Yesterday'
   return `${dayShort(spot.date)} ${formatDayMonth(spot.date)}`
 }

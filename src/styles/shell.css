@@ -163,13 +163,95 @@
   text-transform: uppercase;
 }
 
+.water-head__top {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  margin: -10px 0 -6px -4px;
+}
+
+.water-head__aside {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.water-head__eyebrow:has(.float, .test-bead) {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.water-head__eyebrow .float {
+  width: 10px;
+  height: 10px;
+}
+
+/* How far through: a bead each on a cable, in frosted glass, and a line saying where you are */
+.water-progress {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 10px 14px;
+  border-radius: 16px;
+  background: var(--glass);
+  font-size: 14px;
+  font-weight: 600;
+}
+
+.water-progress__rope {
+  position: relative;
+  flex: none;
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+
+.water-progress__rope::before {
+  content: '';
+  position: absolute;
+  left: 0;
+  right: 0;
+  top: 50%;
+  height: 2px;
+  margin-top: -1px;
+  background: var(--cable);
+}
+
+.water-progress__rope .float {
+  position: relative;
+  width: 14px;
+  height: 14px;
+}
+
+.water-progress__rope .float--open {
+  box-shadow: var(--floor);
+}
+
+.water-progress__now {
+  box-shadow: 0 0 0 3px color-mix(in srgb, var(--bead-c) 25%, transparent), var(--floor);
+}
+
+/* A status on the water: a white pill */
+.water-head__aside .status {
+  gap: 4px;
+  padding: 4px 12px 4px 8px;
+  border-radius: var(--radius-pill);
+  background: var(--card);
+  font-size: 13px;
+  font-weight: 700;
+}
+
+.water-head__aside .status__mark {
+  width: 14px;
+}
+
 .water-head__back {
   display: inline-flex;
-  align-self: flex-start;
   align-items: center;
   gap: 4px;
   min-height: 44px;
-  margin: -10px 0 -6px -4px;
   padding-right: 8px;
   color: var(--ink);
   font-size: 15px;

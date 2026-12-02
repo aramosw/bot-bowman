@@ -16,9 +16,9 @@ import { SwimOverridePanel } from './SwimOverridePanel'
 const RPE = [1, 2, 3, 4, 5, 6, 7, 8, 9, 10]
 
 const MODES: Array<[SwimDetailLevel, string]> = [
-  ['summary', 'Summary'],
-  ['per_rep', 'Per Rep'],
   ['as_planned', 'As Planned'],
+  ['per_rep', 'Per Rep'],
+  ['summary', 'Summary'],
 ]
 
 /**
@@ -45,17 +45,16 @@ export function SwimSetCard({ sessionKey, row, number }: { sessionKey: SessionKe
   return (
     <li className={`card swim-card${done ? ' swim-card--done' : ''}${skipped ? ' swim-card--skipped' : ''}`}>
       <div className="swim-card__head">
-        {number !== undefined && <span className="label">{number}</span>}
-        <span className="block-tag">{label}</span>
-        {set?.overridden && <span className="pill pill--small">this week</span>}
-        {!set && <span className="muted swim-card__origin">{log?.templateSwimSetId ? 'not planned this week' : 'added'}</span>}
+        <p className="swim-card__kicker">{[number !== undefined ? `Block ${number}` : undefined, label].filter(Boolean).join(' · ')}</p>
+        {set?.overridden && <span className="chip chip--warn">This Week</span>}
+        {!set && <span className="chip">{log?.templateSwimSetId ? 'Not Planned This Week' : 'Added'}</span>}
         <span className="swim-card__state">
-          {skipped ? <StatusMark status="skipped" /> : done ? <StatusMark status="done" showLabel={false} /> : null}
+          {skipped ? <StatusMark status="skipped" /> : done ? <StatusMark status="done" /> : null}
         </span>
       </div>
 
       <div className="swim-card__plan">
-        <p className="display swim-card__volume">{set ? formatVolume(set) : log?.description}</p>
+        <h2 className="swim-card__volume">{set ? formatVolume(set) : log?.description}</h2>
         {set && (
           <p className="muted swim-card__meta">
             {[formatSwimSet(set).split(' · ').slice(1).join(' · '), set.description].filter(Boolean).join(' · ')}
@@ -76,9 +75,12 @@ export function SwimSetCard({ sessionKey, row, number }: { sessionKey: SessionKe
         />
       )}
       {last && (
-        <p className="muted swim-card__last">
-          Last time ({formatDayMonth(last.session.date)}): {summariseSwimSet(last.log, last.reps)}
-        </p>
+        <dl className="log-card__facts">
+          <dt>Last Time</dt>
+          <dd>
+            {summariseSwimSet(last.log, last.reps)} · {formatDayMonth(last.session.date)}
+          </dd>
+        </dl>
       )}
 
       {skipped ? (

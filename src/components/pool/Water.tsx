@@ -35,6 +35,8 @@ export function Caustics() {
 interface HeaderProps {
   /** A link back out, above everything else. */
   back?: { href: string; label: string }
+  /** Beside the back link, on the right: a status, a timer. */
+  aside?: ReactNode
   /** Small capitals above the title: where this sits (block, week, session kind). */
   eyebrow?: ReactNode
   title?: ReactNode
@@ -45,16 +47,21 @@ interface HeaderProps {
 }
 
 /** The screen's own header, on the water under the app bar. */
-export function WaterHeader({ back, eyebrow, title, lede, children, className }: HeaderProps) {
+export function WaterHeader({ back, aside, eyebrow, title, lede, children, className }: HeaderProps) {
   const { slot } = useContext(WaterSlot)
   if (!slot) return null
   return createPortal(
     <div className={`water-head${className ? ` ${className}` : ''}`}>
-      {back && (
-        <a className="water-head__back" href={back.href}>
-          <Icon name="chevronLeft" size={18} />
-          {back.label}
-        </a>
+      {(back || aside) && (
+        <div className="water-head__top">
+          {back && (
+            <a className="water-head__back" href={back.href}>
+              <Icon name="chevronLeft" size={18} />
+              {back.label}
+            </a>
+          )}
+          {aside && <span className="water-head__aside">{aside}</span>}
+        </div>
       )}
       {(eyebrow || title || lede) && (
         <div className="water-head__title">

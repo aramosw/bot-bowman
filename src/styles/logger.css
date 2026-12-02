@@ -4,57 +4,6 @@
   margin: 0 auto;
 }
 
-.logger__head {
-  display: flex;
-  flex-direction: column;
-  gap: 8px;
-  margin: 8px 0 14px;
-}
-
-.logger__kicker {
-  display: flex;
-  align-items: center;
-  gap: 10px;
-}
-
-.logger__kicker .status {
-  margin-left: auto;
-  font-family: var(--font-sans);
-  letter-spacing: 0;
-  text-transform: none;
-}
-
-.logger__head .screen-title {
-  margin: 0;
-}
-
-.logger__progress {
-  display: grid;
-  gap: 4px;
-  margin-top: 4px;
-}
-
-.progress-bar {
-  --kind: var(--swim);
-  display: block;
-  height: 5px;
-  border-radius: 3px;
-  box-shadow: inset 0 0 0 1.5px var(--kind);
-}
-
-.progress-bar--gym {
-  --kind: var(--gym);
-}
-
-.progress-bar--done {
-  background: var(--kind);
-}
-
-.progress-bar--skipped {
-  background: var(--hair);
-  box-shadow: none;
-}
-
 .logger__list {
   margin: 14px 0;
 }
@@ -93,21 +42,10 @@
   font-size: 1.15rem;
 }
 
-.block-tag {
-  flex: none;
-  padding: 3px 7px;
-  border-radius: 6px;
-  color: var(--swim);
-  background: color-mix(in srgb, var(--swim) 11%, transparent);
-  font: 600 10px var(--font-mono);
-  letter-spacing: 0.06em;
-  text-transform: uppercase;
-}
-
 .swim-card {
-  display: grid;
-  gap: 12px;
-  padding: 18px;
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
 }
 
 .swim-card--skipped {
@@ -116,45 +54,68 @@
 
 .swim-card__head {
   display: flex;
+  flex-wrap: wrap;
   align-items: center;
-  gap: 8px;
+  gap: 6px 8px;
+  min-height: 26px;
+}
+
+.swim-card__kicker {
+  margin: 0;
+  font-family: var(--font-label);
+  font-size: 14px;
+  font-weight: 700;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  color: var(--swim);
 }
 
 .swim-card__state {
   margin-left: auto;
 }
 
-.swim-card__origin {
-  font-size: 13px;
+.swim-card__state .status {
+  gap: 4px;
+  padding: 3px 10px 3px 6px;
+  border-radius: var(--radius-pill);
+  background: var(--tint);
+  font-size: 12px;
+  font-weight: 700;
+}
+
+.swim-card__state .status__mark {
+  width: 14px;
 }
 
 .swim-card__plan {
-  display: grid;
+  display: flex;
+  flex-direction: column;
   gap: 4px;
+  margin-top: -8px;
 }
 
 .swim-card__plan p,
-.swim-card__last,
 .swim-card__skipped {
   margin: 0;
 }
 
 .swim-card__volume {
-  font-size: 1.75rem;
+  margin: 0;
+  font-size: 22px;
+  font-weight: 650;
+  line-height: 1.2;
+  letter-spacing: -0.03em;
 }
 
 .swim-card__meta {
   font-size: 14px;
+  color: var(--ink-2);
 }
-
 .swim-card__edit {
   margin-left: 8px;
   font-size: 13px;
 }
 
-.swim-card__last {
-  font-size: 13.5px;
-}
 
 .swim-summary {
   display: grid;
@@ -183,8 +144,14 @@
 }
 
 .rep-row__no {
-  font: 12px var(--font-mono);
+  font-family: var(--font-label);
+  font-size: 18px;
+  font-weight: 700;
   color: var(--muted);
+  text-align: center;
+}
+
+.rep-row--head .label {
   text-align: center;
 }
 
@@ -211,100 +178,290 @@
 }
 
 .swim-card .segmented__button {
+  min-height: 40px;
   padding: 0 6px;
+  font-size: 14px;
   white-space: nowrap;
 }
 
-/* Gym exercises */
+.swim-card .segmented__button--on {
+  font-weight: 650;
+}
+
+.swim-card .field > span,
+.finish .field > span {
+  font-size: 13px;
+  font-weight: 600;
+  color: var(--muted);
+}
+
+/* Swim times and counts: the same boxes as the gym's sets */
+.swim-card .input,
+.finish .input,
+.test-entry .input {
+  border-radius: 10px;
+  border-color: #cfd8e2;
+  background: var(--card);
+  font-size: 17px;
+  font-weight: 600;
+}
+
+[data-palette='night'] .swim-card .input,
+[data-palette='night'] .finish .input,
+[data-palette='night'] .test-entry .input {
+  border-color: var(--hair);
+}
+
+.swim-logger .add-block {
+  border-color: #a3adbb;
+}
+
+/* Gym exercises: the one in hand open, the rest folded to a line with its bead */
 .log-card {
-  display: grid;
-  gap: 12px;
-  padding: 18px;
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
 }
 
 .log-card--skipped {
   opacity: 0.7;
 }
 
-.log-card__top {
+.log-card__head {
   display: flex;
-  align-items: center;
-  gap: 10px;
+  align-items: flex-start;
+  gap: 4px;
 }
 
-.log-card__kind {
+.log-card__title {
+  flex: 1;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+}
+
+.log-card__meta {
+  margin: 0;
+  font-family: var(--font-label);
+  font-size: 13px;
+  font-weight: 700;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
   color: var(--gym);
 }
 
-.log-card__aside {
-  font-size: 13px;
-}
-
-.log-card__state {
-  margin-left: auto;
-}
-
 .log-card__name {
-  font-size: 2rem;
+  margin: 0;
+  font-size: 22px;
+  font-weight: 650;
+  line-height: 1.15;
+  letter-spacing: -0.03em;
 }
 
-.log-card__target,
+.log-card__head .status {
+  align-self: center;
+  margin-right: 4px;
+}
+
+.log-card__icon {
+  display: grid;
+  place-items: center;
+  flex: none;
+  width: 44px;
+  height: 44px;
+  margin: -8px -6px -8px 0;
+  border: 0;
+  border-radius: 50%;
+  background: transparent;
+  color: var(--muted);
+  cursor: pointer;
+}
+
+.log-card__icon--on {
+  background: var(--tint);
+  color: var(--ink);
+}
+
+.log-card__fold svg {
+  transform: rotate(180deg);
+}
+
+.log-card__menu {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  margin-top: -4px;
+}
+
+.log-card__facts {
+  display: grid;
+  grid-template-columns: auto 1fr;
+  gap: 6px 14px;
+  margin: 0;
+  font-size: 14px;
+}
+
+.log-card__facts dt {
+  color: var(--muted);
+}
+
+.log-card__facts dd {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 4px 8px;
+  margin: 0;
+  font-weight: 600;
+}
+
+.log-card__rest {
+  margin-left: -8px;
+  color: var(--muted);
+  font-weight: 500;
+}
+
 .log-card__notes,
-.log-card__last,
 .log-card__skipped {
   margin: 0;
   font-size: 14px;
 }
 
-.log-card__target {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: baseline;
-  gap: 4px 10px;
-}
-
-.log-card__target strong {
-  font-weight: 600;
-}
-
 .log-card__actions {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: center;
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(0, 1fr));
   gap: 8px;
 }
 
 .log-card__actions .button {
-  min-height: 40px;
-  padding: 0 14px;
+  min-height: 44px;
+  padding: 0 10px;
   font-size: 14px;
 }
 
+.log-fold {
+  display: flex;
+  flex-direction: row;
+  align-items: center;
+  gap: 12px;
+  width: 100%;
+  min-height: 64px;
+  padding: 10px 16px;
+  border: 0;
+  color: var(--ink);
+  font: inherit;
+  text-align: left;
+  cursor: pointer;
+}
+
+.log-fold .float {
+  width: 14px;
+  height: 14px;
+}
+
+.log-fold__text {
+  flex: 1;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+}
+
+.log-fold__text b {
+  font-size: 16px;
+  font-weight: 650;
+}
+
+.log-fold__text span {
+  font-size: 13px;
+  color: var(--muted);
+}
+
+.log-fold svg {
+  flex: none;
+  color: var(--muted);
+}
+
+/* Sets: number, figures, note. Done rows lose their boxes; the next to fill sits on a tint. */
 .set-rows {
-  display: grid;
-  gap: 6px;
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+
+.set-row {
+  padding: 4px;
+  border-radius: 12px;
+}
+
+.set-row--now {
+  background: var(--tint);
 }
 
 .set-row__main {
   display: grid;
-  grid-template-columns: 1.5em repeat(var(--fields, 3), minmax(0, 1fr)) 40px;
-  gap: 6px;
+  grid-template-columns: 34px repeat(var(--fields, 3), minmax(0, 1fr)) 44px;
+  gap: 8px;
   align-items: center;
 }
 
 .set-row__main--head {
-  margin-bottom: -2px;
+  padding: 0 4px;
+  font-family: var(--font-label);
+  font-size: 13px;
+  font-weight: 700;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+  color: var(--muted);
+}
+
+.set-row__main--head span {
+  text-align: center;
 }
 
 .set-row__main .input {
-  min-height: 48px;
-  font-size: 1.1rem;
+  height: 44px;
+  min-height: 44px;
+  padding: 0 6px;
+  border-radius: 10px;
+  border-color: #cfd8e2;
+  background: var(--card);
+  font-size: 17px;
+  font-weight: 600;
+}
+
+[data-palette='night'] .set-row__main .input {
+  border-color: var(--hair);
+}
+
+.set-row--done .set-row__main .input:not(:focus) {
+  border-color: transparent;
+  background: transparent;
+}
+
+.set-row--now .set-row__main .input:not(:placeholder-shown),
+.set-row--now .set-row__main .input:focus {
+  border-color: var(--accent);
 }
 
 .set-row__no {
-  font: 12px var(--font-mono);
+  font-family: var(--font-label);
+  font-size: 18px;
+  font-weight: 700;
   color: var(--muted);
   text-align: center;
+}
+
+.set-row__main > .small-button:last-child {
+  width: 44px;
+  height: 44px;
+  padding: 0;
+  border-radius: 50%;
+}
+
+.set-row--done .set-row__main > .small-button:last-child:not(.small-button--on) {
+  background: transparent;
+  box-shadow: inset 0 0 0 1px var(--hair);
+  color: var(--muted);
 }
 
 .set-row__note {
@@ -312,8 +469,8 @@
   grid-template-columns: 1fr auto;
   gap: 8px;
   align-items: center;
-  margin: 6px 0 0 calc(1.5em + 6px);
-  font-size: 0.85rem;
+  margin: 6px 0 2px 42px;
+  font-size: 14px;
 }
 
 .set-row__result {
@@ -321,7 +478,6 @@
   text-align: center;
   white-space: nowrap;
 }
-
 /* This week's changes to one exercise or block */
 .override {
   display: grid;
@@ -339,8 +495,9 @@
 
 /* Finish */
 .finish {
-  display: grid;
-  gap: 12px;
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
   margin-top: 16px;
 }
 
@@ -355,11 +512,21 @@
   display: flex;
   align-items: baseline;
   gap: 8px;
-  margin: 0 0 4px;
+  margin: 0 0 6px;
+  font-family: var(--font-label);
+  font-size: 14px;
+  font-weight: 700;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+  color: var(--muted);
 }
 
-.finish__load .display {
-  font-size: 2.75rem;
+.finish__load-value {
+  font-size: 40px;
+  line-height: 1;
+  letter-spacing: 0;
+  color: var(--ink);
+  font-variant-numeric: tabular-nums;
 }
 
 .finish__actions {
@@ -369,9 +536,8 @@
 }
 
 .finish__actions .button--primary {
-  flex: 1;
+  flex: 1 1 100%;
 }
-
 /* Exercise picker */
 .picker {
   display: grid;
@@ -411,39 +577,42 @@
   gap: 8px;
 }
 
-/* Test results entry (S5) */
+/* Test results entry (S5): the checklist as white pills on the water, ticked once done */
 .check-pills {
   display: flex;
   flex-wrap: wrap;
   gap: 6px;
-  margin: 2px 0 0;
+  margin: 0;
 }
 
 .check-pill {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 5px 12px 5px 8px;
+  border-radius: var(--radius-pill);
+  background: var(--card);
   color: var(--muted);
+  font-size: 13px;
+  font-weight: 700;
 }
 
 .check-pill--done {
-  color: var(--ink);
-}
-
-.check-pill--test {
-  color: var(--test);
-  border-color: color-mix(in srgb, var(--test) 30%, var(--hair));
+  color: var(--ok);
 }
 
 .check-pill__ring {
-  width: 10px;
-  height: 10px;
+  width: 12px;
+  height: 12px;
   border-radius: 50%;
   border: 1.5px solid currentColor;
 }
 
 .check-pills__link {
-  color: inherit;
+  padding-left: 12px;
+  color: var(--ink);
   text-decoration: none;
 }
-
 .test-entry__side {
   display: grid;
   gap: 14px;
@@ -654,44 +823,6 @@
   letter-spacing: 0;
 }
 
-.water-head__eyebrow:has(.test-bead) {
-  display: flex;
-  align-items: center;
-  gap: 8px;
-}
-
-.test-progress {
-  display: flex;
-  align-items: center;
-  gap: 12px;
-  padding: 10px 14px;
-  border-radius: 16px;
-  background: var(--glass);
-  font-size: 14px;
-  font-weight: 600;
-}
-
-.test-progress__rope {
-  position: relative;
-  display: flex;
-  align-items: center;
-  gap: 10px;
-}
-
-.test-progress__rope::before {
-  content: '';
-  position: absolute;
-  left: 0;
-  right: 0;
-  top: 50%;
-  height: 2px;
-  margin-top: -1px;
-  background: var(--cable);
-}
-
-.test-progress__rope .float {
-  position: relative;
-}
 @media (min-width: 900px) {
   .test-week__sessions {
     grid-template-columns: repeat(2, minmax(0, 1fr));
@@ -702,4 +833,9 @@
     grid-template-columns: 12em 1fr;
     align-items: baseline;
   }
+}
+
+.finish .chips .rpe__button {
+  padding: 0 14px;
+  font-size: 16px;
 }

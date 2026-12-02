@@ -438,12 +438,12 @@ textarea.input {
 .rpe {
   display: grid;
   grid-template-columns: repeat(10, minmax(0, 1fr));
-  gap: 4px;
+  gap: 3px;
 }
 
 .rpe__button,
 .score__button {
-  min-height: var(--tap);
+  min-height: 44px;
   border-radius: 12px;
   border: 0;
   background: var(--button);
@@ -456,6 +456,19 @@ textarea.input {
 
 .rpe--big .rpe__button {
   min-height: var(--tap-wet);
+}
+
+/* RPE: a row of tinted keys in the label face; the chosen one goes ink */
+.rpe__button {
+  min-width: 0;
+  padding: 0;
+  border-radius: 10px;
+  background: var(--tint);
+  box-shadow: none;
+  color: var(--ink-2);
+  font-family: var(--font-label);
+  font-size: 17px;
+  font-weight: 700;
 }
 
 .rpe__button--on,

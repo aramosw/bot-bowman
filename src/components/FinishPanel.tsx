@@ -44,9 +44,12 @@ export function FinishPanel({ sessionKey, session, onDone, guessDuration = true,
 
   return (
     <section className="card finish" aria-labelledby="finish-heading">
-      <h2 id="finish-heading" className="label">
-        {finished ? 'Session Finished' : 'Finish'}
-      </h2>
+      <div className="card__head">
+        <h2 id="finish-heading" className="card__title">
+          {finished ? 'Session Finished' : 'Finish'}
+        </h2>
+        {finished && <span className="chip chip--ok">Saved</span>}
+      </div>
       <div className="field">
         <span>Session RPE</span>
         <div className="rpe" role="group" aria-label="Session RPE">
@@ -80,8 +83,8 @@ export function FinishPanel({ sessionKey, session, onDone, guessDuration = true,
           />
         </label>
         <p className="finish__load">
-          <span className="display num">{load ?? '–'}</span>
-          <span className="label">sRPE</span>
+          <span className="finish__load-value">{load ?? '–'}</span>
+          <span>sRPE</span>
         </p>
       </div>
       {durationChips && (
