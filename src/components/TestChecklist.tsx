@@ -6,7 +6,8 @@ import { href } from '../routes'
 import { Icon } from './Icon'
 
 interface Props {
-  weekPlanId: string
+  /** The week's block, which the Analytics link opens. */
+  blockId: string
   sessions: PlannedSession[]
   templates: Record<string, SessionTemplate>
   checks: Record<string, Checklist>
@@ -14,7 +15,7 @@ interface Props {
 }
 
 /** DASH-8: T1–T4 with readiness, meal / caffeine and results ticks. */
-export function TestChecklist({ weekPlanId, sessions, templates, checks, logged }: Props) {
+export function TestChecklist({ blockId, sessions, templates, checks, logged }: Props) {
   const tests = sessions
     .filter((s) => templates[s.templateId]?.kind === 'test')
     .sort((a, b) => templates[a.templateId].code.localeCompare(templates[b.templateId].code))
@@ -26,8 +27,8 @@ export function TestChecklist({ weekPlanId, sessions, templates, checks, logged 
         <h2 id="test-checklist-heading" className="section-title">
           Test Checklist
         </h2>
-        <a className="link-button" href={href({ name: 'tests', weekPlanId })}>
-          All results <Icon name="arrowRight" size={16} />
+        <a className="link-button" href={href({ name: 'analytics', blockId })}>
+          Analytics <Icon name="arrowRight" size={16} />
         </a>
       </div>
       <ul className="plain-list test-checklist__list">

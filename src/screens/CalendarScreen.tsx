@@ -174,7 +174,7 @@ export function CalendarScreen({ view = 'week', date }: Props) {
           <div className="cal-layout">
             <div className="cal-layout__main">
               {d.week?.type === 'test' && checks && (
-                <TestChecklist weekPlanId={d.week.id} sessions={d.sessions} templates={d.templates} checks={checks} logged={d.logged} />
+                <TestChecklist blockId={d.week.blockId} sessions={d.sessions} templates={d.templates} checks={checks} logged={d.logged} />
               )}
               {d.isCurrentWeek && d.position === 'within' && (
                 <DaySessions
