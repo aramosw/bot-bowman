@@ -113,7 +113,6 @@ html.pool-locked { overflow: hidden; }
 .poolpage .panel { padding: 28px; border-radius: 26px; background: color-mix(in srgb, var(--ground) 95%, transparent); box-shadow: 0 0 0 1px color-mix(in srgb, var(--hair) 80%, transparent); }
 .hero .panel { padding: clamp(28px, 5vw, 56px); background: var(--ground); }
 .sheet { width: 100%; padding: clamp(24px, 4vw, 44px); border-radius: 30px; background: color-mix(in srgb, var(--ground) 97%, transparent); box-shadow: 0 0 0 1px color-mix(in srgb, var(--hair) 80%, transparent), 0 30px 60px -40px rgb(4 20 50 / 0.6); }
-.sheet__head { display: grid; gap: 12px; margin-bottom: 32px; }
 
 /* Pool detail behind each lane: the floor line with a T at each end, and the lane number */
 .floor { position: absolute; inset: 0; z-index: 1; overflow: hidden; pointer-events: none; }

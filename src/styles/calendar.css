@@ -101,10 +101,6 @@ a.segmented__button {
   font-weight: 600;
 }
 
-.label--ink {
-  color: var(--ink);
-}
-
 .block-rope {
   position: relative;
   display: flex;
@@ -305,24 +301,9 @@ a.segmented__button {
   background: color-mix(in srgb, var(--gym) 12%, transparent);
 }
 
-.kind-tile--swim {
-  color: var(--swim);
-  background: color-mix(in srgb, var(--swim) 12%, transparent);
-}
-
 .kind-tile--test {
   color: var(--test);
   background: color-mix(in srgb, var(--test) 12%, transparent);
-}
-
-.kind-tile--block {
-  color: var(--ink);
-  background: var(--tint);
-}
-
-.kind-tile--mobility {
-  color: var(--mobility);
-  background: var(--tint);
 }
 
 /* Session cards */

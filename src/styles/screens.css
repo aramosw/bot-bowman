@@ -1307,7 +1307,6 @@
 }
 
 .coach__proposals,
-.coach__list,
 .evidence__list {
   display: grid;
   gap: 10px;
@@ -1391,10 +1390,6 @@
   margin: 0;
   font-size: 14px;
   line-height: 1.5;
-}
-
-.evidence__unverified {
-  color: var(--muted);
 }
 
 .evidence__verified {

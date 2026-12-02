@@ -104,7 +104,6 @@
   background: color-mix(in srgb, var(--accent) 88%, var(--ink));
 }
 
-.public .auth__brand,
 .landing__wordmark {
   color: var(--ink);
   font-size: 1.4rem;

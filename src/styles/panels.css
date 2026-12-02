@@ -89,16 +89,6 @@
   margin: 0;
 }
 
-.panel__figure {
-  font-size: 3.25rem;
-}
-
-.panel__figure-row {
-  display: flex;
-  align-items: baseline;
-  gap: 12px;
-}
-
 /* Fatigue */
 .level-dot {
   display: inline-block;

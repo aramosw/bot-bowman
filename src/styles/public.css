@@ -8,11 +8,6 @@
   padding: max(28px, env(safe-area-inset-top)) 16px max(28px, env(safe-area-inset-bottom));
 }
 
-.auth__brand {
-  color: var(--ink);
-  text-decoration: none;
-}
-
 .auth__card {
   width: 100%;
   max-width: 420px;
@@ -75,10 +70,6 @@
   cursor: pointer;
 }
 
-.auth__hint {
-  font-size: 0.75rem;
-}
-
 .auth__code {
   font-family: var(--font-mono);
   font-size: 1.4rem !important;
@@ -97,11 +88,6 @@
 .auth__switch {
   margin: 18px 0 0;
   text-align: center;
-}
-
-.auth__foot {
-  margin: 0;
-  font-size: 0.85rem;
 }
 
 /* Getting started: the step on the water, the body in cards below */
@@ -312,66 +298,6 @@
   margin: 8px 0 0;
   color: var(--ink-2);
   font-size: 1.05rem;
-}
-
-.guide__toc {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 8px;
-  margin: 20px 0 8px;
-}
-
-.guide__toc a {
-  padding: 6px 12px;
-  border: 1px solid var(--hair);
-  border-radius: var(--radius-pill);
-  background: var(--card);
-  color: var(--ink);
-  font-size: 0.85rem;
-  font-weight: 600;
-  text-decoration: none;
-}
-
-.guide__section {
-  scroll-margin-top: calc(var(--app-bar-h, 0px) + 12px);
-}
-
-.guide__section ul {
-  display: grid;
-  gap: 6px;
-  padding-left: 1.2em;
-}
-
-.guide__workflow {
-  display: grid;
-  gap: 10px;
-  margin: 0;
-  padding: 0;
-  list-style: none;
-  counter-reset: step;
-}
-
-.guide__workflow li {
-  display: grid;
-  grid-template-columns: 32px 1fr;
-  gap: 2px 12px;
-  padding: 14px 16px;
-  border-radius: var(--radius);
-  background: var(--card);
-  box-shadow: var(--raise);
-  counter-increment: step;
-}
-
-.guide__workflow li::before {
-  content: counter(step);
-  grid-row: span 2;
-  font-family: var(--font-display);
-  font-size: 1.6rem;
-  line-height: 1;
-}
-
-.guide__workflow span {
-  color: var(--ink-2);
 }
 
 .guide__cta {

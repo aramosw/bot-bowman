@@ -193,12 +193,6 @@ code {
   font-weight: 600;
 }
 
-.pill--small {
-  padding: 3px 10px;
-  font-size: 12px;
-  font-weight: 700;
-}
-
 /* Buttons, with the landing page's sheen: a lit top edge and a soft shadow on the deck.
    Primary is the pool's blue; the rest are white. */
 :root {
@@ -525,47 +519,6 @@ textarea.input {
 .segmented--small .segmented__button {
   min-height: 34px;
   font-size: 0.8rem;
-}
-
-.big-toggle {
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-  gap: 8px;
-  min-height: 56px;
-  padding: 0 18px;
-  border-radius: 16px;
-  border: 1px solid transparent;
-  background: var(--button);
-  box-shadow: var(--button-ring);
-  color: var(--ink);
-  font-size: 1.05rem;
-  font-weight: 600;
-  cursor: pointer;
-}
-
-.big-toggle--on {
-  background: var(--ink);
-  box-shadow: none;
-  color: var(--on-ink);
-}
-
-.big-toggle--quiet {
-  color: var(--muted);
-}
-
-.big-toggle--skip {
-  border-color: var(--warn);
-  background: var(--warn-bg);
-  color: var(--ink);
-}
-
-.big-toggle--icon {
-  padding: 0;
-}
-
-.big-toggle--noted {
-  border-color: var(--ink);
 }
 
 .icon-button--off {
