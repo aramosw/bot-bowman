@@ -1218,8 +1218,17 @@ a.month__cell:hover {
     margin-top: 0;
   }
 
+  /* Room under a title before its card (the sections are plain blocks, so no gap adds to it) */
   .cal-layout .section-title {
-    margin: 6px 0 -4px;
+    margin: 6px 0 12px;
+  }
+
+  .cal-layout .test-checklist__head .section-title {
+    margin-bottom: 0;
+  }
+
+  .cal-layout .test-checklist__head {
+    margin-bottom: 8px;
   }
 }
 
