@@ -1,5 +1,5 @@
 import { useLiveQuery } from 'dexie-react-hooks'
-import { useState } from 'react'
+import { useEffect, useState } from 'react'
 import { MODELS, type ProviderId } from '../../supabase/functions/coach/cost'
 import { coachIsFake } from '../coach/client'
 import { useCoachSpend } from '../coach/useCoachSpend'
@@ -25,9 +25,15 @@ const gbp = (n: number) => `£${n.toFixed(2)}`
 export function CoachSettings({ auth }: { auth: AuthState }) {
   const row = useLiveQuery(async () => (await db.settings.get(SETTINGS_ID)) ?? null, [])
   const spend = useCoachSpend(auth.status === 'signed-in')
+  // A Claude choice saved before goes back to Gemini, which the coach function reads from these settings.
+  useEffect(() => {
+    const saved = row?.coach
+    if (saved?.provider === 'claude') void updateSettings({ coach: { ...saved, provider: 'gemini', model: undefined } })
+  }, [row])
   if (row === undefined) return <p className="muted">Loading…</p>
   const coach: Coach = row?.coach ?? {}
-  const provider: ProviderId = coach.provider ?? 'gemini'
+  // For now the coach runs on Gemini's free tier only; a Claude choice saved before is moved back to it.
+  const provider: ProviderId = 'gemini'
   const set = (changes: Partial<Coach>) => updateSettings({ coach: { ...coach, ...changes } })
   const cap = coach.capGbp ?? 20
   const model = coach.model && MODELS[provider].includes(coach.model) ? coach.model : MODELS[provider][0]
@@ -37,24 +43,9 @@ export function CoachSettings({ auth }: { auth: AuthState }) {
       {coachIsFake && <p className="banner">The fake coach is on: replies are canned and nothing is sent.</p>}
       <div className="field">
         <span>Provider</span>
-        <div className="segmented" role="group" aria-label="Coach provider">
-          {(Object.keys(PROVIDER_LABEL) as ProviderId[]).map((p) => (
-            <button
-              key={p}
-              className={`segmented__button${p === provider ? ' segmented__button--on' : ''}`}
-              aria-pressed={p === provider}
-              onClick={() => set({ provider: p, model: MODELS[p][0] })}
-            >
-              {PROVIDER_LABEL[p]}
-            </button>
-          ))}
-        </div>
+        <p className="coach-settings__provider">{PROVIDER_LABEL[provider]}</p>
       </div>
-      <p className="muted">
-        {provider === 'gemini'
-          ? 'Free tier: nothing is billed, but Google uses what you send to improve its products. Switch to Claude to keep it private.'
-          : 'Pay as you go on your Anthropic key. Set a monthly limit on the key in the Anthropic Console as well.'}
-      </p>
+      <p className="muted">Nothing is billed, but Google uses what you send to improve its products.</p>
       <label className="field">
         <span>Model</span>
         <select className="input" value={model} onChange={(e) => set({ model: e.target.value })}>
