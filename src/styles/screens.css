@@ -461,45 +461,197 @@
   align-items: center;
 }
 
-/* Niggles */
+/* Niggles: open ones as cards with a bead the colour of their severity, the form, then resolved rows */
 .niggles {
   max-width: 720px;
   margin: 0 auto;
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+}
+
+.niggles .section-title {
+  margin: 8px 0 -2px;
+}
+
+.niggles__empty {
+  margin: 0;
+  font-size: 14px;
+}
+
+.niggles__list {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
 }
 
 .niggle-form,
-.severity {
-  display: grid;
+.niggle {
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+}
+
+.niggle-form .field > span,
+.niggle .field > span {
+  font-size: 13px;
+  font-weight: 600;
+  color: var(--ink-2);
+}
+
+.niggle-form__sev-head {
+  display: flex;
+  justify-content: space-between;
   gap: 10px;
 }
 
-.niggle-row {
+.niggle-form__sev-head b {
+  font-weight: 600;
+  color: var(--muted);
+}
+
+.niggle-form__saved {
+  margin: -6px 0 0;
+  font-size: 13px;
+}
+
+.area-chips {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+}
+
+.area-chip {
+  min-height: 40px;
+  padding: 0 14px;
+  border: 0;
+  border-radius: var(--radius-pill);
+  background: var(--tint);
+  color: var(--ink-2);
+  font: inherit;
+  font-size: 14px;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.area-chip--on {
+  background: var(--ink);
+  color: var(--on-ink);
+  font-weight: 650;
+}
+
+/* Severity: three keys that light up to the one chosen, yellow, amber, red */
+.sev-keys {
   display: grid;
-  gap: 6px;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 4px;
 }
 
-.niggle-row__top {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: baseline;
-  gap: 8px;
+.sev-key {
+  min-height: 44px;
+  padding: 0 6px;
+  border: 0;
+  border-radius: 10px;
+  background: var(--tint);
+  color: var(--muted);
+  font: inherit;
+  font-size: 14px;
+  font-weight: 600;
+  cursor: pointer;
 }
 
-.niggle-row__note {
+.sev-key b {
+  font-family: var(--font-label);
+  font-size: 17px;
+}
+
+.sev-key--on {
+  color: #ffffff;
+}
+
+.sev-key--1.sev-key--on {
+  background-color: var(--lane-yellow);
+  color: #0b1220;
+}
+
+.sev-key--2.sev-key--on {
+  background-color: #f59e0b;
+}
+
+.sev-key--3.sev-key--on {
+  background-color: var(--lane-red);
+}
+
+.niggle__name {
+  display: inline-flex;
+  align-items: center;
+  gap: 10px;
+}
+
+.niggle__bead {
+  flex: none;
+  width: 14px;
+  height: 14px;
+  border-radius: 50%;
+  background-color: #a3adbb;
+  background-image: var(--lit);
+  box-shadow: var(--floor);
+}
+
+.niggle__bead--1 {
+  background-color: var(--lane-yellow);
+}
+
+.niggle__bead--2 {
+  background-color: #f59e0b;
+}
+
+.niggle__bead--3 {
+  background-color: var(--lane-red);
+}
+
+.niggle__note {
   margin: 0;
+  font-size: 14px;
+  line-height: 1.45;
+  color: var(--ink-2);
 }
 
-.niggle-row__actions {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: center;
+.niggle__since {
+  margin: 0;
+  font-size: 13px;
+  color: var(--muted);
+}
+
+.niggle__actions {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(0, 1fr));
   gap: 8px;
 }
 
-.niggle-row__end {
-  display: flex;
+.niggle--past {
+  flex-direction: row;
   align-items: center;
-  gap: 6px;
+  gap: 12px;
+  min-height: 60px;
+  padding: 6px 8px 6px 16px;
+}
+
+.niggle__past-text {
+  flex: 1;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+}
+
+.niggle__past-text b {
+  font-size: 15px;
+  font-weight: 650;
+}
+
+.niggle__past-text span {
+  font-size: 13px;
+  color: var(--muted);
 }
 
 .severity-tag {
@@ -802,6 +954,25 @@
 .evidence {
   max-width: 720px;
   margin: 0 auto;
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+}
+
+.evidence__add {
+  align-self: flex-start;
+}
+
+.evidence__item {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.evidence__chips {
+  display: flex;
+  flex: none;
+  gap: 6px;
 }
 
 .coach__proposals,
@@ -809,10 +980,6 @@
 .evidence__list {
   display: grid;
   gap: 10px;
-}
-
-.coach__foot {
-  margin-top: 24px;
 }
 
 .proposal {
@@ -872,6 +1039,7 @@
   grid-template-columns: repeat(auto-fit, minmax(0, 1fr));
   gap: 8px;
 }
+
 .proposal--rejected,
 .proposal--stale {
   opacity: 0.7;
@@ -889,7 +1057,9 @@
 }
 
 .evidence__item p {
-  margin: 0 0 6px;
+  margin: 0;
+  font-size: 14px;
+  line-height: 1.5;
 }
 
 .evidence__unverified {

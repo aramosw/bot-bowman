@@ -14,39 +14,82 @@ import {
 } from '../db/niggles'
 import type { Niggle, NiggleSeverity } from '../db/types'
 import { appToday } from '../lib/clock'
-import { formatDayMonth, type IsoDate } from '../lib/dates'
+import { dayLong, formatDayMonth, formatDayMonthLong, type IsoDate } from '../lib/dates'
 import { niggleRule } from '../lib/fatigue'
 import { useFatigueSettings } from '../db/settings'
 import { href } from '../routes'
 import { Icon } from '../components/Icon'
+import { WaterHeader } from '../components/pool/Water'
 
 const SEVERITIES: NiggleSeverity[] = [1, 2, 3]
+
+/** The first word of the severity's label ("Mild"), for the keys. */
+const SEVERITY_WORD = (s: NiggleSeverity) => SEVERITY_LABEL[s].split(':')[0]
 
 /** MOB-1: flag a niggle (area, severity 1–3, start / end). Open niggles show on the dashboard. */
 export function NigglesScreen() {
   const today = appToday()
   const niggles = useLiveQuery(() => db.niggles.orderBy('startDate').reverse().toArray(), [])
-  if (!niggles) return <p className="muted">Loading…</p>
-  const open = niggles.filter((n) => !n.endDate || n.endDate >= today)
-  const past = niggles.filter((n) => !open.includes(n))
+  const open = niggles?.filter((n) => !n.endDate || n.endDate >= today) ?? []
+  const past = niggles?.filter((n) => !open.includes(n)) ?? []
 
   return (
-    <section className="niggles">
-      <a className="back-link label" href={href({ name: 'home' })}>
-        <Icon name="chevronLeft" size={16} />
-        This Week
-      </a>
-      <h1 className="screen-title">Niggles</h1>
-      <NiggleForm today={today} />
-      <h2 className="section-title">Open</h2>
-      {open.length === 0 ? <p className="muted">No open niggles.</p> : <NiggleList niggles={open} today={today} />}
-      {past.length > 0 && (
-        <>
-          <h2 className="section-title">Resolved</h2>
-          <NiggleList niggles={past} today={today} />
-        </>
+    <>
+      <WaterHeader
+        back={{ href: href({ name: 'coach' }), label: 'Coach' }}
+        title="Niggles"
+        lede="Small aches worth watching. The coach plans round open ones; anything sharp or getting worse is one for a physio."
+      />
+      {!niggles ? (
+        <p className="muted">Loading…</p>
+      ) : (
+        <section className="niggles">
+          <h2 className="section-title">Open</h2>
+          {open.length === 0 ? (
+            <p className="muted niggles__empty">No open niggles.</p>
+          ) : (
+            <ul className="plain-list niggles__list">
+              {open.map((n) => (
+                <OpenNiggle key={n.id} niggle={n} today={today} />
+              ))}
+            </ul>
+          )}
+          <h2 className="section-title">Flag a Niggle</h2>
+          <NiggleForm today={today} />
+          {past.length > 0 && (
+            <>
+              <h2 className="section-title">Resolved</h2>
+              <ul className="plain-list niggles__list">
+                {past.map((n) => (
+                  <PastNiggle key={n.id} niggle={n} />
+                ))}
+              </ul>
+            </>
+          )}
+        </section>
       )}
-    </section>
+    </>
+  )
+}
+
+/** Three keys, warmer as they go: yellow, amber, red. */
+function SeverityKeys({ value, onChange, label }: { value: NiggleSeverity; onChange: (s: NiggleSeverity) => void; label: string }) {
+  return (
+    <div className="sev-keys" role="radiogroup" aria-label={label}>
+      {SEVERITIES.map((s) => (
+        <button
+          key={s}
+          type="button"
+          role="radio"
+          aria-checked={value === s}
+          title={SEVERITY_LABEL[s]}
+          className={`sev-key sev-key--${s}${value >= s ? ' sev-key--on' : ''}`}
+          onClick={() => onChange(s)}
+        >
+          <b>{s}</b> {SEVERITY_WORD(s)}
+        </button>
+      ))}
+    </div>
   )
 }
 
@@ -77,132 +120,123 @@ function NiggleForm({ today }: { today: IsoDate }) {
 
   return (
     <div className="card niggle-form">
-      <h2 className="label">Flag a Niggle</h2>
       <div className="field">
         <span>Area</span>
-        <div className="chips" role="group" aria-label="Area">
+        <div className="area-chips" role="group" aria-label="Area">
           {NIGGLE_AREAS.map((a) => (
             <button
               key={a}
-              className={`rpe__button${!other && area === a ? ' rpe__button--on' : ''}`}
+              className={`area-chip${!other && area === a ? ' area-chip--on' : ''}`}
               aria-pressed={!other && area === a}
               onClick={() => pick(!other && area === a ? '' : a, false)}
             >
               {a}
             </button>
           ))}
-          <button
-            className={`rpe__button${other ? ' rpe__button--on' : ''}`}
-            aria-pressed={other}
-            onClick={() => pick('', !other)}
-          >
+          <button className={`area-chip${other ? ' area-chip--on' : ''}`} aria-pressed={other} onClick={() => pick('', !other)}>
             Other
           </button>
         </div>
-        {other && (
-          <TextInput label="Other area" placeholder="e.g. left wrist" value={area} onChange={(v) => setArea(v ?? '')} />
-        )}
+        {other && <TextInput label="Other area" placeholder="e.g. left wrist" value={area} onChange={(v) => setArea(v ?? '')} />}
       </div>
       <div className="field">
-        <span>Severity</span>
-        <div className="severity" role="radiogroup" aria-label="Severity">
-          {SEVERITIES.map((s) => (
-            <label key={s} className="check">
-              <input type="radio" name="severity" checked={severity === s} onChange={() => setSeverity(s)} />
-              {s} · {SEVERITY_LABEL[s]}
-            </label>
-          ))}
-        </div>
+        <span className="niggle-form__sev-head">
+          Severity <b>{SEVERITY_LABEL[severity].split(': ')[1]}</b>
+        </span>
+        <SeverityKeys value={severity} onChange={setSeverity} label="Severity" />
       </div>
       <label className="field">
         <span>Since</span>
-        <input
-          className="input"
-          type="date"
-          value={startDate}
-          onChange={(e) => e.target.value && setStartDate(e.target.value)}
-        />
+        <input className="input" type="date" value={startDate} onChange={(e) => e.target.value && setStartDate(e.target.value)} />
       </label>
       <label className="field">
         <span>Note</span>
         <TextInput label="Niggle note" value={note} placeholder="What it feels like, what sets it off" onChange={setNote} />
       </label>
-      <div className="button-row">
-        <button className="button button--primary" disabled={!area.trim()} onClick={submit}>
-          Flag Niggle
-        </button>
-        {saved && <span className="muted">Saved</span>}
-      </div>
+      <button className="button button--primary" disabled={!area.trim()} onClick={submit}>
+        Flag It
+      </button>
+      {saved && <p className="muted niggle-form__saved">Saved. It shows under Open.</p>}
     </div>
   )
 }
 
-function NiggleList({ niggles, today }: { niggles: Niggle[]; today: IsoDate }) {
+function OpenNiggle({ niggle: n, today }: { niggle: Niggle; today: IsoDate }) {
   const settings = useFatigueSettings()
+  const rule = niggleRule(n.bodyArea, settings?.niggleAdvice)
   return (
-    <ul className="plain-list">
-      {niggles.map((n) => {
-        const rule = niggleRule(n.bodyArea, settings?.niggleAdvice)
-        const isOpen = !n.endDate || n.endDate >= today
-        return (
-          <li key={n.id} className="card niggle-row">
-            <div className="niggle-row__top">
-              <strong>{n.bodyArea}</strong>
-              <span className={`severity-tag severity-tag--${n.severity}`}>{n.severity}/3</span>
-              <span className="muted">
-                {formatDayMonth(n.startDate)}
-                {n.endDate ? ` – ${formatDayMonth(n.endDate)}` : ' – now'}
-              </span>
-            </div>
-            {n.note && <p className="niggle-row__note">{n.note}</p>}
-            {isOpen && rule && <p className="muted">{rule} (suggested, not applied)</p>}
-            <div className="niggle-row__actions">
-              <select
-                className="input"
-                aria-label={`${n.bodyArea} severity`}
-                value={n.severity}
-                onChange={(e) => updateNiggle(n.id, { severity: Number(e.target.value) as NiggleSeverity })}
-              >
-                {SEVERITIES.map((s) => (
-                  <option key={s} value={s}>
-                    Severity {s}
-                  </option>
-                ))}
-              </select>
-              <label className="niggle-row__end">
-                <span className="muted">Last Day</span>
-                <input
-                  className="input"
-                  type="date"
-                  aria-label={`${n.bodyArea} last day`}
-                  value={n.endDate ?? ''}
-                  min={n.startDate}
-                  onChange={(e) => (e.target.value ? resolveNiggle(n.id, e.target.value) : reopenNiggle(n.id))}
-                />
-              </label>
-              {!n.endDate ? (
-                <button className="button" onClick={() => resolveNiggle(n.id, today)}>
-                  Resolved Today
-                </button>
-              ) : (
-                <button className="button" onClick={() => reopenNiggle(n.id)}>
-                  Reopen
-                </button>
-              )}
-              <button
-                className="button"
-                onClick={async () => {
-                  if (await confirmAction(`Delete the ${n.bodyArea.toLowerCase()} niggle?`, { confirmLabel: 'Delete', danger: true })) {
-                    await deleteNiggle(n.id)
-                  }
-                }}
-              >
-                Delete
-              </button>
-            </div>
-          </li>
-        )
-      })}
-    </ul>
+    <li className="card niggle">
+      <div className="card__head">
+        <span className="niggle__name">
+          <i className={`niggle__bead niggle__bead--${n.severity}`} aria-hidden="true" />
+          <h3 className="card__title">{n.bodyArea}</h3>
+        </span>
+        <span className={`chip ${n.severity === 3 ? 'chip--bad' : 'chip--warn'}`}>{n.severity} / 3</span>
+      </div>
+      {n.note && <p className="niggle__note">{n.note}</p>}
+      {rule && <p className="carry-note">{rule} (suggested, not applied)</p>}
+      <p className="niggle__since">
+        Since {dayLong(n.startDate)} {formatDayMonthLong(n.startDate)}
+      </p>
+      <SeverityKeys
+        value={n.severity}
+        onChange={(severity) => updateNiggle(n.id, { severity })}
+        label={`${n.bodyArea} severity`}
+      />
+      <label className="field niggle__end">
+        <span>Last Day</span>
+        <input
+          className="input"
+          type="date"
+          aria-label={`${n.bodyArea} last day`}
+          value={n.endDate ?? ''}
+          min={n.startDate}
+          onChange={(e) => (e.target.value ? resolveNiggle(n.id, e.target.value) : reopenNiggle(n.id))}
+        />
+      </label>
+      <div className="niggle__actions">
+        {!n.endDate && (
+          <button className="button" onClick={() => resolveNiggle(n.id, today)}>
+            Resolved Today
+          </button>
+        )}
+        <DeleteButton niggle={n} />
+      </div>
+    </li>
+  )
+}
+
+function PastNiggle({ niggle: n }: { niggle: Niggle }) {
+  return (
+    <li className="card niggle niggle--past">
+      <i className="niggle__bead" aria-hidden="true" />
+      <span className="niggle__past-text">
+        <b>{n.bodyArea}</b>
+        <span>
+          {formatDayMonth(n.startDate)} – {formatDayMonth(n.endDate ?? n.startDate)} · {n.severity} / 3
+        </span>
+      </span>
+      <button className="link-button" onClick={() => reopenNiggle(n.id)}>
+        Reopen
+      </button>
+      <DeleteButton niggle={n} small />
+    </li>
+  )
+}
+
+function DeleteButton({ niggle: n, small }: { niggle: Niggle; small?: boolean }) {
+  async function remove() {
+    if (await confirmAction(`Delete the ${n.bodyArea.toLowerCase()} niggle?`, { confirmLabel: 'Delete', danger: true })) {
+      await deleteNiggle(n.id)
+    }
+  }
+  return small ? (
+    <button className="log-card__icon" aria-label={`Delete the ${n.bodyArea} niggle`} onClick={remove}>
+      <Icon name="trash" size={18} />
+    </button>
+  ) : (
+    <button className="button" onClick={remove}>
+      Delete
+    </button>
   )
 }

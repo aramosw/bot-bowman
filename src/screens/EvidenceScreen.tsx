@@ -6,6 +6,7 @@ import type { EvidenceGrade, EvidenceItem } from '../db/types'
 import { confirmAction } from '../lib/confirm'
 import { newId } from '../lib/exercises'
 import { href } from '../routes'
+import { WaterHeader } from '../components/pool/Water'
 
 const GRADES: Array<[EvidenceGrade, string]> = [
   ['S', 'Strong'],
@@ -25,31 +26,30 @@ export function EvidenceScreen() {
   const sorted = [...items].sort((a, b) => Number(b.verified) - Number(a.verified) || a.title.localeCompare(b.title))
 
   return (
+    <>
+      <WaterHeader
+        back={{ href: href({ name: 'coach' }), label: 'Coach' }}
+        title="Evidence Library"
+        lede="Claims the coach may cite, with their sources. Only items you've ticked Verified go to the coach; anything else it grades as your data, coaching consensus or judgement."
+      />
     <section className="evidence">
-      <p>
-        <a href={href({ name: 'coach' })}>← Coach</a>
-      </p>
-      <h1 className="screen-title">Evidence Library</h1>
-      <p className="muted">
-        Claims the coach may cite, with their sources. Only items ticked Verified (you checked the source yourself) are sent to the coach; anything else it
-        must grade as your data, coaching consensus or judgement.
-      </p>
       {!editing && (
-        <div className="button-row">
-          <button className="button button--primary" onClick={() => setEditing(blank())}>
-            Add Item
-          </button>
-        </div>
+        <button className="button button--primary evidence__add" onClick={() => setEditing(blank())}>
+          Add Item
+        </button>
       )}
       {editing && <EvidenceForm item={editing} onClose={() => setEditing(undefined)} />}
       {sorted.length === 0 && !editing && <p className="muted">The library is empty.</p>}
       <ul className="plain-list evidence__list">
         {sorted.map((e) => (
           <li key={e.id} className="card evidence__item">
-            <p>
-              <strong>{e.title}</strong> <span className="pill pill--small">{e.grade}</span>{' '}
-              <span className={`pill pill--small${e.verified ? '' : ' evidence__unverified'}`}>{e.verified ? 'Verified' : 'Not Verified'}</span>
-            </p>
+            <div className="card__head">
+              <h2 className="card__title">{e.title}</h2>
+              <span className="evidence__chips">
+                <span className="chip">[{e.grade}]</span>
+                <span className={`chip${e.verified ? ' chip--ok' : ' chip--warn'}`}>{e.verified ? 'Verified' : 'Not Verified'}</span>
+              </span>
+            </div>
             <p>{e.claim}</p>
             {e.implications && <p className="muted">{e.implications}</p>}
             {e.sources?.map((s, i) => (
@@ -81,6 +81,7 @@ export function EvidenceScreen() {
         ))}
       </ul>
     </section>
+    </>
   )
 }
 
