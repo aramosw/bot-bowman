@@ -1,28 +1,46 @@
 /* Calendar: shared header, Day, Week and Month views. */
 
-/* The header (switch, arrows, date, title, week strip) scrolls with the view; only the app bar stays pinned. */
-.cal-head {
-  display: flex;
-  flex-direction: column;
-  gap: 18px;
-  margin: 4px 0 20px;
-}
-
-.cal-head__controls {
+/* The header, on the water (CalendarHeader): kicker and title, the arrows either side of the period's
+   dates, the block as a rope, the view switch. It scrolls away with the view. */
+.cal-head__steps {
   display: flex;
   align-items: center;
-  justify-content: space-between;
   gap: 8px;
+}
+
+.cal-head__period {
+  flex: 1;
+  min-width: 0;
+  font-size: 16px;
+  font-weight: 650;
+  text-align: center;
+}
+
+.cal-head__today {
+  min-height: 40px;
+  padding: 0 14px;
+  font-size: 14px;
+}
+
+/* The period's dates beside the title: only on the laptop, where they leave the arrows */
+.cal-head__range {
+  display: none;
+  color: var(--lane-navy);
+  font-weight: 600;
+}
+
+[data-palette='night'] .cal-head__range {
+  color: #9ec4ff;
+}
+
+.cal-head__banner {
+  margin: 0;
+  box-shadow: none;
 }
 
 /* What changes when the view or period changes; it slides or fades in (see CalendarScreen). */
 .cal-body {
   min-width: 0;
-}
-
-.segmented--inline {
-  display: inline-grid;
-  grid-auto-columns: auto;
 }
 
 a.segmented__button {
@@ -34,64 +52,29 @@ a.segmented__button {
   text-decoration: none;
 }
 
-.cal-head__steps {
-  display: inline-flex;
-  align-items: center;
-  gap: 6px;
-  margin-left: auto;
+.cal-head__views {
+  padding: 4px;
+  gap: 4px;
 }
 
-.cal-head__today {
+.cal-head__views .segmented__button {
   min-height: 40px;
-  padding: 0 14px;
+  color: var(--ink);
   font-size: 14px;
 }
 
-.cal-head__banner {
-  margin: 0;
+.cal-head__views .segmented__button--on {
+  font-weight: 650;
 }
 
-/* Narrow phones: the view switch, Today and both arrows must fit one row (375 px overflowed by 16 px). */
-@media (max-width: 420px) {
-  .cal-head__controls {
-    gap: 6px;
-  }
-
-  .cal-head__controls a.segmented__button {
-    padding: 0 10px;
-  }
-
-  .cal-head__steps {
-    gap: 4px;
-  }
-
-  .cal-head__today {
-    padding: 0 10px;
-  }
-}
-
-.cal-head__title {
+/* The block as a length of rope on frosted glass */
+.cal-head__rope {
   display: flex;
   flex-direction: column;
-  gap: 12px;
-}
-
-.cal-head__name {
-  font-size: clamp(3.25rem, 14vw, 4rem);
-}
-
-.cal-head__sub {
-  font-family: var(--font-sans);
-  font-size: 1rem;
-  letter-spacing: 0;
-  color: var(--muted);
-}
-
-.cal-head__week {
-  display: flex;
-  flex-direction: column;
-  gap: 4px;
-  margin-top: -2px;
+  gap: 8px;
+  padding: 12px 14px;
+  border-radius: 16px;
+  background: var(--glass);
 }
 
 .cal-head__meta {
@@ -99,83 +82,146 @@ a.segmented__button {
   justify-content: space-between;
   gap: 12px;
   flex-wrap: wrap;
+  font-size: 13px;
+  font-weight: 600;
 }
 
 .label--ink {
   color: var(--ink);
 }
 
-.block-strip {
+.block-rope {
+  position: relative;
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+}
+
+/* The cable the beads hang on */
+.block-rope::before {
+  content: '';
+  position: absolute;
+  left: 0;
+  right: 0;
+  top: 50%;
+  height: 2px;
+  margin-top: -1px;
+  background: var(--cable);
+}
+
+.block-rope__week {
+  position: relative;
   display: grid;
-  gap: 4px;
+  place-items: center;
+  min-width: 28px;
+  min-height: 32px;
+  color: inherit;
+  text-decoration: none;
 }
 
-.block-strip__week {
-  display: block;
-  padding: 6px 0;
+/* A bead, lit from the top left, with its shadow on the pool floor */
+.block-rope__bead {
+  display: grid;
+  place-items: center;
+  width: 20px;
+  height: 20px;
+  border-radius: 50%;
+  background-color: var(--rope-white);
+  background-image: var(--lit);
+  box-shadow: var(--floor);
+  color: var(--muted);
+  font-family: var(--font-label);
+  font-size: 11px;
+  font-style: normal;
+  font-weight: 700;
+  line-height: 1;
 }
 
-.block-strip__week i {
-  display: block;
-  height: 4px;
-  border-radius: 2px;
-  background: var(--hair);
+.block-rope__bead--normal.is-past {
+  background-color: var(--rope);
 }
 
-.block-strip__week--test i {
-  background: color-mix(in srgb, var(--test) 45%, var(--hair));
+.block-rope__bead--deload {
+  box-shadow: inset 0 0 0 1.5px #a3adbb, var(--floor);
 }
 
-.block-strip__week--deload i {
-  background: color-mix(in srgb, var(--deload) 55%, var(--hair));
+.block-rope__bead--test {
+  background-color: var(--lane-red);
+  color: #ffffff;
 }
 
-.block-strip__week.is-past i {
-  opacity: 0.55;
+.block-rope__bead.is-shown {
+  background-color: var(--lane-yellow);
+  color: #0b1220;
+  box-shadow: 0 0 0 3px rgb(255 197 61 / 0.35), var(--floor);
 }
 
-.block-strip__week--normal.is-past i {
-  background: var(--ink-2);
-  opacity: 0.35;
-}
-
-.block-strip__week.is-shown i {
-  background: var(--ink);
-  opacity: 1;
-}
-
-/* Wide screens: the title on the left, the switch and arrows on its right, the week strip underneath. */
+/* Wide screens: the title on the left with its dates, the switch and arrows on its right, the rope
+   underneath. */
 @media (min-width: 900px) {
   .cal-head {
     display: grid;
-    grid-template-columns: minmax(0, 1fr) auto;
+    grid-template-columns: minmax(0, 1fr) auto auto;
+    grid-template-areas:
+      'title views steps'
+      'banner banner banner'
+      'rope rope rope';
     align-items: end;
-    gap: 16px 24px;
+    gap: 18px 10px;
   }
 
-  .cal-head__controls {
-    grid-column: 2;
-    grid-row: 1;
+  .cal-head .water-head__title {
+    grid-area: title;
   }
 
-  .cal-head__title {
-    grid-column: 1;
-    grid-row: 1;
+  .cal-head__views {
+    grid-area: views;
+    display: inline-grid;
+    grid-auto-columns: auto;
+  }
+
+  .cal-head__views .segmented__button {
+    padding: 0 16px;
+  }
+
+  .cal-head__steps {
+    grid-area: steps;
+  }
+
+  .cal-head__period {
+    display: none;
+  }
+
+  .cal-head__range {
+    display: inline;
   }
 
   .cal-head__banner {
-    grid-column: 1 / -1;
-    grid-row: 2;
+    grid-area: banner;
   }
 
-  .cal-head__week {
-    grid-column: 1 / -1;
-    grid-row: 3;
-    margin-top: 0;
+  .cal-head__rope {
+    grid-area: rope;
+    flex-direction: row;
+    align-items: center;
+    gap: 16px;
+    padding: 12px 16px;
   }
 
-  .cal-head__name {
-    font-size: 6rem;
+  .cal-head__meta {
+    flex-direction: column;
+    gap: 0;
+    min-width: 12em;
+  }
+
+  .block-rope {
+    flex: 1;
+  }
+
+  .block-rope__bead {
+    width: 22px;
+    height: 22px;
+    font-size: 12px;
   }
 }
 
@@ -975,7 +1021,7 @@ a.month__cell:hover {
     gap: 12px;
   }
 
-  .cal-head__name {
-    font-size: 2.75rem;
+  .cal-head .water-head__name {
+    font-size: 28px;
   }
 }
