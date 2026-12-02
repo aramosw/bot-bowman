@@ -1,6 +1,6 @@
 import { useEffect, useLayoutEffect, useRef, useState, type CSSProperties, type RefObject } from 'react'
 import { Deck, KitZone } from '../components/pool/Deck'
-import { CoachExample, FatigueExamples, SwimSetExample, WeekExample } from '../components/pool/Examples'
+import { CoachExample, FatigueExamples, SwimSetExample, TodayExample, WeekExample } from '../components/pool/Examples'
 import { Kit, KitSymbols, type KitName } from '../components/pool/Kit'
 import { KIT_COLOURS } from '../components/pool/kitColours'
 import { Lane } from '../components/pool/Lane'
@@ -40,16 +40,13 @@ function Headline() {
   )
 }
 
-/** Where a real screen of the app will go: a phone, holding a placeholder for now. */
+/** A phone showing the app's Today screen, drawn with example data. */
 function AppPreview() {
   return (
-    <div className="phone" role="img" aria-label="A screen of the app, coming soon">
+    <div className="phone" role="img" aria-label="The app's Today screen">
       <div className="phone__screen">
+        <TodayExample />
         <span className="phone__notch" />
-        <p>
-          App preview
-          <small>Coming soon</small>
-        </p>
       </div>
     </div>
   )

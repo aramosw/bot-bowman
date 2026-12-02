@@ -1,6 +1,9 @@
 // Small pieces of the app with example data, for the landing page. Drawn here, not live; hidden from
 // screen readers, since the copy beside each says the same in words.
-import { useEffect, useRef, useState, type CSSProperties } from 'react'
+import { useEffect, useLayoutEffect, useRef, useState, type CSSProperties } from 'react'
+import { Icon, type IconName } from '../Icon'
+import { StatusMark } from '../StatusMark'
+import { Wordmark } from '../Wordmark'
 
 const WEEK: Array<{ day: string; items: Array<{ kind: 'swim' | 'gym'; label: string; time: string }> }> = [
   { day: 'Mon', items: [{ kind: 'swim', label: 'Club swim', time: '06:30' }, { kind: 'gym', label: 'Lower A', time: '18:00' }] },
@@ -178,6 +181,125 @@ export function CoachExample() {
           <span>Accept</span>
           <span>Reject</span>
         </span>
+      </div>
+    </div>
+  )
+}
+
+const SCORES = [
+  { label: 'Sleep', value: 4 },
+  { label: 'Soreness', value: 3 },
+  { label: 'Stress', value: 4 },
+  { label: 'Motivation', value: 5 },
+]
+
+const TABS: Array<{ label: string; icon: IconName }> = [
+  { label: 'Calendar', icon: 'calendar' },
+  { label: 'Plan', icon: 'list' },
+  { label: 'Analytics', icon: 'chart' },
+  { label: 'Coach', icon: 'chat' },
+  { label: 'Settings', icon: 'sliders' },
+]
+
+/** The width the Today screen is drawn at, a phone's; it's scaled down to fit the frame it sits in. */
+const DRAWN_WIDTH = 375
+
+/**
+ * The Today screen, drawn with the app's own cards for the landing page's phone: the water with the
+ * logo and the day, the check-in, the day's two sessions, and the tab bar.
+ */
+export function TodayExample() {
+  const root = useRef<HTMLDivElement>(null)
+  useLayoutEffect(() => {
+    const el = root.current
+    const frame = el?.parentElement
+    if (!el || !frame) return
+    const fit = () => el.style.setProperty('--k', String(frame.clientWidth / DRAWN_WIDTH))
+    fit()
+    const ro = new ResizeObserver(fit)
+    ro.observe(frame)
+    return () => ro.disconnect()
+  }, [])
+  return (
+    <div className="extoday" aria-hidden="true" ref={root}>
+      <div className="pool-head extoday__water">
+        <div className="extoday__head">
+          <div className="app-bar">
+            <span className="app-name">
+              <Wordmark />
+            </span>
+            <i className="sync-dot sync-dot--idle" />
+          </div>
+          <p className="extoday__day">Today · Wed</p>
+        </div>
+      </div>
+      <div className="gutter" />
+      <div className="extoday__deck">
+        <div className="card day-status">
+          <div className="card__head">
+            <span className="card__title">Check-In</span>
+            <span className="chip chip--ok">Fatigue Green</span>
+          </div>
+          <dl className="score-tiles">
+            {SCORES.map((s) => (
+              <div key={s.label}>
+                <dt>{s.label}</dt>
+                <dd>
+                  {s.value}
+                  <span> / 5</span>
+                </dd>
+              </div>
+            ))}
+          </dl>
+        </div>
+        <div className="session-card session-card--gym">
+          <div className="session-card__top">
+            <span className="kind">
+              <i className="kind__dot kind__dot--gym" />
+              Gym · 08:00
+            </span>
+            <StatusMark status="done" />
+          </div>
+          <span className="session-card__name">Lower A</span>
+          <p className="session-card__stat">
+            <span className="display num">420</span>
+            <span className="label">sRPE</span>
+          </p>
+        </div>
+        <div className="session-card session-card--swim">
+          <div className="session-card__top">
+            <span className="kind">
+              <i className="kind__dot kind__dot--swim" />
+              Swim · 14:00
+            </span>
+            <StatusMark status="planned" />
+          </div>
+          <span className="session-card__name">Speed + Technique</span>
+          <ul className="lines">
+            <li>
+              <b>Speed</b>
+              <span className="lines__value">6 × 15 m free</span>
+            </li>
+            <li>
+              <b>Technique</b>
+              <span className="lines__value">4 × 50 m breast</span>
+            </li>
+          </ul>
+          <div className="session-card__actions">
+            <span className="button button--primary session-card__log">
+              Log Session
+              <Icon name="arrowRight" size={16} />
+            </span>
+          </div>
+        </div>
+      </div>
+      <div className="extoday__tabs">
+        {TABS.map((t, i) => (
+          <span key={t.label} className={i === 0 ? 'is-on' : undefined}>
+            <Icon name={t.icon} size={22} />
+            {t.label}
+          </span>
+        ))}
       </div>
     </div>
   )
