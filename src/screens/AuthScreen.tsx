@@ -1,8 +1,10 @@
-import { useEffect, useState, type FormEvent, type ReactNode } from 'react'
+import { useEffect, useState, type FormEvent, type KeyboardEvent, type ReactNode } from 'react'
 import {
   confirmReset,
   confirmSignUp,
   MIN_PASSWORD,
+  passwordStrength,
+  strengthTip,
   resendSignUpCode,
   sendResetCode,
   setPassword,
@@ -202,9 +204,7 @@ export function AuthScreen({ mode, auth }: { mode: AuthMode; auth: AuthState }) 
             />
           </label>
           {messages}
-          <button className="button button--primary auth__submit" type="submit" disabled={busy}>
-            {busy ? 'Checking…' : mode === 'reset' ? 'Continue' : 'Confirm Account'}
-          </button>
+          <Submit busy={busy}>{mode === 'reset' ? 'Continue' : 'Confirm Account'}</Submit>
         </form>
         <div className="auth__alt">
           <button className="link-button" type="button" onClick={resend} disabled={busy || resendIn > 0}>
@@ -237,12 +237,10 @@ export function AuthScreen({ mode, auth }: { mode: AuthMode; auth: AuthState }) 
             show={showPassword}
             onToggle={() => setShowPassword((s) => !s)}
             autoComplete="new-password"
-            hint={`At least ${MIN_PASSWORD} characters.`}
+            strength
           />
           {messages}
-          <button className="button button--primary auth__submit" type="submit" disabled={busy}>
-            {busy ? 'Saving…' : 'Save Password'}
-          </button>
+          <Submit busy={busy}>Save Password</Submit>
         </form>
       </AuthFrame>
     )
@@ -274,7 +272,7 @@ export function AuthScreen({ mode, auth }: { mode: AuthMode; auth: AuthState }) 
             show={showPassword}
             onToggle={() => setShowPassword((s) => !s)}
             autoComplete={mode === 'signUp' ? 'new-password' : 'current-password'}
-            hint={mode === 'signUp' ? `At least ${MIN_PASSWORD} characters.` : undefined}
+            strength={mode === 'signUp'}
             extra={
               mode === 'signIn' && (
                 <a className="auth__forgot" href={href({ name: 'reset' })}>
@@ -285,9 +283,9 @@ export function AuthScreen({ mode, auth }: { mode: AuthMode; auth: AuthState }) 
           />
         )}
         {messages}
-        <button className="button button--primary auth__submit" type="submit" disabled={busy}>
-          {busy ? 'One Moment…' : mode === 'signIn' ? 'Sign In' : mode === 'signUp' ? 'Create Account' : 'Send Code'}
-        </button>
+        <Submit busy={busy} arrow={mode !== 'reset'}>
+          {mode === 'signIn' ? 'Sign In' : mode === 'signUp' ? 'Create Account' : 'Send Code'}
+        </Submit>
       </form>
       <p className="auth__switch muted">
         {mode === 'signIn' ? (
@@ -308,15 +306,48 @@ export function AuthScreen({ mode, auth }: { mode: AuthMode; auth: AuthState }) 
   )
 }
 
+/** Submit, with five beads of rope bobbing over its label while the request runs. */
+function Submit({ busy, arrow, children }: { busy: boolean; arrow?: boolean; children: ReactNode }) {
+  return (
+    <button className={`button button--primary auth__submit${busy ? ' is-busy' : ''}`} type="submit" disabled={busy} aria-busy={busy}>
+      <span className="auth__submit-label">
+        {children}
+        {arrow && (
+          <span className="arrow" aria-hidden="true">
+            →
+          </span>
+        )}
+      </span>
+      {busy && (
+        <span className="loader" aria-hidden="true">
+          <i />
+          <i />
+          <i />
+          <i />
+          <i />
+        </span>
+      )}
+      {busy && <span className="visually-hidden">One moment</span>}
+    </button>
+  )
+}
+
+const STRENGTH = ['', 'Too short', 'Weak', 'Okay', 'Good', 'Strong']
+
 function PasswordField(props: {
   value: string
   onChange: (value: string) => void
   show: boolean
   onToggle: () => void
   autoComplete: string
-  hint?: string
+  /** Show the password's strength on five beads of rope (new passwords). */
+  strength?: boolean
   extra?: ReactNode
 }) {
+  const [capsLock, setCapsLock] = useState(false)
+  const checkCaps = (e: KeyboardEvent<HTMLInputElement>) => setCapsLock(e.getModifierState?.('CapsLock') ?? false)
+  const level = passwordStrength(props.value)
+  const tip = strengthTip(props.value)
   return (
     <div className="field">
       <span className="auth__label-row">
@@ -331,14 +362,32 @@ function PasswordField(props: {
           autoComplete={props.autoComplete}
           required
           minLength={props.autoComplete === 'new-password' ? MIN_PASSWORD : undefined}
+          aria-describedby={props.strength ? 'auth-strength' : undefined}
           value={props.value}
           onChange={(e) => props.onChange(e.target.value)}
+          onKeyDown={checkCaps}
+          onKeyUp={checkCaps}
+          onBlur={() => setCapsLock(false)}
         />
         <button className="auth__reveal" type="button" onClick={props.onToggle} aria-pressed={props.show}>
           {props.show ? 'Hide' : 'Show'}
         </button>
       </span>
-      {props.hint && <span className="auth__hint muted">{props.hint}</span>}
+      {props.strength && (
+        <span className="strength" id="auth-strength" data-level={level}>
+          <span className="strength__rope" aria-hidden="true">
+            <i />
+            <i />
+            <i />
+            <i />
+            <i />
+          </span>
+          <span className="strength__label" aria-live="polite">
+            {props.value ? `${STRENGTH[level]}${tip ? ` · ${tip}` : ''}` : `At least ${MIN_PASSWORD} characters`}
+          </span>
+        </span>
+      )}
+      {capsLock && <span className="auth__caps">Caps Lock is on</span>}
     </div>
   )
 }

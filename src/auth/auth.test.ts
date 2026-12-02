@@ -1,5 +1,5 @@
 import { describe, expect, it, vi } from 'vitest'
-import { authMessage, cleanCode, confirmSignUp, signIn, signUp, verifyLinkInUrl, type AuthClient } from './auth'
+import { authMessage, cleanCode, confirmSignUp, passwordStrength, signIn, signUp, strengthTip, verifyLinkInUrl, type AuthClient } from './auth'
 
 function authError(code: string, status = 400) {
   return { name: 'AuthApiError', message: `raw ${code}`, code, status }
@@ -78,5 +78,30 @@ describe('verifyLinkInUrl', () => {
   it('ignores an address without a link', async () => {
     const location = { search: '', pathname: '/', hash: '#/' } as Location
     expect(await verifyLinkInUrl(fakeAuth({}), location, {} as History)).toBeUndefined()
+  })
+})
+
+describe('passwordStrength', () => {
+  it('is 0 when empty and 1 under the minimum, whatever the mix', () => {
+    expect(passwordStrength('')).toBe(0)
+    expect(passwordStrength('Ab1!')).toBe(1)
+  })
+
+  it('climbs with length, mixed case, a number and a symbol', () => {
+    expect(passwordStrength('swimming')).toBe(1)
+    expect(passwordStrength('Swimming')).toBe(2)
+    expect(passwordStrength('Swimming4')).toBe(3)
+    expect(passwordStrength('Swimming4!')).toBe(4)
+    expect(passwordStrength('Swimming400m!')).toBe(5)
+  })
+})
+
+describe('strengthTip', () => {
+  it('asks for what comes first: length, a number, mixed case, then more length', () => {
+    expect(strengthTip('swim')).toBe('4 more characters')
+    expect(strengthTip('swimming')).toBe('add a number')
+    expect(strengthTip('swimming4')).toBe('mix upper and lower case')
+    expect(strengthTip('Swimming4')).toBe('12 or more characters is stronger')
+    expect(strengthTip('Swimming400m')).toBe('')
   })
 })

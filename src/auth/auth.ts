@@ -7,6 +7,30 @@ export type AuthClient = Pick<SupabaseClient['auth'], 'signInWithPassword' | 'si
 
 export const MIN_PASSWORD = 8
 
+/** 0–5: length first, then a mix of cases, a number and a symbol. Under the minimum is always 1. */
+export function passwordStrength(p: string): number {
+  if (!p) return 0
+  if (p.length < MIN_PASSWORD) return 1
+  let score = 1
+  if (p.length >= 12) score++
+  if (/[a-z]/.test(p) && /[A-Z]/.test(p)) score++
+  if (/\d/.test(p)) score++
+  if (/[^A-Za-z0-9]/.test(p)) score++
+  return score
+}
+
+/** What would make it stronger, in a few words. */
+export function strengthTip(p: string): string {
+  if (p.length < MIN_PASSWORD) {
+    const more = MIN_PASSWORD - p.length
+    return `${more} more character${more === 1 ? '' : 's'}`
+  }
+  if (!/\d/.test(p)) return 'add a number'
+  if (!(/[a-z]/.test(p) && /[A-Z]/.test(p))) return 'mix upper and lower case'
+  if (p.length < 12) return '12 or more characters is stronger'
+  return ''
+}
+
 export type SignInResult = { ok: true } | { ok: false; error: string; needsCode?: boolean }
 export type SignUpResult = { ok: true; needsCode: boolean } | { ok: false; error: string; exists?: boolean }
 export type Result = { ok: true } | { ok: false; error: string }
