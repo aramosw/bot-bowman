@@ -629,8 +629,34 @@
     linear-gradient(90deg, #0b3457 1px, transparent 1px);
 }
 
+/* By the clock: the day's tiles on the left, the night's on the right */
 .swatch__tile--clock {
-  background: linear-gradient(90deg, #7fc3ec 50%, #0e3d66 50%);
+  position: relative;
+  overflow: hidden;
+}
+
+.swatch__tile--clock::before,
+.swatch__tile--clock::after {
+  content: '';
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  width: 50%;
+  background-size: 100% 100%, 11px 11px, 11px 11px;
+}
+
+.swatch__tile--clock::before {
+  left: 0;
+  background-color: #7fc3ec;
+  background-image: linear-gradient(rgb(0 95 175 / 0.16), rgb(0 55 135 / 0.42)), linear-gradient(#68b2e0 1px, transparent 1px),
+    linear-gradient(90deg, #68b2e0 1px, transparent 1px);
+}
+
+.swatch__tile--clock::after {
+  right: 0;
+  background-color: #0e3d66;
+  background-image: linear-gradient(rgb(2 10 30 / 0.2), rgb(2 8 24 / 0.6)), linear-gradient(#0b3457 1px, transparent 1px),
+    linear-gradient(90deg, #0b3457 1px, transparent 1px);
 }
 
 .account {
