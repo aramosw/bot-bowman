@@ -3,7 +3,7 @@
 // their tests) and new blocks (weeks, types, notes, times, layouts). Changes to what exists come as
 // proposals with the coach (COACH-2/3). Nothing here writes; db/planDraft.ts applies an accepted draft.
 import type { Block, SessionKind, SessionTemplate, Slot, SlotTimes, TestKind, WeekType } from '../db/types'
-import { blockEnd, isMonday, overlapsBlock, WEEK_TYPE_LABEL } from './blocks'
+import { blockEnd, isMonday, overlapsBlock, WEEK_TYPE_LABEL, WEEK_TYPES } from './blocks'
 import { formatRange, type IsoDate } from './dates'
 import type { StarterTest } from './starterPlan'
 
@@ -52,7 +52,6 @@ export interface CurrentPlan {
 
 const SESSION_KINDS: SessionKind[] = ['gym', 'swim', 'test', 'mobility']
 const TEST_KINDS: TestKind[] = ['swim', 'jump', 'lift']
-const WEEK_TYPES: WeekType[] = ['normal', 'deload', 'test']
 
 /** Problems that stop the draft being applied; empty when it can be. */
 export function validateDraft(draft: PlanDraft, current: CurrentPlan): string[] {

@@ -18,6 +18,7 @@ import { usePeriodMotion } from '../hooks/usePeriodMotion'
 import { useTestChecklist } from '../hooks/useTestChecklist'
 import {
   blockRange,
+  CALENDAR_VIEWS,
   calendarRange,
   clampDate,
   countdownLabel,
@@ -34,9 +35,6 @@ import { swimLines } from '../lib/swimPlan'
 import { testsLine } from '../lib/testBattery'
 import { href } from '../routes'
 
-/** Views on offer in the switch. */
-const VIEWS: CalendarView[] = ['day', 'week', 'month']
-
 interface Props {
   view?: CalendarView
   /** Anchor date; today when not given. */
@@ -48,7 +46,7 @@ export function CalendarScreen({ view = 'week', date }: Props) {
   const d = useDashboard(date)
   const range = calendarRange(d.weeks, d.today)
   const anchor = range ? clampDate(date ?? d.today, range) : (date ?? d.today)
-  const shown = VIEWS.includes(view) ? view : 'week'
+  const shown = CALENDAR_VIEWS.includes(view) ? view : 'week'
   // Outside the block (e.g. the days before it starts) the week is shown with its real dates and no sessions.
   const week = d.week ?? emptyWeek(anchor)
   const fatigue = useFatigue(weekDays(week), d.today)
@@ -102,7 +100,7 @@ export function CalendarScreen({ view = 'week', date }: Props) {
         view={shown}
         date={anchor}
         today={d.today}
-        views={VIEWS}
+        views={CALENDAR_VIEWS}
         weeks={d.weeks}
         block={d.block}
         blocks={d.blocks}

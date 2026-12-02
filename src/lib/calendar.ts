@@ -15,6 +15,8 @@ import {
 /** The calendar's three views; each shows the period (day, week, month) around a date. */
 export type CalendarView = 'day' | 'week' | 'month'
 
+export const CALENDAR_VIEWS: CalendarView[] = ['day', 'week', 'month']
+
 export interface DateRange {
   start: IsoDate
   end: IsoDate

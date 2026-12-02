@@ -1,11 +1,10 @@
 // Where a session's back link and Done button go: the calendar view it was opened from
 // (Day, Week or Month), if that view shows the session's date, otherwise the session's day.
-import { periodEnd, periodStart, type CalendarView } from './calendar'
+import { CALENDAR_VIEWS, periodEnd, periodStart, type CalendarView } from './calendar'
 import { appToday } from './clock'
 import { daysBetween, dayShort, formatDayMonth, formatRange, isIsoDate, mondayOf, monthName, monthOf, type IsoDate } from './dates'
 
 const KEY = 'set-split.calendarReturn'
-const VIEWS: CalendarView[] = ['day', 'week', 'month']
 
 export interface CalendarSpot {
   view: CalendarView
@@ -24,7 +23,7 @@ export function rememberCalendar(spot: CalendarSpot): void {
 function remembered(): CalendarSpot | undefined {
   try {
     const spot = JSON.parse(sessionStorage.getItem(KEY) ?? 'null') as Partial<CalendarSpot> | null
-    if (spot && VIEWS.includes(spot.view as CalendarView) && typeof spot.date === 'string' && isIsoDate(spot.date)) {
+    if (spot && CALENDAR_VIEWS.includes(spot.view as CalendarView) && typeof spot.date === 'string' && isIsoDate(spot.date)) {
       return spot as CalendarSpot
     }
   } catch {
