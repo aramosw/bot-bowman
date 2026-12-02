@@ -60,7 +60,7 @@ export function SyncDot() {
   if (state.phase === 'off') return null
   const phase = state.phase === 'idle' && pending > 0 ? 'pending' : state.phase
   return (
-    <a className="sync-link label" href={href({ name: 'settings' })} title={describe(state, pending)} aria-label={describe(state, pending)}>
+    <a className="sync-link" href={href({ name: 'settings' })} title={describe(state, pending)} aria-label={describe(state, pending)}>
       <span className={`sync-dot sync-dot--${phase}`} />
       {shortLabel(state, pending)}
     </a>

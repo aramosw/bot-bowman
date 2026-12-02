@@ -2,6 +2,8 @@ import { AppBar } from './components/AppBar'
 import { BlockEditor } from './screens/BlockEditor'
 import { useCoachAccess } from './coach/useCoachAccess'
 import { CoachLocked } from './components/CoachLocked'
+import { sceneOf, Stands } from './components/pool/Stands'
+import { WaterProvider } from './components/pool/Water'
 import { ConfirmHost } from './components/ConfirmDialog'
 import { useAuth } from './hooks/useAuth'
 import { useGate } from './hooks/useGate'
@@ -118,11 +120,16 @@ export default function App() {
     else if (coachAccess !== 'open') screen = <CoachLocked signedOut={coachAccess === 'signed-out'} />
   }
 
+  // The water, the deck with the screen on it, then the gear and the stands: at least a phone's height,
+  // so a short screen still reaches the stands at the bottom.
   return (
-    <main className={`app${isFocusRoute(route) ? '' : ' app--tabs'}`}>
-      <AppBar route={route} />
-      {seedError ? <p className="banner">Couldn&apos;t load the plan: {seedError}</p> : screen}
-      <ConfirmHost />
-    </main>
+    <WaterProvider>
+      <div className={`shell${isFocusRoute(route) ? ' shell--focus' : ''}`}>
+        <AppBar route={route} />
+        <main className="app">{seedError ? <p className="banner">Couldn&apos;t load the plan: {seedError}</p> : screen}</main>
+        <Stands scene={sceneOf(route)} />
+        <ConfirmHost />
+      </div>
+    </WaterProvider>
   )
 }

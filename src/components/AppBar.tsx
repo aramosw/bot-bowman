@@ -1,6 +1,6 @@
-import { useLayoutEffect, useRef } from 'react'
 import { href, isFocusRoute, type Route } from '../routes'
 import { Icon, type IconName } from './Icon'
+import { Caustics, useWaterSlotRef } from './pool/Water'
 import { SyncDot } from './SyncStatus'
 import { Wordmark } from './Wordmark'
 
@@ -36,42 +36,40 @@ const SECTION: Record<Route['name'], Route['name']> = {
   guide: 'settings',
 }
 
+/** The water at the top of the screen: the logo, the main links on the laptop and the sync state, then
+    the screen's own header (WaterHeader). Below it the gutter, then the deck. The tab bar on the phone. */
 export function AppBar({ route }: { route: Route }) {
   const active = SECTION[route.name]
   const focus = isFocusRoute(route)
-  const bar = useRef<HTMLElement>(null)
-
-  // Publish the bar's height, so headers pinned below it (the calendar's) sit right under it.
-  useLayoutEffect(() => {
-    const el = bar.current
-    if (!el) return
-    const publish = () => document.documentElement.style.setProperty('--app-bar-h', `${el.offsetHeight}px`)
-    publish()
-    const observer = new ResizeObserver(publish)
-    observer.observe(el)
-    return () => observer.disconnect()
-  }, [])
+  const slot = useWaterSlotRef()
 
   return (
     <>
-      <header ref={bar} className={`app-bar${focus ? ' app-bar--focus' : ''}`}>
-        <a className="app-name" href={href({ name: 'home' })}>
-          <Wordmark />
-        </a>
-        <nav className="app-nav" aria-label="Main">
-          {LINKS.map((l) => (
-            <a
-              key={l.label}
-              href={href(l.route)}
-              className={`app-nav__link${active === l.route.name ? ' app-nav__link--active' : ''}`}
-              aria-current={active === l.route.name ? 'page' : undefined}
-            >
-              {l.label}
+      <header className={`pool-head${focus ? ' pool-head--focus' : ''}`}>
+        <Caustics />
+        <div className="pool-head__inner">
+          <div className="app-bar">
+            <a className="app-name" href={href({ name: 'home' })}>
+              <Wordmark />
             </a>
-          ))}
-        </nav>
-        <SyncDot />
+            <nav className="app-nav" aria-label="Main">
+              {LINKS.map((l) => (
+                <a
+                  key={l.label}
+                  href={href(l.route)}
+                  className={`app-nav__link${active === l.route.name ? ' app-nav__link--active' : ''}`}
+                  aria-current={active === l.route.name ? 'page' : undefined}
+                >
+                  {l.label}
+                </a>
+              ))}
+            </nav>
+            <SyncDot />
+          </div>
+          <div className="pool-head__slot" ref={slot} />
+        </div>
       </header>
+      <div className="gutter" aria-hidden="true" />
       {!focus && (
         <nav className="tab-bar" aria-label="Main">
           {LINKS.map((l) => (
