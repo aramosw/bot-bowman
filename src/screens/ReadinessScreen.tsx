@@ -7,10 +7,8 @@ import { readinessId, saveReadiness } from '../db/readiness'
 import { useFatigue } from '../hooks/useFatigue'
 import { appToday } from '../lib/clock'
 import { dayLong, formatDayMonthLong } from '../lib/dates'
-import { LEVEL_RULE } from '../lib/fatigue'
+import { LEVEL_LABEL, LEVEL_RULE } from '../lib/fatigue'
 import { href, navigate } from '../routes'
-
-const LEVEL_LABEL = { green: 'Green', amber: 'Amber', red: 'Red' } as const
 
 /** S3: four taps and an optional note, saved as you go (RDY-1). Only today's check is editable. */
 export function ReadinessScreen() {

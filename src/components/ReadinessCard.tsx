@@ -3,12 +3,9 @@ import { useState } from 'react'
 import { db } from '../db/db'
 import { isComplete, readinessId } from '../db/readiness'
 import type { IsoDate } from '../lib/dates'
-import { SIGNAL_LABEL, type DayFatigue } from '../lib/fatigue'
+import { LEVEL_CHIP, LEVEL_LABEL, SIGNAL_LABEL, type DayFatigue } from '../lib/fatigue'
 import { href } from '../routes'
 import { ReadinessScoreTiles } from './ReadinessPrompt'
-
-const LEVEL_LABEL = { green: 'Green', amber: 'Amber', red: 'Red' } as const
-const LEVEL_CHIP = { green: 'ok', amber: 'warn', red: 'bad' } as const
 
 interface Props {
   date: IsoDate

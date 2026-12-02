@@ -83,6 +83,11 @@ export interface DayFatigue {
   signalDays: IsoDate[]
 }
 
+export const LEVEL_LABEL: Record<FatigueLevel, string> = { green: 'Green', amber: 'Amber', red: 'Red' }
+
+/** The chip colour for each level. */
+export const LEVEL_CHIP: Record<FatigueLevel, 'ok' | 'warn' | 'bad'> = { green: 'ok', amber: 'warn', red: 'bad' }
+
 /** §7.2 rule text for each level. Suggestions only. */
 export const LEVEL_RULE: Record<FatigueLevel, (types: number) => string> = {
   green: (n) => (n === 0 ? 'No Signals' : 'One signal: note only, no change.'),

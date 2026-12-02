@@ -1,10 +1,7 @@
 import { dayShort, formatDayMonth } from '../lib/dates'
-import { LEVEL_RULE, niggleRule, SIGNAL_LABEL, type DayFatigue, type FatigueLevel } from '../lib/fatigue'
+import { LEVEL_CHIP, LEVEL_LABEL, LEVEL_RULE, niggleRule, SIGNAL_LABEL, type DayFatigue, type FatigueLevel } from '../lib/fatigue'
 import type { FatigueView } from '../hooks/useFatigue'
 import { href } from '../routes'
-
-const LEVEL_LABEL: Record<FatigueLevel, string> = { green: 'Green', amber: 'Amber', red: 'Red' }
-const LEVEL_CHIP: Record<FatigueLevel, string> = { green: 'ok', amber: 'warn', red: 'bad' }
 
 /** DASH-6: today's status with every signal and its value; the week's days below. MOB-1: open niggles. */
 export function FatiguePanel({ view }: { view: FatigueView }) {
