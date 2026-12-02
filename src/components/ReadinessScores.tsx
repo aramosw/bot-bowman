@@ -8,29 +8,36 @@ const SCORES = [1, 2, 3, 4, 5]
 export function ReadinessScores({ date, check }: { date: IsoDate; check?: Readiness }) {
   return (
     <>
-      {READINESS_ITEMS.map((item) => (
-        <div key={item.key} className="readiness__item">
-          <div className="readiness__label">
-            <strong>{item.label}</strong>
-            <span className="muted">
-              1 {item.low} · 5 {item.high}
-            </span>
+      {READINESS_ITEMS.map((item) => {
+        const value = check?.[item.key] || undefined
+        return (
+          <div key={item.key} className="readiness__item" role="group" aria-label={item.label}>
+            <div className="card__head">
+              <h2 className="card__title">{item.label}</h2>
+              <span className="readiness__value">
+                {value ?? '–'} <span>/ 5</span>
+              </span>
+            </div>
+            <div className="score">
+              {SCORES.map((n) => (
+                <button
+                  key={n}
+                  className={`score__button${value === n ? ' score__button--on' : ''}${n <= 2 ? ' score__button--low' : ''}`}
+                  aria-pressed={value === n}
+                  aria-label={`${item.label} ${n} of 5`}
+                  onClick={() => saveReadiness(date, { [item.key]: value === n ? 0 : n })}
+                >
+                  {n}
+                </button>
+              ))}
+            </div>
+            <div className="readiness__ends" aria-hidden="true">
+              <span>{item.low}</span>
+              <span>{item.high}</span>
+            </div>
           </div>
-          <div className="score" role="group" aria-label={item.label}>
-            {SCORES.map((n) => (
-              <button
-                key={n}
-                className={`score__button${check?.[item.key] === n ? ' score__button--on' : ''}`}
-                aria-pressed={check?.[item.key] === n}
-                aria-label={`${item.label} ${n}`}
-                onClick={() => saveReadiness(date, { [item.key]: check?.[item.key] === n ? 0 : n })}
-              >
-                {n}
-              </button>
-            ))}
-          </div>
-        </div>
-      ))}
+        )
+      })}
     </>
   )
 }

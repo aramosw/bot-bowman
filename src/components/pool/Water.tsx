@@ -3,6 +3,7 @@
 // unbroken; a screen fills the space below the bar with <WaterHeader>, which renders into it.
 import { createContext, useContext, useState, type ReactNode } from 'react'
 import { createPortal } from 'react-dom'
+import { Icon } from '../Icon'
 
 interface Slot {
   slot: HTMLElement | null
@@ -32,23 +33,34 @@ export function Caustics() {
 }
 
 interface HeaderProps {
+  /** A link back out, above everything else. */
+  back?: { href: string; label: string }
   /** Small capitals above the title: where this sits (block, week, session kind). */
   eyebrow?: ReactNode
   title?: ReactNode
+  /** A line under the title. */
+  lede?: ReactNode
   children?: ReactNode
   className?: string
 }
 
 /** The screen's own header, on the water under the app bar. */
-export function WaterHeader({ eyebrow, title, children, className }: HeaderProps) {
+export function WaterHeader({ back, eyebrow, title, lede, children, className }: HeaderProps) {
   const { slot } = useContext(WaterSlot)
   if (!slot) return null
   return createPortal(
     <div className={`water-head${className ? ` ${className}` : ''}`}>
-      {(eyebrow || title) && (
+      {back && (
+        <a className="water-head__back" href={back.href}>
+          <Icon name="chevronLeft" size={18} />
+          {back.label}
+        </a>
+      )}
+      {(eyebrow || title || lede) && (
         <div className="water-head__title">
           {eyebrow && <p className="water-head__eyebrow">{eyebrow}</p>}
           {title && <h1 className="water-head__name">{title}</h1>}
+          {lede && <p className="water-head__lede">{lede}</p>}
         </div>
       )}
       {children}

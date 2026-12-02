@@ -163,6 +163,27 @@
   text-transform: uppercase;
 }
 
+.water-head__back {
+  display: inline-flex;
+  align-self: flex-start;
+  align-items: center;
+  gap: 4px;
+  min-height: 44px;
+  margin: -10px 0 -6px -4px;
+  padding-right: 8px;
+  color: var(--ink);
+  font-size: 15px;
+  font-weight: 600;
+  text-decoration: none;
+}
+
+.water-head__lede {
+  margin: 4px 0 0;
+  max-width: 40em;
+  font-size: 15px;
+  line-height: 1.45;
+}
+
 .water-head__name {
   margin: 0;
   font-size: 36px;
