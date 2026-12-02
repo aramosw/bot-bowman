@@ -54,6 +54,9 @@ code {
 
 /* The deck the screen sits on, between the water and the stands (styles/shell.css). */
 .app {
+  /* Above the gear by the rail, which can reach up under the last card */
+  position: relative;
+  z-index: 1;
   flex: 1 0 auto;
   width: 100%;
   max-width: 1760px;
