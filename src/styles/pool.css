@@ -114,7 +114,7 @@ html.pool-locked { overflow: hidden; }
 .extoday__head { position: relative; z-index: 1; display: grid; gap: 16px; }
 .extoday__day { margin: 0; font-size: 34px; font-weight: 650; line-height: 1.05; letter-spacing: -0.045em; }
 .extoday__deck { flex: 1; display: flex; flex-direction: column; gap: 12px; min-height: 0; overflow: hidden; padding: 16px; }
-.extoday__tabs { display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); height: 74px; padding: 6px 8px 14px; background: var(--bar); border-top: 1px solid var(--hair); }
+.extoday__tabs { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); height: 74px; padding: 6px 8px 14px; background: var(--bar); border-top: 1px solid var(--hair); }
 .extoday__tabs span { display: flex; flex-direction: column; align-items: center; gap: 3px; color: var(--muted); font-size: 12px; font-weight: 500; }
 .extoday__tabs span::before { content: ''; width: 18px; height: 4px; margin-bottom: 1px; border-radius: 2px; }
 .extoday__tabs .is-on { color: var(--ink); font-weight: 650; }

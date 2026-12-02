@@ -5,13 +5,15 @@ import { Caustics, useWaterSlotRef } from './pool/Water'
 import { SyncDot } from './SyncStatus'
 import { Wordmark } from './Wordmark'
 
-const LINKS: Array<{ label: string; route: Route; icon: IconName }> = [
+/** `wide`: left off the phone's tab bar (its charts are for a bigger screen); tablets and laptops keep it. */
+const LINKS: Array<{ label: string; route: Route; icon: IconName; wide?: boolean }> = [
   { label: 'Calendar', route: { name: 'home' }, icon: 'calendar' },
   { label: 'Plan', route: { name: 'plan' }, icon: 'list' },
-  { label: 'Analytics', route: { name: 'analytics' }, icon: 'chart' },
+  { label: 'Analytics', route: { name: 'analytics' }, icon: 'chart', wide: true },
   { label: 'Coach', route: { name: 'coach' }, icon: 'chat' },
   { label: 'Settings', route: { name: 'settings' }, icon: 'sliders' },
 ]
+const PHONE_LINKS = LINKS.filter((l) => !l.wide)
 
 const SECTION: Record<Route['name'], Route['name']> = {
   home: 'home',
@@ -76,6 +78,7 @@ export function AppBar({ route }: { route: Route }) {
   const slot = useWaterSlotRef()
   const { nav, pill, moved } = usePill(active)
   const tab = LINKS.findIndex((l) => l.route.name === active)
+  const phoneTab = PHONE_LINKS.findIndex((l) => l.route.name === active)
 
   return (
     <>
@@ -106,13 +109,17 @@ export function AppBar({ route }: { route: Route }) {
       </header>
       <div className="gutter" aria-hidden="true" />
       {!focus && (
-        <nav className="tab-bar" aria-label="Main" style={{ '--tab': Math.max(0, tab) } as CSSProperties}>
+        <nav
+          className={`tab-bar${phoneTab < 0 ? ' tab-bar--none-on-phone' : ''}`}
+          aria-label="Main"
+          style={{ '--tab': Math.max(0, tab), '--tab-phone': Math.max(0, phoneTab) } as CSSProperties}
+        >
           {tab >= 0 && <span className="tab-bar__float" aria-hidden="true" />}
           {LINKS.map((l) => (
             <a
               key={l.label}
               href={href(l.route)}
-              className={`tab-bar__link${active === l.route.name ? ' tab-bar__link--active' : ''}`}
+              className={`tab-bar__link${l.wide ? ' tab-bar__link--wide' : ''}${active === l.route.name ? ' tab-bar__link--active' : ''}`}
               aria-current={active === l.route.name ? 'page' : undefined}
             >
               <Icon name={l.icon} size={22} />

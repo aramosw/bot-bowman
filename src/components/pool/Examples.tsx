@@ -196,7 +196,6 @@ const SCORES = [
 const TABS: Array<{ label: string; icon: IconName }> = [
   { label: 'Calendar', icon: 'calendar' },
   { label: 'Plan', icon: 'list' },
-  { label: 'Analytics', icon: 'chart' },
   { label: 'Coach', icon: 'chat' },
   { label: 'Settings', icon: 'sliders' },
 ]

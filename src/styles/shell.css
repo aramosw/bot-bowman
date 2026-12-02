@@ -497,6 +497,30 @@
   grid-column: 5;
 }
 
+/* Phones, upright or sideways: four tabs, Analytics left for a bigger screen */
+@media (max-width: 599px), (orientation: landscape) and (max-height: 500px) and (max-width: 899px) {
+  .tab-bar {
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+  }
+
+  .tab-bar__link--wide,
+  .tab-bar--none-on-phone .tab-bar__float {
+    display: none;
+  }
+
+  .tab-bar__float {
+    transform: translateX(calc(var(--tab-phone) * 100%));
+  }
+
+  .tab-bar__link:nth-of-type(4) {
+    grid-column: 3;
+  }
+
+  .tab-bar__link:nth-of-type(5) {
+    grid-column: 4;
+  }
+}
+
 /* A new section's deck fades in as the tab moves */
 .app--enter {
   animation: deck-in 0.28s ease-out;
