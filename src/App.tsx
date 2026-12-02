@@ -1,4 +1,4 @@
-import { AppBar } from './components/AppBar'
+import { AppBar, sectionOf } from './components/AppBar'
 import { BlockEditor } from './screens/BlockEditor'
 import { useCoachAccess } from './coach/useCoachAccess'
 import { CoachLocked } from './components/CoachLocked'
@@ -126,7 +126,7 @@ export default function App() {
     <WaterProvider>
       <div className={`shell${isFocusRoute(route) ? ' shell--focus' : ''}`}>
         <AppBar route={route} />
-        <main className="app">{seedError ? <p className="banner">Couldn&apos;t load the plan: {seedError}</p> : screen}</main>
+        <main className="app app--enter" key={sectionOf(route)}>{seedError ? <p className="banner">Couldn&apos;t load the plan: {seedError}</p> : screen}</main>
         <Stands scene={sceneOf(route)} />
         <ConfirmHost />
       </div>

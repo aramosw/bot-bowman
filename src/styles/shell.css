@@ -67,6 +67,7 @@
 }
 
 .app-nav {
+  position: relative;
   display: none;
   gap: 4px;
   padding: 4px;
@@ -90,11 +91,31 @@
   background: var(--glass);
 }
 
+/* The white pill under the active link slides to the next one (AppBar measures where it goes) */
+.app-nav__pill {
+  position: absolute;
+  top: 4px;
+  bottom: 4px;
+  left: 0;
+  border-radius: var(--radius-pill);
+  background: var(--card);
+  box-shadow: var(--raise);
+}
+
+.app-nav__pill--moves {
+  transition:
+    transform 0.32s cubic-bezier(0.3, 0.7, 0.2, 1),
+    width 0.32s cubic-bezier(0.3, 0.7, 0.2, 1);
+}
+
+.app-nav__link {
+  position: relative;
+}
+
 .app-nav__link--active,
 .app-nav__link--active:hover {
-  background: var(--card);
+  background: none;
   font-weight: 650;
-  box-shadow: var(--raise);
 }
 
 .sync-link {
@@ -432,8 +453,56 @@
   font-weight: 650;
 }
 
-.tab-bar__link--active::before {
+/* The yellow float rides along the bar to the tab you're on */
+.tab-bar__float {
+  grid-row: 1;
+  grid-column: 1;
+  display: flex;
+  justify-content: center;
+  pointer-events: none;
+  transform: translateX(calc(var(--tab) * 100%));
+  transition: transform 0.32s cubic-bezier(0.3, 0.7, 0.2, 1);
+}
+
+.tab-bar__float::before {
+  content: '';
+  width: 18px;
+  height: 4px;
+  border-radius: 2px;
   background: var(--lane-yellow);
+}
+
+.tab-bar__link {
+  grid-row: 1;
+  transition: color 0.2s;
+}
+
+.tab-bar__link:nth-of-type(1) {
+  grid-column: 1;
+}
+
+.tab-bar__link:nth-of-type(2) {
+  grid-column: 2;
+}
+
+.tab-bar__link:nth-of-type(3) {
+  grid-column: 3;
+}
+
+.tab-bar__link:nth-of-type(4) {
+  grid-column: 4;
+}
+
+/* A new section's deck fades in as the tab moves */
+.app--enter {
+  animation: deck-in 0.28s ease-out;
+}
+
+@keyframes deck-in {
+  from {
+    opacity: 0;
+    transform: translateY(6px);
+  }
 }
 
 .back-link {

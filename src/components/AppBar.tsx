@@ -1,3 +1,4 @@
+import { useLayoutEffect, useRef, useState, type CSSProperties } from 'react'
 import { href, isFocusRoute, type Route } from '../routes'
 import { Icon, type IconName } from './Icon'
 import { Caustics, useWaterSlotRef } from './pool/Water'
@@ -36,12 +37,43 @@ const SECTION: Record<Route['name'], Route['name']> = {
   guide: 'settings',
 }
 
+/** The tab a route belongs to; a change of section is a change of tab. */
+export function sectionOf(route: Route): Route['name'] {
+  return SECTION[route.name]
+}
+
+/** Where the laptop nav's pill sits: over the active link, measured, so it can slide between links. */
+function usePill(active: string) {
+  const nav = useRef<HTMLElement>(null)
+  const [pill, setPill] = useState<CSSProperties | undefined>()
+  const [moved, setMoved] = useState(false)
+  useLayoutEffect(() => {
+    const place = () => {
+      const link = nav.current?.querySelector<HTMLElement>('[aria-current="page"]')
+      if (!link) return setPill(undefined)
+      setPill({ width: link.offsetWidth, transform: `translateX(${link.offsetLeft}px)` })
+    }
+    place()
+    window.addEventListener('resize', place)
+    // Fonts load late and change the links' widths.
+    void document.fonts?.ready.then(place)
+    return () => window.removeEventListener('resize', place)
+  }, [active])
+  // No slide on the first placing, only when the section changes after.
+  useLayoutEffect(() => {
+    if (pill && !moved) requestAnimationFrame(() => setMoved(true))
+  }, [pill, moved])
+  return { nav, pill, moved }
+}
+
 /** The water at the top of the screen: the logo, the main links on the laptop and the sync state, then
     the screen's own header (WaterHeader). Below it the gutter, then the deck. The tab bar on the phone. */
 export function AppBar({ route }: { route: Route }) {
   const active = SECTION[route.name]
   const focus = isFocusRoute(route)
   const slot = useWaterSlotRef()
+  const { nav, pill, moved } = usePill(active)
+  const tab = LINKS.findIndex((l) => l.route.name === active)
 
   return (
     <>
@@ -52,7 +84,8 @@ export function AppBar({ route }: { route: Route }) {
             <a className="app-name" href={href({ name: 'home' })}>
               <Wordmark />
             </a>
-            <nav className="app-nav" aria-label="Main">
+            <nav className="app-nav" aria-label="Main" ref={nav}>
+              {pill && <span className={`app-nav__pill${moved ? ' app-nav__pill--moves' : ''}`} style={pill} aria-hidden="true" />}
               {LINKS.map((l) => (
                 <a
                   key={l.label}
@@ -71,7 +104,8 @@ export function AppBar({ route }: { route: Route }) {
       </header>
       <div className="gutter" aria-hidden="true" />
       {!focus && (
-        <nav className="tab-bar" aria-label="Main">
+        <nav className="tab-bar" aria-label="Main" style={{ '--tab': Math.max(0, tab) } as CSSProperties}>
+          {tab >= 0 && <span className="tab-bar__float" aria-hidden="true" />}
           {LINKS.map((l) => (
             <a
               key={l.label}
