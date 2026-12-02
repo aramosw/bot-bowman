@@ -2,29 +2,44 @@
 .editor {
   max-width: 860px;
   margin: 0 auto;
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
 }
 
 .editor__list {
-  margin: 16px 0;
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  margin: 0;
 }
 
 .editor-row {
-  display: grid;
-  gap: 12px;
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
 }
 
 .editor-row__head {
   display: flex;
   flex-wrap: wrap;
   align-items: center;
-  gap: 10px;
+  gap: 6px 10px;
 }
 
+/* The row's place in the session, on a small tinted disc */
 .editor-row__no {
-  min-width: 1.4em;
-  font: 12px var(--font-mono);
-  color: var(--muted);
-  text-align: center;
+  display: grid;
+  place-items: center;
+  flex: none;
+  width: 28px;
+  height: 28px;
+  border-radius: 50%;
+  background: var(--tint);
+  font-family: var(--font-label);
+  font-size: 15px;
+  font-weight: 700;
+  color: var(--ink);
 }
 
 .editor-row__name {
@@ -32,17 +47,21 @@
   display: flex;
   flex-direction: column;
   min-width: 0;
-  font-size: 0.95rem;
 }
 
 .editor-row__name strong {
-  font-weight: 600;
+  font-size: 16px;
+  font-weight: 650;
+}
+
+.editor-row__name .muted {
+  font-size: 13px;
 }
 
 .editor-row__actions {
   display: flex;
-  gap: 4px;
-  margin-left: auto;
+  gap: 0;
+  margin: -6px -8px -6px auto;
 }
 
 @media (max-width: 599px) {
@@ -54,12 +73,48 @@
 }
 
 .editor-row__actions .icon-button {
-  width: 36px;
-  height: 36px;
+  width: 44px;
+  height: 44px;
+  background: transparent;
+  box-shadow: none;
+  color: var(--muted);
+}
+
+.editor-row__actions .icon-button:hover:not(:disabled) {
+  background: var(--tint);
+  color: var(--ink);
 }
 
 .editor-row__actions .icon-button:disabled {
   opacity: 0.3;
+}
+
+.editor .field > span {
+  font-size: 13px;
+  font-weight: 600;
+  color: var(--ink-2);
+}
+
+.editor .input {
+  border-radius: 10px;
+  border-color: #cfd8e2;
+  background: var(--card);
+  font-weight: 600;
+}
+
+[data-palette='night'] .editor .input {
+  border-color: var(--hair);
+}
+
+.editor .add-block {
+  margin: 0;
+  border: 1.5px dashed #a3adbb;
+  background: rgb(255 255 255 / 0.4);
+}
+
+[data-palette='night'] .editor .add-block {
+  border-color: var(--hair);
+  background: transparent;
 }
 
 /* A swim block's type: a tag that is also a picker */

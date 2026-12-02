@@ -233,6 +233,42 @@
   box-shadow: 0 0 0 3px color-mix(in srgb, var(--bead-c) 25%, transparent), var(--floor);
 }
 
+/* A name on the water that renames in place (chats, templates) */
+.water-head .title-edit {
+  margin: -10px 0 0;
+}
+
+.water-head .title-edit__input {
+  color: var(--ink);
+  font-size: 30px;
+  font-weight: 650;
+  line-height: 1.1;
+  letter-spacing: -0.04em;
+  text-overflow: ellipsis;
+}
+
+.water-head .title-edit__input:hover {
+  border-bottom-color: rgb(11 18 32 / 0.25);
+}
+
+[data-palette='night'] .water-head .title-edit__input:hover {
+  border-bottom-color: rgb(255 255 255 / 0.25);
+}
+
+.water-head .title-edit__icon {
+  color: var(--ink-2);
+}
+
+/* A note on the water, on frosted glass */
+.water-note {
+  margin: 0;
+  padding: 10px 14px;
+  border-radius: 16px;
+  background: var(--glass);
+  font-size: 14px;
+  line-height: 1.45;
+}
+
 /* A status on the water: a white pill */
 .water-head__aside .status {
   gap: 4px;

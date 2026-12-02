@@ -1,9 +1,9 @@
 import { useLiveQuery } from 'dexie-react-hooks'
 import { useState } from 'react'
 import { confirmAction } from '../lib/confirm'
-import { EditableTitle } from '../components/EditableTitle'
 import { ExercisePicker } from '../components/ExercisePicker'
 import { Icon } from '../components/Icon'
+import { TemplateHeader } from '../components/TemplateHeader'
 import { NumberInput, TextInput } from '../components/inputs'
 import { db } from '../db/db'
 import { patch, remove, save, saveMany } from '../db/repo'
@@ -11,7 +11,6 @@ import type { Exercise, TemplateExercise } from '../db/types'
 import { newId } from '../lib/exercises'
 import { formatRest, formatTarget } from '../lib/prescription'
 import { UNIT_LABEL } from '../lib/units'
-import { href } from '../routes'
 import { ArchiveTemplate } from './ArchiveTemplate'
 import { SwimTemplateEditor } from './SwimTemplateEditor'
 import { TestTemplateEditor } from './TestTemplateEditor'
@@ -67,13 +66,9 @@ export function TemplateEditor({ templateId }: { templateId: string }) {
   const set = (id: string, changes: Partial<TemplateExercise>) => patch('templateExercises', id, changes)
 
   return (
+    <>
+      <TemplateHeader template={template} note="The exercises stay the same for the whole block. Loads, reps and rest can change week to week." />
     <section className="editor">
-      <a className="back-link label" href={href({ name: 'plan' })}>
-        <Icon name="chevronLeft" size={16} />
-        Plan
-      </a>
-      <h1 className="visually-hidden">{template.name}</h1>
-      <EditableTitle label="Session name" value={template.name} onChange={(name) => patch('sessionTemplates', templateId, { name })} />
       <ol className="plain-list editor__list">
         {items.map((item, i) => {
           const ex = byId[item.exerciseId]
@@ -152,5 +147,6 @@ export function TemplateEditor({ templateId }: { templateId: string }) {
       )}
       <ArchiveTemplate template={template} />
     </section>
+    </>
   )
 }

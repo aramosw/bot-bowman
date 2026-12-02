@@ -1,6 +1,6 @@
 import { useLiveQuery } from 'dexie-react-hooks'
-import { EditableTitle } from '../components/EditableTitle'
 import { Icon } from '../components/Icon'
+import { TemplateHeader } from '../components/TemplateHeader'
 import { NumberInput, TextInput } from '../components/inputs'
 import { db } from '../db/db'
 import { patch, remove } from '../db/repo'
@@ -16,7 +16,6 @@ import {
   parseNumberList,
   sortTests,
 } from '../lib/testBattery'
-import { href } from '../routes'
 import { ArchiveTemplate } from './ArchiveTemplate'
 
 const KIND_LABEL: Record<TestKind, string> = { swim: 'Swim', jump: 'Jump', lift: 'Lift' }
@@ -43,17 +42,11 @@ export function TestTemplateEditor({ templateId }: { templateId: string }) {
   }
 
   return (
+    <>
+      <TemplateHeader template={template}
+        note={`${tests.length ? `${tests.length} test${tests.length === 1 ? '' : 's'}. ` : ''}What you enter on test day follows these. CSS needs a 400 and a 200 free; the breaststroke aerobic index a 200 and a 50 breast in the same week.`}
+       />
     <section className="editor test-editor">
-      <a className="back-link label" href={href({ name: 'plan' })}>
-        <Icon name="chevronLeft" size={16} />
-        Plan
-      </a>
-      <h1 className="visually-hidden">{template.name}</h1>
-      <EditableTitle label="Session name" value={template.name} onChange={(name) => patch('sessionTemplates', templateId, { name })} />
-      <p className="muted">
-        {tests.length ? `${tests.length} test${tests.length === 1 ? '' : 's'}. ` : ''}
-        What you enter on test day follows these. CSS needs a 400 and a 200 free; the breaststroke aerobic index a 200 and a 50 breast in the same week.
-      </p>
 
       {tests.length === 0 && <p className="rest-card">No tests yet. Add the first one below.</p>}
       <ol className="plain-list editor__list">
@@ -86,6 +79,7 @@ export function TestTemplateEditor({ templateId }: { templateId: string }) {
 
       <ArchiveTemplate template={template} />
     </section>
+    </>
   )
 }
 

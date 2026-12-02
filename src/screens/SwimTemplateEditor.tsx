@@ -1,14 +1,13 @@
 import { useLiveQuery } from 'dexie-react-hooks'
 import { confirmAction } from '../lib/confirm'
-import { EditableTitle } from '../components/EditableTitle'
 import { Icon } from '../components/Icon'
+import { TemplateHeader } from '../components/TemplateHeader'
 import { NumberInput, TextInput, TimeInput } from '../components/inputs'
 import { db } from '../db/db'
 import { patch, remove } from '../db/repo'
 import { addTemplateBlock, moveTemplateBlock } from '../db/swimLogging'
 import type { SwimBlockType, TemplateSwimSet } from '../db/types'
 import { BLOCK_LABEL, BLOCK_TYPES, blockType, formatSwimSet, orderBlocks, STROKES, totalDistance } from '../lib/swimPlan'
-import { href } from '../routes'
 import { ArchiveTemplate } from './ArchiveTemplate'
 
 /**
@@ -33,17 +32,11 @@ export function SwimTemplateEditor({ templateId }: { templateId: string }) {
   }
 
   return (
+    <>
+      <TemplateHeader template={template}
+        note={`${blocks.length ? `${blocks.length} exercise${blocks.length === 1 ? '' : 's'} · ≈ ${totalDistance(blocks).toLocaleString('en-GB')} m. ` : ''}Changes apply to every week; change one week from its session.`}
+       />
     <section className="editor swim-editor">
-      <a className="back-link label" href={href({ name: 'plan' })}>
-        <Icon name="chevronLeft" size={16} />
-        Plan
-      </a>
-      <h1 className="visually-hidden">{template.name}</h1>
-      <EditableTitle label="Session name" value={template.name} onChange={(name) => patch('sessionTemplates', templateId, { name })} />
-      <p className="muted">
-        {blocks.length ? `${blocks.length} exercise${blocks.length === 1 ? '' : 's'} · ≈ ${totalDistance(blocks).toLocaleString('en-GB')} m. ` : ''}
-        Changes apply to every week; change one week from its session.
-      </p>
 
       {blocks.length === 0 && <p className="rest-card">No exercises yet. Add the first one below.</p>}
       <ol className="plain-list editor__list">
@@ -135,6 +128,7 @@ export function SwimTemplateEditor({ templateId }: { templateId: string }) {
       <AddBlock onAdd={(type) => addTemplateBlock(templateId, type)} />
       <ArchiveTemplate template={template} />
     </section>
+    </>
   )
 }
 

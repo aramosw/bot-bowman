@@ -387,27 +387,6 @@
   margin: 0 auto;
 }
 
-/* The chat's name on the water, renamed in place */
-.chat-head .title-edit {
-  margin: 4px 0 0;
-}
-
-.chat-head .title-edit__input {
-  color: var(--ink);
-  font-size: 26px;
-  text-overflow: ellipsis;
-  font-weight: 650;
-  line-height: 1.1;
-  letter-spacing: -0.04em;
-}
-
-.chat-head .title-edit__input:hover {
-  border-bottom-color: rgb(11 18 32 / 0.25);
-}
-
-.chat-head .title-edit__icon {
-  color: var(--ink-2);
-}
 .chat__messages {
   flex: 1;
   display: flex;
