@@ -56,8 +56,9 @@ const STEPS = [
 
 /** The headline, a word at a time (styles/pool.css staggers them by `--d`). */
 const HEADLINE = ['Sets', 'in', 'the', 'gym.', null, 'Splits', 'in', 'the', 'pool.'] as const
+/** Each word's place in the headline, counting words only (not the line break). */
+const WORD_AT = HEADLINE.map((word, i) => (word === null ? -1 : HEADLINE.slice(0, i).filter((w) => w !== null).length))
 function Headline() {
-  let d = 0
   return (
     <h1>
       {HEADLINE.map((word, i) =>
@@ -65,7 +66,7 @@ function Headline() {
           <br key={i} />
         ) : (
           <span key={i}>
-            <span className={`w${word === 'Splits' ? ' accent' : ''}`} style={{ '--d': d++ } as CSSProperties}>
+            <span className={`w${word === 'Splits' ? ' accent' : ''}`} style={{ '--d': WORD_AT[i] } as CSSProperties}>
               {word}
             </span>
             {HEADLINE[i + 1] ? ' ' : ''}
@@ -361,6 +362,8 @@ function toLane(id: string) {
   document.getElementById(id)?.scrollIntoView({ behavior: smooth ? 'smooth' : 'auto' })
 }
 
+const YEAR = new Date().getFullYear()
+
 /** The footer, on the deck under the board. */
 function PoolFooter({ signedIn }: { signedIn: boolean }) {
   return (
@@ -397,7 +400,7 @@ function PoolFooter({ signedIn }: { signedIn: boolean }) {
         </nav>
       </div>
       <div className="poolfoot__base">
-        <span>© {new Date().getFullYear()} Set &amp; Split</span>
+        <span>© {YEAR} Set &amp; Split</span>
         <span>Saves on your phone first · Syncs when you’re back online</span>
       </div>
     </footer>

@@ -10,8 +10,10 @@ const WEEK: Array<{ day: string; items: Array<{ kind: 'swim' | 'gym'; label: str
   { day: 'Fri', items: [{ kind: 'swim', label: 'Club swim', time: '06:30' }] },
 ]
 
+/** Each session's place in the week, for the stagger as they drop in. */
+const ORDER = new Map(WEEK.flatMap((d) => d.items).map((s, i) => [s, i]))
+
 export function WeekExample() {
-  let n = 0
   return (
     <div className="excard" aria-hidden="true">
       <div className="excard__head">
@@ -25,7 +27,7 @@ export function WeekExample() {
             <span className="exweek__items">
               {d.items.length === 0 && <span className="exweek__rest">Rest</span>}
               {d.items.map((s) => (
-                <span key={s.label + s.time} className="exweek__item" style={{ '--k': `var(--${s.kind})`, '--i': n++ } as CSSProperties}>
+                <span key={s.label + s.time} className="exweek__item" style={{ '--k': `var(--${s.kind})`, '--i': ORDER.get(s) } as CSSProperties}>
                   {s.label}
                   <small>{s.time}</small>
                 </span>
