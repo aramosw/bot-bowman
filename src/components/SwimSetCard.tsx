@@ -1,7 +1,7 @@
 import { useState } from 'react'
 import { confirmAction } from '../lib/confirm'
 import { sectionLogIdFor, type SessionKey } from '../db/logging'
-import { removeSwimSet, saveSwimRep, saveSwimSet, setSwimStatus, SOURCE_OPTIONS } from '../db/swimLogging'
+import { removeSwimSet, saveSwimRep, saveSwimSet, setSwimStatus } from '../db/swimLogging'
 import type { SwimDetailLevel, SwimRep, SwimSetLog } from '../db/types'
 import type { SwimSetRow } from '../hooks/useSwimLog'
 import { formatDayMonth } from '../lib/dates'
@@ -9,7 +9,7 @@ import { summariseSwimSet } from '../lib/swimHistory'
 import { blockLabel, formatSwimSet, formatVolume, isTimedBlock } from '../lib/swimPlan'
 import { DEFAULT_TIME_SOURCE, formatSwimTime } from '../lib/swimTime'
 import { Icon } from './Icon'
-import { NumberInput, RpeKeys, TextInput, TimeInput } from './inputs'
+import { NumberInput, RpeKeys, SourcePicker, TextInput, TimeInput } from './inputs'
 import { StatusMark } from './StatusMark'
 import { SwimOverridePanel } from './SwimOverridePanel'
 
@@ -135,18 +135,7 @@ export function SwimSetCard({ sessionKey, row, number }: { sessionKey: SessionKe
 
       <div className="swim-card__footer">
         {showsTimes && (
-          <div className="segmented segmented--small" role="group" aria-label={`${label} time source`}>
-            {SOURCE_OPTIONS.map((o) => (
-              <button
-                key={o.source}
-                className={`segmented__button${source === o.source ? ' segmented__button--on' : ''}`}
-                aria-pressed={source === o.source}
-                onClick={() => save({ source: o.source })}
-              >
-                {o.label}
-              </button>
-            ))}
-          </div>
+          <SourcePicker label={`${label} time source`} value={source} onPick={(source) => save({ source })} />
         )}
         <div className="swim-card__footer-actions">
           <button

@@ -1,7 +1,8 @@
 // Inputs that keep their own text while typing and report parsed values on every change,
 // so values are saved immediately (a screen lock mid-entry loses nothing).
 import { useEffect, useRef, useState } from 'react'
-import { formatSwimTime, parseSwimTime } from '../lib/swimTime'
+import type { ValueSource } from '../db/types'
+import { formatSwimTime, parseSwimTime, SOURCE_OPTIONS } from '../lib/swimTime'
 
 interface NumberProps {
   value?: number
@@ -137,6 +138,24 @@ export function RpeKeys({ value, onPick, label, big }: { value?: number; onPick:
       {RPE.map((n) => (
         <button key={n} className={`rpe__button${value === n ? ' rpe__button--on' : ''}`} aria-pressed={value === n} onClick={() => onPick(n)}>
           {n}
+        </button>
+      ))}
+    </div>
+  )
+}
+
+/** Where a time came from: pace clock or video, each with its precision. */
+export function SourcePicker({ value, onPick, label }: { value: ValueSource; onPick: (source: ValueSource) => void; label: string }) {
+  return (
+    <div className="segmented segmented--small" role="group" aria-label={label}>
+      {SOURCE_OPTIONS.map((o) => (
+        <button
+          key={o.source}
+          className={`segmented__button${value === o.source ? ' segmented__button--on' : ''}`}
+          aria-pressed={value === o.source}
+          onClick={() => onPick(o.source)}
+        >
+          {o.label}
         </button>
       ))}
     </div>

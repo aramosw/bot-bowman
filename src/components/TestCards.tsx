@@ -1,6 +1,5 @@
 // One card per test in the results template (TRAINING_PLAN §7.5). Every field saves as it's typed.
 import { useState } from 'react'
-import { SOURCE_OPTIONS } from '../db/swimLogging'
 import { saveTestArrayValue, saveTestResult, type TestArrayField } from '../db/testing'
 import type { PlannedSession, TestResult } from '../db/types'
 import { defaultFps, jumpHeightCm, jumpPrecisionCm, rememberFps } from '../lib/jump'
@@ -9,7 +8,7 @@ import type { TestDef } from '../lib/testBattery'
 import { useMediaQuery } from '../hooks/useMediaQuery'
 import { lapTimes } from '../lib/testMetrics'
 import { Icon } from './Icon'
-import { NumberInput, TextInput, TimeInput } from './inputs'
+import { NumberInput, SourcePicker, TextInput, TimeInput } from './inputs'
 import { StatusMark } from './StatusMark'
 
 interface CardProps {
@@ -169,18 +168,7 @@ function SwimAttempt({ planned, def, attempt, result }: { planned: PlannedSessio
         </label>
       )}
       <div className="test-attempt__foot">
-        <div className="segmented segmented--small" role="group" aria-label={`${name} time source`}>
-          {SOURCE_OPTIONS.map((o) => (
-            <button
-              key={o.source}
-              className={`segmented__button${source === o.source ? ' segmented__button--on' : ''}`}
-              aria-pressed={source === o.source}
-              onClick={() => save({ source: o.source })}
-            >
-              {o.label}
-            </button>
-          ))}
-        </div>
+        <SourcePicker label={`${name} time source`} value={source} onPick={(source) => save({ source })} />
         {showLaps && (
           <span className="muted test-attempt__laps">
             Laps {laps.map((l) => (l === null ? '–' : formatSwimTime(l))).join(' · ')}

@@ -47,3 +47,9 @@ export const TIME_PRECISION_S: Record<ValueSource, number> = {
 }
 
 export const DEFAULT_TIME_SOURCE: ValueSource = 'pace_clock'
+
+/** The sources offered when logging a time. */
+export const SOURCE_OPTIONS: Array<{ source: ValueSource; label: string }> = [
+  { source: 'pace_clock', label: `Pace clock ±${TIME_PRECISION_S.pace_clock} s` },
+  { source: 'video', label: `Video ±${TIME_PRECISION_S.video} s` },
+]

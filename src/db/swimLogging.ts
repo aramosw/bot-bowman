@@ -14,7 +14,6 @@ import type {
   SwimSetOverride,
   SwimSetStatus,
   TemplateSwimSet,
-  ValueSource,
 } from './types'
 
 /** What a swim log row is for: a planned block, or an existing row (an added block, an older log). */
@@ -217,8 +216,3 @@ export async function moveTemplateBlock(templateId: string, id: string, delta: n
     await renumber(blocks)
   })
 }
-
-export const SOURCE_OPTIONS: Array<{ source: ValueSource; label: string }> = [
-  { source: 'pace_clock', label: `Pace clock ±${TIME_PRECISION_S.pace_clock} s` },
-  { source: 'video', label: `Video ±${TIME_PRECISION_S.video} s` },
-]
