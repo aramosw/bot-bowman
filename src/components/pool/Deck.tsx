@@ -3,6 +3,7 @@
 // the right-hand wall: see Lane.)
 import { useEffect, useMemo, useRef, useState, type CSSProperties, type ReactNode } from 'react'
 import { litSegments, nextMonday, SEGMENTS, timeLeft } from '../../lib/countdown'
+import { DeckScene } from './DeckScene'
 import { Kit, type KitName } from './Kit'
 
 /** [kit, x %, y %, turn, colour], placed by centre within a zone. */
@@ -165,6 +166,7 @@ function Countdown() {
 export function Deck({ ctas, footer }: { ctas: ReactNode; footer?: ReactNode }) {
   return (
     <section className="deck" aria-labelledby="next-block">
+      <DeckScene />
       <div className="poolside">
         <KitZone zone="left" first={0} />
         <KitZone zone="right" first={KIT.left.length} />
