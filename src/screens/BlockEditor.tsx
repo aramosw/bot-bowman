@@ -239,7 +239,7 @@ function EditBlock({ blockId }: { blockId: string }) {
         </label>
         {SLOTS.map((slot) => (
           <label key={slot} className="field">
-            <span>{slot.toUpperCase()} time</span>
+            <span>{slot.toUpperCase()} Time</span>
             <input
               className="input"
               type="time"
