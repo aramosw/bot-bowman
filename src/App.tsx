@@ -8,7 +8,6 @@ import { useGate } from './hooks/useGate'
 import { useSeed } from './hooks/useSeed'
 import { isFocusRoute, isPublicRoute, isStandaloneRoute, useRoute } from './routes'
 import { useSyncRunner } from './sync/useSync'
-import { AuthScreen } from './screens/AuthScreen'
 import { CalendarScreen } from './screens/CalendarScreen'
 import { CoachScreen } from './screens/CoachScreen'
 import { ConversationScreen, DebriefScreen } from './screens/ConversationScreen'
@@ -45,18 +44,12 @@ export default function App() {
       </main>
     )
   }
+  // The landing page stays on screen for the sign-in pages: the pool pans across to its end deck.
   if (isStandaloneRoute(route) || (gate === 'landing' && !isPublicRoute(route))) {
-    let page = <WelcomeScreen auth={auth} />
-    switch (route.name) {
-      case 'signIn':
-      case 'signUp':
-      case 'reset':
-        page = <AuthScreen key={route.name} mode={route.name} auth={auth} />
-        break
-    }
+    const panel = route.name === 'signIn' || route.name === 'signUp' || route.name === 'reset' ? route.name : null
     return (
       <main className="public">
-        {page}
+        <WelcomeScreen auth={auth} panel={panel} />
         <ConfirmHost />
       </main>
     )

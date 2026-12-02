@@ -52,7 +52,10 @@ interface Props {
   children: ReactNode
 }
 
-/** One section of the landing page as a lane of the pool, seen from above. */
+/**
+ * One section of the landing page as a lane of the pool, seen from above. Its starting block stands on
+ * the deck past the right-hand wall, in view when the pool pans across for signing in.
+ */
 export function Lane({ no, rope = true, flip, hero, split, drift, id, children }: Props) {
   return (
     <section id={id} className={`lane${hero ? ' hero' : ''}${flip ? ' lane--flip' : ''}`}>
@@ -61,6 +64,9 @@ export function Lane({ no, rope = true, flip, hero, split, drift, id, children }
         <div className="floor__line" />
         <span className="laneno">{no}</span>
       </div>
+      <span className="lblock" aria-hidden="true">
+        {no}
+      </span>
       {drift}
       <div className={`lane__inner${split ? ' lane__inner--split' : ''}`}>{children}</div>
     </section>

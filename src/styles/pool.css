@@ -1,23 +1,44 @@
 /* The landing page over a big pool seen from above. Each section is a lane: bead ropes between, the
    dark floor line with a T at each end, a lane number. In the order of How It Works (plan, log,
-   review), ending on the deck: starting blocks with lane lines between them, then a seven-segment
-   pace clock counting down to Monday with training kit drawn to scale all round it. Colours come
-   from the palette tokens in styles/lanes.css. */
+   review), ending on the side deck: a seven-segment pace clock counting down to Monday with training
+   kit drawn to scale all round it. Past the right-hand wall is the end deck, with a starting block for
+   each lane; Sign In and Create Account pan the pool across to it. Colours come from the palette
+   tokens in styles/lanes.css. */
 .poolpage {
   --t: 28px;
   --col: 1080px;
+  /* The end deck: how far the pool pans to show it, and the pan's ease */
+  --pan-w: clamp(500px, 50vw, 720px);
+  --pan-ease: cubic-bezier(0.65, 0, 0.25, 1);
   position: relative;
   overflow-x: clip;
   background-color: var(--tile);
-  background-image: linear-gradient(var(--grout) 1px, transparent 1px), linear-gradient(90deg, var(--grout) 1px, transparent 1px);
-  background-size: var(--t) var(--t);
   line-height: 1.6;
 }
 
+/* The pool moves as one piece: tiles, water, lanes and the side deck. It is wider than the screen by
+   the end deck, past the right-hand wall, and runs on under the top bar. It keeps its own layer for
+   good, so the pan never has to redraw it (dropping the layer as a pan ended made the ropes blink). */
+.world {
+  position: relative;
+  width: calc(100% + var(--pan-w));
+  margin-top: calc(-1 * var(--barh, 73px));
+  background-color: var(--tile);
+  background-image: linear-gradient(var(--grout) 1px, transparent 1px), linear-gradient(90deg, var(--grout) 1px, transparent 1px);
+  background-size: var(--t) var(--t);
+  transform: translateX(0);
+  will-change: transform;
+  transition: transform 1s var(--pan-ease) 0.12s;
+}
+.auth-on .world { transform: translateX(calc(-1 * var(--pan-w))); transition-delay: 0s; }
+/* While the end deck is open the page holds still, so closing it returns to the same lane */
+html.pool-locked { overflow: hidden; }
+
 /* The water: depth shading, and caustics as a pre-drawn texture in two drifting layers. Only
    their transform animates, on their own compositor layers, so nothing is redrawn per frame. */
-.water { position: fixed; inset: 0; z-index: 0; pointer-events: none; background: linear-gradient(180deg, var(--water-top), var(--water-bottom)); }
-.caustics { position: fixed; inset: -25%; z-index: 0; pointer-events: none; opacity: var(--caustic); }
+.world__water { position: sticky; top: 0; z-index: 0; height: 100vh; margin-bottom: -100vh; overflow: hidden; pointer-events: none; }
+.water { position: absolute; inset: 0; background: linear-gradient(180deg, var(--water-top), var(--water-bottom)); }
+.caustics { position: absolute; inset: -25%; opacity: var(--caustic); }
 .caustics > div { position: absolute; inset: 0; background-repeat: repeat; will-change: transform; }
 .caustics__a { background-image: url('/caustics-a.svg'); background-size: 400px 400px; }
 .caustics__b { background-image: url('/caustics-b.svg'); background-size: 480px 480px; background-position: 170px 110px; }
@@ -28,6 +49,11 @@
 
 .poolpage .landing__bar { margin-inline: 0; background: color-mix(in srgb, var(--ground) 95%, transparent); -webkit-backdrop-filter: none; backdrop-filter: none; }
 .pool { position: relative; z-index: 1; }
+.lanes { position: relative; width: calc(100% - var(--pan-w)); }
+
+/* The hero runs on under the bar */
+.lane.hero { padding-top: calc(clamp(84px, 13vh, 136px) + var(--barh, 73px)); }
+.hero .floor { top: var(--barh, 73px); }
 
 /* Lanes */
 .lane { position: relative; padding-block: clamp(84px, 13vh, 136px); }
@@ -159,7 +185,7 @@
 .steps li { display: grid; align-content: start; gap: 8px; padding-top: 22px; border-top: 1px solid var(--hair); }
 .steps__no { color: var(--accent); font-family: var(--font-label); font-size: 1.6rem; font-weight: 700; letter-spacing: 0.04em; line-height: 1; }
 
-/* The deck: non-slip tiles, the gutter at the pool edge, starting blocks */
+/* The side deck: non-slip tiles, and the gutter at the pool edge */
 .deck {
   position: relative; z-index: 3; overflow: hidden;
   padding-bottom: clamp(64px, 10vh, 110px);
@@ -167,17 +193,9 @@
   background-image: linear-gradient(var(--deck-grout) 1px, transparent 1px), linear-gradient(90deg, var(--deck-grout) 1px, transparent 1px);
   background-size: 44px 44px;
 }
-.deck::before { content: ''; position: absolute; left: 0; right: 0; top: 0; height: 14px; background: repeating-linear-gradient(90deg, var(--gutter) 0 10px, var(--deck-grout) 10px 14px); box-shadow: inset 0 -1px 0 var(--deck-grout); }
-/* Lane lines between the blocks: faint, fading out towards the board */
-.deck__lines { position: absolute; left: 0; right: 0; top: 14px; height: 150px; z-index: 1; pointer-events: none;
-  background-image: linear-gradient(90deg, var(--deck-line) 2px, transparent 2px);
-  background-size: calc(100% / 9) 100%; background-position: calc(100% / 18 - 1px) 0;
-  -webkit-mask-image: linear-gradient(#000 55%, transparent); mask-image: linear-gradient(#000 55%, transparent); }
-/* Starting blocks: the plain white block, with its blue top and the lane number */
-.blocks { position: relative; z-index: 2; display: grid; grid-template-columns: repeat(8, 1fr); width: calc(100% * 8 / 9); margin: 0 0 0 calc(100% / 18); padding: 18px 0 0; list-style: none; }
-.blocks li { justify-self: center; display: grid; place-items: start center; width: clamp(30px, 5.4vw, 64px); aspect-ratio: 1 / 1.1; padding-top: 6%; border-radius: 8px 8px 5px 5px; background: linear-gradient(var(--block-top) 0 64%, var(--block) 64%); box-shadow: 0 8px 14px -8px rgb(0 0 0 / 0.5), inset 0 -5px 0 rgb(0 0 0 / 0.08); font-family: var(--font-label); font-weight: 700; font-size: clamp(0.95rem, 2vw, 1.4rem); color: #fff; }
-
-/* Below the blocks: the countdown board with kit all round it, drawn to scale (--s px per cm) */
+.deck { padding-right: var(--pan-w); }
+.deck::before { content: ''; position: absolute; left: 0; right: var(--pan-w); top: 0; height: 14px; background: repeating-linear-gradient(90deg, var(--gutter) 0 10px, var(--deck-grout) 10px 14px); box-shadow: inset 0 -1px 0 var(--deck-grout); }
+/* The countdown board with kit all round it, drawn to scale (--s px per cm) */
 .poolside { --s: 1.25; position: relative; z-index: 2; display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 640px) minmax(0, 1fr); grid-template-areas: 'left board right' 'below below below'; gap: 8px 28px; max-width: 1240px; margin: clamp(40px, 7vh, 72px) auto 0; padding-left: max(16px, env(safe-area-inset-left, 0px)); padding-right: max(16px, env(safe-area-inset-right, 0px)); }
 .kitzone { position: relative; min-height: 200px; pointer-events: none; }
 .kitzone--left { grid-area: left; }
@@ -277,6 +295,28 @@
 .board { background-image: radial-gradient(circle at 16px 16px, #3a414c 2.5px, #12161c 3.2px, transparent 3.6px), radial-gradient(circle at calc(100% - 16px) 16px, #3a414c 2.5px, #12161c 3.2px, transparent 3.6px), radial-gradient(circle at 16px calc(100% - 16px), #3a414c 2.5px, #12161c 3.2px, transparent 3.6px), radial-gradient(circle at calc(100% - 16px) calc(100% - 16px), #3a414c 2.5px, #12161c 3.2px, transparent 3.6px), radial-gradient(rgb(255 255 255 / 0.07) 1px, transparent 1.4px); background-size: auto, auto, auto, auto, 6px 6px; box-shadow: 0 0 0 5px #20252d, 0 0 0 6px #3b4350, 0 34px 50px -26px rgb(0 0 0 / 0.75), inset 0 1px 0 rgb(255 255 255 / 0.1); }
 .led__unit { letter-spacing: 0.22em; color: rgb(255 255 255 / 0.62); }
 
+/* The end of the pool, past the right-hand wall: the gutter, the deck, a starting block at the end of
+   each lane, and each rope's line carried on across the deck */
+.poolend { position: absolute; top: 0; bottom: 0; left: 100%; z-index: 1; width: var(--pan-w); background-color: var(--deck); background-image: linear-gradient(var(--deck-grout) 1px, transparent 1px), linear-gradient(90deg, var(--deck-grout) 1px, transparent 1px); background-size: 44px 44px; }
+.poolend::before { content: ''; position: absolute; left: 0; top: 0; bottom: 0; width: 14px; background: repeating-linear-gradient(180deg, var(--gutter) 0 10px, var(--deck-grout) 10px 14px); box-shadow: inset -1px 0 0 var(--deck-grout); }
+.hrope::after { content: ''; position: absolute; left: 100%; top: 5px; width: 220px; height: 2px; background: var(--deck-line); -webkit-mask-image: linear-gradient(90deg, #000 40%, transparent); mask-image: linear-gradient(90deg, #000 40%, transparent); }
+.lblock { position: absolute; left: calc(100% + 6px); top: 50%; z-index: 2; display: grid; place-items: center start; width: 62px; height: 56px; margin-top: -28px; padding-left: 10px; border-radius: 8px 5px 5px 8px; background: linear-gradient(90deg, var(--block-top) 0 62%, var(--block) 62%); box-shadow: 8px 2px 14px -8px rgb(0 0 0 / 0.5), inset -5px 0 0 rgb(0 0 0 / 0.08), inset 0 1px 0 rgb(255 255 255 / 0.25); color: #fff; font-family: var(--font-label); font-size: 1.35rem; font-weight: 700; font-variant-numeric: tabular-nums; }
+.hero .lblock { top: calc(50% + var(--barh, 73px) / 2); }
+
+/* As the pool pans the landing content fades, and comes back once it has returned */
+.lane__inner, .drift, .poolside, .poolfoot { transition: opacity 0.5s ease 0.55s; }
+.auth-on :is(.lane__inner, .laneno, .drift, .poolside, .poolfoot) { opacity: 0; pointer-events: none; transition: opacity 0.35s ease; }
+
+/* The card and its kit ride in from the right with the pan, onto the end deck */
+.authlayer { position: fixed; top: var(--barh, 73px); right: 0; bottom: 0; z-index: 15; display: grid; place-items: start center; align-content: safe center; width: var(--pan-w); padding: 28px 76px max(28px, env(safe-area-inset-bottom)); overflow-x: hidden; overflow-y: auto; overscroll-behavior: contain; transform: translateX(100%); visibility: hidden; transition: transform 1s var(--pan-ease) 0.12s, visibility 0s 1.12s; }
+.auth-on .authlayer { transform: none; visibility: visible; transition: transform 1s var(--pan-ease); }
+.kitzone--auth { position: absolute; inset: 0; z-index: 0; min-height: 0; overflow: hidden; --s: 1.25; }
+.authlayer .auth__card { position: relative; z-index: 2; width: 100%; max-width: 420px; padding: clamp(24px, 3vw, 36px); border-radius: 24px; background: var(--card); box-shadow: 0 0 0 var(--hairw) color-mix(in srgb, var(--ink) 13%, transparent), 0 1px 2px rgb(4 20 50 / 0.06), 0 26px 50px -28px rgb(4 20 50 / 0.55), inset 0 1px 0 rgb(255 255 255 / 0.9); }
+[data-palette='night'] .authlayer .auth__card { box-shadow: 0 0 0 var(--hairw) rgb(255 255 255 / 0.08), 0 22px 44px -26px rgb(0 0 0 / 0.8), inset 0 1px 0 rgb(255 255 255 / 0.06); }
+.authlayer .auth__title { margin: 0 0 6px; font-size: 1.8rem; font-weight: 650; letter-spacing: -0.04em; line-height: 1.1; }
+.authlayer .auth__title:focus { outline: none; }
+.no-anim :is(.world, .authlayer, .lane__inner, .laneno, .drift, .poolside, .poolfoot) { transition: none !important; }
+
 /* Motion, unless the reader has asked for less. Every piece moves only transform and opacity. */
 .exreply { display: grid; margin: 0; }
 .exreply > span { grid-area: 1 / 1; }
@@ -321,6 +361,12 @@
   .kitzone--below { min-height: 140px; }
   .kitzone--below > :nth-child(even) { display: none; }
 }
+@media (max-width: 760px) {
+  .poolpage { --pan-w: calc(100vw - 26px); }
+  .lblock { width: 40px; height: 40px; margin-top: -20px; padding-left: 6px; font-size: 1.05rem; }
+  .authlayer { padding: 20px 12px max(28px, env(safe-area-inset-bottom)) 56px; }
+  .kitzone--auth { --s: 0.85; }
+}
 @media (max-width: 700px) {
   .poolpage { --t: 22px; }
   .panel { padding: 20px; }
@@ -330,4 +376,5 @@
   .caustics > div, .sync > span, .sync__on b, .drift, .hrope .bead, .led__colon::before, .led__colon::after, .hero .copy > *, .hero .panel, .exreps__time { animation: none; }
   .reveal { transition: none; }
   .sync__done { opacity: 1; }
+  .world, .authlayer { transition-duration: 0.01s !important; }
 }

@@ -14,7 +14,6 @@ import type { AuthState } from '../hooks/useAuth'
 import { confirmAction } from '../lib/confirm'
 import { href, navigate } from '../routes'
 import { supabase } from '../sync/supabase'
-import { Wordmark } from '../components/Wordmark'
 
 export type AuthMode = 'signIn' | 'signUp' | 'reset'
 
@@ -264,7 +263,6 @@ export function AuthScreen({ mode, auth }: { mode: AuthMode; auth: AuthState }) 
             type="email"
             autoComplete={mode === 'signUp' ? 'email' : 'username'}
             required
-            autoFocus
             value={email}
             onChange={(e) => setEmail(e.target.value)}
           />
@@ -345,20 +343,17 @@ function PasswordField(props: {
   )
 }
 
-/** The frame of the sign-in pages: the name at the top, a centred card, a way back. */
+/**
+ * The card on the end deck (the landing page's top bar and pool are all round it). Its heading takes
+ * focus once the pool has panned across.
+ */
 function AuthFrame({ title, children }: { title: string; children: ReactNode }) {
   return (
-    <div className="auth">
-      <a className="auth__brand" href={href({ name: 'welcome' })}>
-        <Wordmark />
-      </a>
-      <section className="auth__card card">
-        <h1 className="auth__title display">{title}</h1>
-        {children}
-      </section>
-      <p className="auth__foot muted">
-        <a href={href({ name: 'guide' })}>How It Works</a>
-      </p>
-    </div>
+    <section className="auth__card" aria-labelledby="auth-title">
+      <h2 className="auth__title" id="auth-title" tabIndex={-1}>
+        {title}
+      </h2>
+      {children}
+    </section>
   )
 }

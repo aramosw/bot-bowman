@@ -1,5 +1,6 @@
-// The end of the pool: the deck with its starting blocks and lane lines, then a seven-segment pace
-// clock counting down to Monday, with training kit to scale all round it.
+// The deck along the side of the pool: a seven-segment pace clock counting down to Monday, with
+// training kit to scale all round it. (The starting blocks are at the end of each lane, on the deck past
+// the right-hand wall: see Lane.)
 import { useEffect, useMemo, useRef, useState, type CSSProperties, type ReactNode } from 'react'
 import { litSegments, nextMonday, SEGMENTS, timeLeft } from '../../lib/countdown'
 import { Kit, type KitName } from './Kit'
@@ -7,7 +8,7 @@ import { Kit, type KitName } from './Kit'
 /** [kit, x %, y %, turn, colour], placed by centre within a zone. */
 type Placed = [KitName, number, number, number, string]
 
-const KIT: Record<'left' | 'right' | 'below', Placed[]> = {
+const KIT: Record<'left' | 'right' | 'below' | 'auth', Placed[]> = {
   left: [
     ['mat', 30, 48, -6, '#2dd4bf'],
     ['kickboard', 78, 14, -10, '#ffc53d'],
@@ -37,6 +38,20 @@ const KIT: Record<'left' | 'right' | 'below', Placed[]> = {
     ['cap', 90, 38, -16, '#ffc53d'],
     ['kickboard', 96, 56, 18, '#8b5cf6'],
   ],
+  /** Round the sign-in card, on the deck at the end of the pool. */
+  auth: [
+    ['towel', 46, 6, -5, '#1d4fae'],
+    ['bottle', 74, 7, 64, '#22c55e'],
+    ['cap', 88, 9, 18, '#ef4444'],
+    ['kickboard', 92, 30, 8, '#ffc53d'],
+    ['kickboard', 94, 33, 16, '#1d6fe0'],
+    ['fins', 93, 62, -14, '#14b8a6'],
+    ['paddles', 91, 84, 22, '#f97316'],
+    ['bag', 64, 92, -6, '#1d6fe0'],
+    ['buoy', 42, 93, 30, '#ffc53d'],
+    ['suit', 26, 91, -10, '#ef4444'],
+    ['bottle', 30, 6, -20, '#ef4444'],
+  ],
 }
 
 /** Each piece's place in the scatter as the deck comes into view: an order, and a sideways start. */
@@ -44,9 +59,9 @@ function scatter(i: number): CSSProperties {
   return { '--i': i, '--fx': `${((i * 37) % 60) - 30}px` } as CSSProperties
 }
 
-function KitZone({ zone, first }: { zone: keyof typeof KIT; first: number }) {
+export function KitZone({ zone, first = 0 }: { zone: keyof typeof KIT; first?: number }) {
   return (
-    <div className={`kitzone kitzone--${zone} reveal reveal--late`} aria-hidden="true">
+    <div className={`kitzone kitzone--${zone}${zone === 'auth' ? '' : ' reveal reveal--late'}`} aria-hidden="true">
       {KIT[zone].map(([name, x, y, turn, colour], i) => (
         <Kit
           key={i}
@@ -150,12 +165,6 @@ function Countdown() {
 export function Deck({ ctas, footer }: { ctas: ReactNode; footer?: ReactNode }) {
   return (
     <section className="deck" aria-labelledby="next-block">
-      <div className="deck__lines" aria-hidden="true" />
-      <ol className="blocks" aria-hidden="true">
-        {[1, 2, 3, 4, 5, 6, 7, 8].map((n) => (
-          <li key={n}>{n}</li>
-        ))}
-      </ol>
       <div className="poolside">
         <KitZone zone="left" first={0} />
         <KitZone zone="right" first={KIT.left.length} />
