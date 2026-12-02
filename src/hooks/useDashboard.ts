@@ -1,5 +1,5 @@
 import { useLiveQuery } from 'dexie-react-hooks'
-import { useMemo } from 'react'
+import { useMemo, useState } from 'react'
 import { db } from '../db/db'
 import type { Exercise, SessionTemplate } from '../db/types'
 import { blockAt } from '../lib/blocks'
@@ -54,9 +54,15 @@ export function useDashboard(anchor?: IsoDate) {
   // The block of the week on show; outside any week, the block holding the date (none in a gap).
   const block = week ? blocks?.find((b) => b.id === week.blockId) : blockAt(blocks ?? [], anchor ?? today)
 
+  // Loading only until the first read: a new week's rows arrive a moment later, and the calendar keeps
+  // its header (and the view switch's slide) rather than flashing "Loading…".
+  const waiting =
+    !weeks || !blocks || !templateList || !sessions || !templateExercises || !templateSwimSets || !templateTests || !exerciseList || !loggedList || !testList
+  const [loaded, setLoaded] = useState(false)
+  if (!waiting && !loaded) setLoaded(true)
+
   return {
-    loading:
-      !weeks || !blocks || !templateList || !sessions || !templateExercises || !templateSwimSets || !templateTests || !exerciseList || !loggedList || !testList,
+    loading: waiting && !loaded,
     today,
     block,
     blocks: blocks ?? [],

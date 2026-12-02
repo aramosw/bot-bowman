@@ -10,6 +10,7 @@ import {
   switchView,
   weekEnd,
   weekLabel,
+  weekAt,
   weekMeta,
   type CalendarView,
   type WeekPosition,
@@ -32,6 +33,7 @@ import {
 } from '../lib/dates'
 import { lastWeekNo, nextBlockAfter, previousBlockBefore, weeksOf } from '../lib/blocks'
 import { href } from '../routes'
+import type { CSSProperties } from 'react'
 import { Icon, type IconName } from './Icon'
 import { WaterHeader } from './pool/Water'
 
@@ -105,6 +107,17 @@ export function CalendarHeader({ view, date, today, views, weeks, block, blocks,
     period = `${monthName(month)} ${yearOf(date)}`
   }
 
+  // The rope shows in every view, so switching views doesn't make the header jump: the day's or week's
+  // week, or in a month the week holding today (else the month's first week in a block).
+  const firstInMonth = () =>
+    [...weeks]
+      .sort((x, y) => x.startDate.localeCompare(y.startDate))
+      .find((w) => monthOf(w.startDate) === monthOf(date) || monthOf(weekEnd(w)) === monthOf(date))
+  const ropeWeek =
+    view === 'month'
+      ? ((monthOf(today) === monthOf(date) ? weekAt(weeks, today) : undefined) ?? week ?? firstInMonth())
+      : week
+
   return (
     // On the water: kicker and title, the arrows either side of the period's dates, the block as a
     // rope with a bead a week, then the view switch. On the laptop the switch and arrows sit to the right.
@@ -130,21 +143,23 @@ export function CalendarHeader({ view, date, today, views, weeks, block, blocks,
 
       <TodayBanner blocks={blocks} today={today} position={position} />
 
-      {view === 'week' && week && (
+      {ropeWeek && (
         <div className="cal-head__rope">
           <div className="cal-head__meta">
-            <span>{block?.name}</span>
+            <span>{blocks.find((b) => b.id === ropeWeek.blockId)?.name ?? block?.name}</span>
             {countdown && <span>{countdownLabel(countdown)}</span>}
           </div>
-          <BlockRope weeks={weeks} shown={week} today={today} />
+          <BlockRope weeks={weeks} shown={ropeWeek} today={today} />
         </div>
       )}
 
       {views.length > 1 && (
-        <nav className="segmented cal-head__views" aria-label="Calendar view">
-          {views.map((v) => (
+        <nav className="segmented cal-head__views" aria-label="Calendar view" style={{ '--seg': Math.max(0, views.indexOf(view)) } as CSSProperties}>
+          <span className="segmented__thumb" aria-hidden="true" />
+          {views.map((v, i) => (
             <a
               key={v}
+              style={{ gridColumn: i + 1 }}
               href={link(v, switchView(view, date, today, range))}
               className={`segmented__button${v === view ? ' segmented__button--on' : ''}`}
               aria-current={v === view ? 'page' : undefined}

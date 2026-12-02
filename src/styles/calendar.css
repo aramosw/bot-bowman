@@ -58,13 +58,28 @@ a.segmented__button {
 }
 
 .cal-head__views .segmented__button {
+  position: relative;
+  grid-row: 1;
   min-height: 40px;
   color: var(--ink);
   font-size: 14px;
 }
 
+/* The white thumb slides to the view you pick; the buttons sit on top of it */
 .cal-head__views .segmented__button--on {
+  background: none;
+  box-shadow: none;
   font-weight: 650;
+}
+
+.segmented__thumb {
+  grid-row: 1;
+  grid-column: 1;
+  border-radius: var(--radius-pill);
+  background: var(--card);
+  box-shadow: var(--raise);
+  transform: translateX(calc(var(--seg) * (100% + 4px)));
+  transition: transform 0.32s cubic-bezier(0.3, 0.7, 0.2, 1);
 }
 
 /* The block as a length of rope on frosted glass */
@@ -177,7 +192,7 @@ a.segmented__button {
   .cal-head__views {
     grid-area: views;
     display: inline-grid;
-    grid-auto-columns: auto;
+    grid-auto-columns: 1fr;
   }
 
   .cal-head__views .segmented__button {
