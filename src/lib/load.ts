@@ -1,5 +1,6 @@
-// Weekly load (DASH-5): sRPE summed by day and kind from logged sessions (incl. unplanned and imported).
-import type { Session } from '../db/types'
+// Weekly load (DASH-5): sRPE summed by day and kind from logged sessions (incl. unplanned and imported)
+// and test sessions.
+import type { Session, TestSession } from '../db/types'
 import { addDays, daysBetween, type IsoDate } from './dates'
 
 export interface LoadTotals {
@@ -25,22 +26,30 @@ export interface WeeklyLoad {
   sessionCount: number
 }
 
+/** What the load needs from a session: its day, kind and sRPE. */
+export type LoadEntry = Pick<Session, 'date' | 'kind' | 'srpe'>
+
+/** A test session's sRPE, counted towards swim or gym. */
+export function testLoad(tests: TestSession[]): LoadEntry[] {
+  return tests.flatMap((t) => (t.srpe ? [{ date: t.date, kind: t.loadKind ?? 'gym', srpe: t.srpe }] : []))
+}
+
 const zero = (): LoadTotals => ({ gym: 0, swim: 0, total: 0 })
 
-function add(t: LoadTotals, s: Session) {
+function add(t: LoadTotals, s: LoadEntry) {
   if (!s.srpe) return
   if (s.kind === 'gym') t.gym += s.srpe
   if (s.kind === 'swim') t.swim += s.srpe
   t.total += s.srpe
 }
 
-function sum(sessions: Session[], from: IsoDate, to: IsoDate): LoadTotals {
+function sum(sessions: LoadEntry[], from: IsoDate, to: IsoDate): LoadTotals {
   const t = zero()
   for (const s of sessions) if (s.date >= from && s.date <= to) add(t, s)
   return t
 }
 
-export function weeklyLoad(sessions: Session[], weekStart: IsoDate, until: IsoDate): WeeklyLoad {
+export function weeklyLoad(sessions: LoadEntry[], weekStart: IsoDate, until: IsoDate): WeeklyLoad {
   const weekEnd = addDays(weekStart, 6)
   const last = until < weekEnd ? until : weekEnd
   const days = Array.from({ length: 7 }, (_, i) => {

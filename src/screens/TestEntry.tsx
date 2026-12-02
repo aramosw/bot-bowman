@@ -3,7 +3,7 @@ import type { ReactNode } from 'react'
 import { Icon } from '../components/Icon'
 import { LoggerHeader, type ProgressBead } from '../components/LoggerHeader'
 import { MovePanel } from '../components/MovePanel'
-import { TextInput } from '../components/inputs'
+import { NumberInput, TextInput } from '../components/inputs'
 import { TestCard, YesNo } from '../components/TestCards'
 import { TestMetrics } from '../components/TestMetrics'
 import { db } from '../db/db'
@@ -12,6 +12,7 @@ import { finishTest, saveTestSession, testSessionIdFor } from '../db/testing'
 import type { PlannedSession, TestResult, TestSession } from '../db/types'
 import { useTestWeek } from '../hooks/useTestWeek'
 import { dayShort, formatDayMonth } from '../lib/dates'
+import { srpe } from '../lib/status'
 import { testsOf } from '../lib/testBattery'
 import { testChecklist } from '../lib/testChecklist'
 import { weekMetrics } from '../lib/testMetrics'
@@ -95,6 +96,7 @@ export function TestEntry({ planned }: { planned: PlannedSession }) {
       <p className="muted test-entry__blank">Leave blank anything you couldn&apos;t measure. Values save as you type.</p>
       <div className="test-entry__side">
         <Conditions planned={planned} session={session} date={date} />
+        <TestLoad planned={planned} session={session} />
         <TestMetrics metrics={weekMetrics(week.tests)} templateId={planned.templateId} />
         <button className="button button--primary test-entry__save" onClick={save}>
           {finished ? 'Done' : 'Save Results'}
@@ -102,6 +104,54 @@ export function TestEntry({ planned }: { planned: PlannedSession }) {
       </div>
     </section>
     </>
+  )
+}
+
+const RPE = [1, 2, 3, 4, 5, 6, 7, 8, 9, 10]
+/** Tests are near-maximal efforts, so the session RPE starts at 10 until changed. */
+const TEST_RPE = 10
+
+/** Session RPE and duration → sRPE, so the test counts towards the week's load (DASH-5). */
+function TestLoad({ planned, session }: { planned: PlannedSession; session?: TestSession }) {
+  const rpe = session?.sessionRpe ?? TEST_RPE
+  const save = (changes: { sessionRpe?: number; durationMin?: number }) =>
+    saveTestSession(planned, { sessionRpe: rpe, durationMin: session?.durationMin, ...changes })
+  const load = srpe(rpe, session?.durationMin)
+
+  return (
+    <section className="card test-load" aria-labelledby="test-load-heading">
+      <div className="card__head">
+        <h2 id="test-load-heading" className="card__title">
+          Load
+        </h2>
+        <span className="muted">Counts towards the week</span>
+      </div>
+      <div className="field">
+        <span>Session RPE</span>
+        <div className="rpe" role="group" aria-label="Session RPE">
+          {RPE.map((n) => (
+            <button
+              key={n}
+              className={`rpe__button${rpe === n ? ' rpe__button--on' : ''}`}
+              aria-pressed={rpe === n}
+              onClick={() => save({ sessionRpe: n })}
+            >
+              {n}
+            </button>
+          ))}
+        </div>
+      </div>
+      <div className="finish__row">
+        <label className="field">
+          <span>Duration (min), warm-up included</span>
+          <NumberInput label="Duration in minutes" placeholder="min" value={session?.durationMin} onChange={(durationMin) => save({ durationMin })} />
+        </label>
+        <p className="finish__load">
+          <span className="finish__load-value">{load ?? '–'}</span>
+          <span>sRPE</span>
+        </p>
+      </div>
+    </section>
   )
 }
 

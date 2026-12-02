@@ -1,6 +1,7 @@
 // Writes for test results entry (S5, TEST-1). Deterministic ids, as in logging.ts: one test
 // session per planned session, one result per test and attempt, so two devices merge.
 import { sortTests, type TestDef } from '../lib/testBattery'
+import { srpe } from '../lib/status'
 import { TIME_PRECISION_S } from '../lib/swimTime'
 import { db } from './db'
 import { readinessId } from './readiness'
@@ -27,7 +28,7 @@ export async function testsForTemplate(templateId: string): Promise<TestDef[]> {
 
 /** Conditions block fields (and the date, for a postponed test). */
 export type TestConditions = Partial<
-  Pick<TestSession, 'date' | 'meal' | 'caffeine' | 'notes'>
+  Pick<TestSession, 'date' | 'meal' | 'caffeine' | 'notes' | 'sessionRpe' | 'durationMin'>
 >
 
 export type TestArrayField = 'splits' | 'strokeCounts' | 'breaths' | 'udkCounts'
@@ -78,6 +79,11 @@ export async function saveTestSession(planned: PlannedSession, changes: TestCond
     const session = await ensureTestSession(planned)
     const next: TestSession = { ...session, ...changes }
     if (changes.date) next.readinessId = readinessId(changes.date)
+    if ('sessionRpe' in changes || 'durationMin' in changes) {
+      next.srpe = srpe(next.sessionRpe, next.durationMin)
+      const defs = await testsForTemplate(planned.templateId)
+      next.loadKind = defs.length > 0 && defs.every((d) => d.kind === 'swim') ? 'swim' : 'gym'
+    }
     await save('testSessions', next)
   })
 }

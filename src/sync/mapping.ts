@@ -52,7 +52,7 @@ export const COLUMNS: { [K in SyncedTable]: Partial<Record<keyof SyncedRows[K], 
   },
   testSessions: {
     plannedSessionId: t, weekPlanId: t, blockId: t, code: t, date: t, readinessId: t, meal: t, caffeine: b,
-    filmedBy: t, cameraStill: b, notes: t, finishedAt: n,
+    filmedBy: t, cameraStill: b, notes: t, finishedAt: n, sessionRpe: n, durationMin: n, srpe: n, loadKind: t,
   },
   testResults: {
     testSessionId: t, testKey: t, attempt: n, value: n, unit: t, splits: 'json', strokeCounts: 'json',

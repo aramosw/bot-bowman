@@ -25,7 +25,7 @@ export function useFatigue(days: IsoDate[], today: IsoDate): FatigueView | undef
   const t = useThresholds()
   const fs = useFatigueSettings()
   const rows = useLiveQuery(async () => {
-    const [sessions, setLogs, exercises, swimSetLogs, swimReps, templateSwimSets, readiness, niggles] = await Promise.all([
+    const [sessions, setLogs, exercises, swimSetLogs, swimReps, templateSwimSets, readiness, niggles, testSessions] = await Promise.all([
       db.sessions.toArray(),
       db.setLogs.toArray(),
       db.exercises.toArray(),
@@ -34,8 +34,9 @@ export function useFatigue(days: IsoDate[], today: IsoDate): FatigueView | undef
       db.templateSwimSets.toArray(),
       db.readiness.toArray(),
       db.niggles.toArray(),
+      db.testSessions.toArray(),
     ])
-    return { sessions, setLogs, exercises, swimSetLogs, swimReps, templateSwimSets, readiness, niggles }
+    return { sessions, setLogs, exercises, swimSetLogs, swimReps, templateSwimSets, readiness, niggles, testSessions }
   }, [])
 
   const key = days.join('|')

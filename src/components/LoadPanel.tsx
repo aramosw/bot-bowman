@@ -1,7 +1,7 @@
 import { useLiveQuery } from 'dexie-react-hooks'
 import { db } from '../db/db'
 import { addDays, dayShort, type IsoDate } from '../lib/dates'
-import { weeklyLoad } from '../lib/load'
+import { testLoad, weeklyLoad } from '../lib/load'
 
 interface Props {
   weekStart: IsoDate
@@ -9,12 +9,16 @@ interface Props {
   isCurrentWeek: boolean
 }
 
-/** DASH-5: sRPE (RPE × min) this week vs last week, gym / swim, with a bar per day. */
+/** DASH-5: sRPE (RPE × min) this week vs last week, gym / swim (tests included), with a bar per day. */
 export function LoadPanel({ weekStart, today, isCurrentWeek }: Props) {
-  const sessions = useLiveQuery(
-    () => db.sessions.where('date').between(addDays(weekStart, -7), addDays(weekStart, 6), true, true).toArray(),
-    [weekStart],
-  )
+  const sessions = useLiveQuery(async () => {
+    const [from, to] = [addDays(weekStart, -7), addDays(weekStart, 6)]
+    const [logged, tests] = await Promise.all([
+      db.sessions.where('date').between(from, to, true, true).toArray(),
+      db.testSessions.filter((t) => t.date >= from && t.date <= to).toArray(),
+    ])
+    return [...logged, ...testLoad(tests)]
+  }, [weekStart])
   if (!sessions) return null
   const w = weeklyLoad(sessions, weekStart, today)
   const max = Math.max(1, ...w.days.map((d) => d.total))

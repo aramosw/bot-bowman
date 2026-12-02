@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest'
-import type { Session } from '../db/types'
-import { weeklyLoad } from './load'
+import type { Session, TestSession } from '../db/types'
+import { testLoad, weeklyLoad } from './load'
 
 let n = 0
 const s = (date: string, kind: Session['kind'], srpe?: number): Session => ({
@@ -31,5 +31,17 @@ describe('weeklyLoad', () => {
 
   it('counts the whole week for a past week', () => {
     expect(weeklyLoad(sessions, '2026-11-30', '2026-12-20').thisWeek.total).toBe(2499)
+  })
+})
+
+describe('testLoad', () => {
+  const t = (date: string, srpe?: number, loadKind?: TestSession['loadKind']): TestSession => ({
+    id: `ts${++n}`, plannedSessionId: 'p', weekPlanId: 'w', code: 'T1', date, readinessId: `rdy-${date}`, srpe, loadKind,
+  })
+
+  it('counts test sessions with an sRPE towards swim or gym', () => {
+    const entries = testLoad([t('2026-11-30', 600, 'swim'), t('2026-12-01', 400, 'gym'), t('2026-12-02')])
+    const w = weeklyLoad(entries, '2026-11-30', '2026-12-06')
+    expect(w.thisWeek).toEqual({ gym: 400, swim: 600, total: 1000 })
   })
 })

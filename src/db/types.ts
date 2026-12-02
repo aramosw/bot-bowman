@@ -315,6 +315,12 @@ export interface TestSession extends Row {
   notes?: string
   /** Set when the results are saved; the planned session's status follows from then on. */
   finishedAt?: number
+  /** Session RPE (1–10; tests are near-maximal, so the entry suggests 10) and duration → sRPE for the weekly load. */
+  sessionRpe?: number
+  durationMin?: number
+  srpe?: number
+  /** Which load the sRPE counts towards: swim when every test is a swim, otherwise gym. */
+  loadKind?: 'gym' | 'swim'
 }
 
 /**

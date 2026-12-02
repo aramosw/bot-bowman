@@ -11,6 +11,7 @@ import type {
   SwimRep,
   SwimSetLog,
   TemplateSwimSet,
+  TestSession,
 } from '../db/types'
 import { addDays, formatDayMonth, mondayOf, type IsoDate } from './dates'
 import type { FatigueThresholds } from './fatigueThresholds'
@@ -60,6 +61,8 @@ export interface FatigueData {
   templateSwimSets: TemplateSwimSet[]
   readiness: Readiness[]
   niggles: Niggle[]
+  /** Test sessions, for the weekly load only. */
+  testSessions?: TestSession[]
 }
 
 export type FatigueLevel = 'green' | 'amber' | 'red'
@@ -273,9 +276,12 @@ export function fatigueEngine(data: FatigueData, th: FatigueThresholds, options:
     return out
   }
 
+  // Everything with an sRPE: logged sessions and test sessions.
+  const loaded: Array<{ id: string; date: IsoDate; srpe?: number }> = [...data.sessions, ...(data.testSessions ?? [])]
+
   function srpeBetween(from: IsoDate, to: IsoDate): number {
     let sum = 0
-    for (const s of data.sessions) if (s.date >= from && s.date <= to && s.srpe) sum += s.srpe
+    for (const s of loaded) if (s.date >= from && s.date <= to && s.srpe) sum += s.srpe
     return sum
   }
 
@@ -298,7 +304,7 @@ export function fatigueEngine(data: FatigueData, th: FatigueThresholds, options:
     // Counted on the day it first trips; later days that week show it as context.
     let since = date
     while (since !== mondayOf(date) && spikeOn(addDays(since, -1))) since = addDays(since, -1)
-    const ids = data.sessions.filter((s) => s.date >= mondayOf(date) && s.date <= date && s.srpe).map((s) => s.id)
+    const ids = loaded.filter((s) => s.date >= mondayOf(date) && s.date <= date && s.srpe).map((s) => s.id)
     return [
       {
         type: 'load_spike',
