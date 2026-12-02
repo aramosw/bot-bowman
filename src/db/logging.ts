@@ -2,12 +2,13 @@
 // on two devices (one session per planned session, one log per template exercise, one row
 // per set number), so sync merges them instead of duplicating.
 import { newId } from '../lib/exercises'
+import { hasValues } from '../lib/history'
 import { plannedExercises } from '../lib/prescription'
 import { deriveStatus, deriveSwimStatus, srpe } from '../lib/status'
 import { plannedSwimSets } from '../lib/swimPlan'
 import { addDays, type IsoDate } from '../lib/dates'
 import { db } from './db'
-import { patch, save, transact } from './repo'
+import { patch, remove, save, transact } from './repo'
 import { refreshTestStatus, TEST_TABLES, testSessionIdFor } from './testing'
 import type {
   ExerciseLog,
@@ -237,6 +238,28 @@ export async function setPlannedSkipped(plannedSessionId: string, skipped: boole
       await refreshStatus(sessionIdFor(plannedSessionId))
       await refreshTestStatus(plannedSessionId)
     }
+  })
+}
+
+/**
+ * Takes a planned session out of its week, e.g. one left over from an old layout. Refused (false) when
+ * training was logged against it: a gym session with any set entered, or any swim or test log. A gym
+ * session finished by mistake, with no set entered, goes with it.
+ */
+export async function removePlanned(plannedSessionId: string): Promise<boolean> {
+  return transact([...LOG_TABLES, ...TEST_TABLES], async () => {
+    const planned = await db.plannedSessions.get(plannedSessionId)
+    if (!planned) return false
+    if (await db.testSessions.get(testSessionIdFor(plannedSessionId))) return false
+    const logs = await db.sessions.where('plannedSessionId').equals(plannedSessionId).toArray()
+    const ids = logs.map((s) => s.id)
+    const sets = await db.setLogs.where('sessionId').anyOf(ids).toArray()
+    if (sets.some(hasValues) || (await db.swimSetLogs.where('sessionId').anyOf(ids).count()) > 0) return false
+    await remove('setLogs', sets.map((r) => r.id))
+    await remove('exerciseLogs', (await db.exerciseLogs.where('sessionId').anyOf(ids).toArray()).map((r) => r.id))
+    await remove('sessions', ids)
+    await remove('plannedSessions', [plannedSessionId])
+    return true
   })
 }
 

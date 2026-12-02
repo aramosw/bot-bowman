@@ -391,6 +391,11 @@ a.segmented__button {
   flex: 1;
 }
 
+.session-card__remove {
+  padding: 0 6px;
+  color: var(--muted);
+}
+
 /* Readiness and fatigue: the check-in card */
 .day-status {
   display: flex;

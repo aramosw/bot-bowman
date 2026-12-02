@@ -5,6 +5,7 @@ import {
   addExercise,
   finishSession,
   keyForPlanned,
+  removePlanned,
   reopenSession,
   saveSet,
   setPlannedSkipped,
@@ -106,6 +107,22 @@ describe('gym logging', () => {
     expect(await status()).toBe('skipped')
     await setPlannedSkipped(PS, false)
     expect(await status()).toBe('planned')
+  })
+})
+
+describe('removing a planned session', () => {
+  it('takes it out of its week, with a log finished by mistake', async () => {
+    await finishSession(key, { sessionRpe: 5, durationMin: 10 })
+    expect(await removePlanned(PS)).toBe(true)
+    expect(await db.plannedSessions.get(PS)).toBeUndefined()
+    expect(await db.sessions.count()).toBe(0)
+  })
+
+  it('keeps one with a set entered', async () => {
+    await saveSet(key, squat, 1, { weight: 80, reps: 5 })
+    expect(await removePlanned(PS)).toBe(false)
+    expect(await db.plannedSessions.get(PS)).toBeDefined()
+    expect(await db.setLogs.count()).toBe(1)
   })
 })
 

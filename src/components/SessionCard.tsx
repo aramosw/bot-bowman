@@ -1,4 +1,6 @@
-import { setPlannedSkipped } from '../db/logging'
+import { useState } from 'react'
+import { removePlanned, setPlannedSkipped } from '../db/logging'
+import { confirmAction } from '../lib/confirm'
 import type { LoggedState, PlannedSession, SessionKind, SessionTemplate } from '../db/types'
 import { shownStatus } from '../lib/status'
 import { href } from '../routes'
@@ -38,6 +40,16 @@ export function SessionCard({ session, template, lines = [], notes = [], logged 
   const slots = useSlotTimes()
   const kind = template?.kind ?? 'gym'
   const status = shownStatus(session, logged)
+  const [refused, setRefused] = useState(false)
+  const name = template?.name ?? 'this session'
+
+  async function removeFromWeek() {
+    const ok = await confirmAction(`Remove ${name} from this week? Only this day changes; the block's layout stays as it is.`, {
+      confirmLabel: 'Remove',
+      danger: true,
+    })
+    if (ok) setRefused(!(await removePlanned(session.id)))
+  }
   const logLabel = logged
     ? status === 'in-progress'
       ? 'Resume'
@@ -107,9 +119,19 @@ export function SessionCard({ session, template, lines = [], notes = [], logged 
               Unskip
             </button>
           )}
+          {!(kind === 'test' && logged) && (
+            <button className="link-button session-card__remove" onClick={removeFromWeek}>
+              Remove
+            </button>
+          )}
         </div>
       ) : (
         <p className="muted session-card__empty">{LATER}</p>
+      )}
+      {refused && (
+        <p className="banner" role="alert">
+          It has training logged against it, so it stays. Clear the sets in its log first.
+        </p>
       )}
     </article>
   )
