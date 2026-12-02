@@ -82,7 +82,7 @@
   display: flex;
   flex-direction: column;
   gap: 12px;
-  padding: 20px;
+  padding: 16px;
 }
 
 .panel p {
@@ -117,17 +117,6 @@
   background: var(--bad);
 }
 
-.fatigue__level {
-  display: flex;
-  align-items: center;
-  gap: 12px;
-}
-
-.fatigue__level .level-dot {
-  width: 14px;
-  height: 14px;
-}
-
 .fatigue__rule,
 .fatigue__why,
 .fatigue__hint {
@@ -138,7 +127,6 @@
   margin: 4px 0 0;
 }
 
-.fatigue__signals,
 .fatigue__days,
 .fatigue__niggles {
   margin: 0;
@@ -167,31 +155,66 @@
   gap: 12px;
 }
 
-/* Load */
-.load__stats {
-  display: grid;
-  grid-template-columns: repeat(2, minmax(0, 1fr));
-  gap: 8px;
-  margin: 0;
+/* Load: each kind against last week, then a bar a day */
+.load__unit {
+  font-size: 13px;
 }
 
-.load__stats div {
+.load__kind {
   display: flex;
   flex-direction: column;
-  gap: 2px;
+  gap: 6px;
 }
 
-.load__stats dd {
-  margin: 0;
-  font-size: 18px;
+.load__kind-head {
+  display: flex;
+  justify-content: space-between;
+  gap: 12px;
+  font-size: 14px;
+}
+
+.load__kind-head b {
   font-weight: 600;
+}
+
+.load__track {
+  position: relative;
+  height: 10px;
+  border-radius: 5px;
+  background: var(--tint);
+}
+
+.load__last,
+.load__now {
+  position: absolute;
+  left: 0;
+  top: 0;
+  bottom: 0;
+  border-radius: 5px;
+}
+
+.load__last {
+  background: var(--hair);
+}
+
+.load__now--gym {
+  background: var(--gym);
+}
+
+.load__now--swim {
+  background: var(--swim);
+}
+
+.load__total {
+  font-size: 13px;
 }
 
 .load__bars {
   display: grid;
   grid-template-columns: repeat(7, minmax(0, 1fr));
-  gap: 6px;
-  height: 84px;
+  gap: 8px;
+  height: 96px;
+  padding-bottom: 2px;
 }
 
 .load__day {
@@ -208,10 +231,10 @@
 .load__stack {
   flex: 1;
   width: 100%;
-  max-width: 26px;
   display: flex;
   flex-direction: column-reverse;
-  border-radius: 3px;
+  gap: 2px;
+  border-radius: 4px;
   overflow: hidden;
   background: var(--tint);
 }
@@ -219,6 +242,7 @@
 .load__bar {
   display: block;
   width: 100%;
+  border-radius: 4px;
 }
 
 .load__bar--gym {
@@ -230,7 +254,10 @@
 }
 
 .load__label {
-  font: 10px var(--font-mono);
+  font-family: var(--font-label);
+  font-size: 12px;
+  font-weight: 700;
+  letter-spacing: 0.08em;
   color: var(--muted);
 }
 

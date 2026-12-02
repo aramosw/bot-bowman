@@ -1,5 +1,6 @@
 import { useEffect, useRef } from 'react'
 import { CalendarHeader } from '../components/CalendarHeader'
+import { Icon } from '../components/Icon'
 import { DaySessions } from '../components/DaySessions'
 import { FatiguePanel } from '../components/FatiguePanel'
 import { LoadPanel } from '../components/LoadPanel'
@@ -15,9 +16,19 @@ import { useFatigue } from '../hooks/useFatigue'
 import { useMonth } from '../hooks/useMonth'
 import { usePeriodMotion } from '../hooks/usePeriodMotion'
 import { useTestChecklist } from '../hooks/useTestChecklist'
-import { blockRange, calendarRange, clampDate, emptyWeek, periodStart, weekDays, type CalendarView } from '../lib/calendar'
+import {
+  blockRange,
+  calendarRange,
+  clampDate,
+  countdownLabel,
+  emptyWeek,
+  nextTestWeek,
+  periodStart,
+  weekDays,
+  type CalendarView,
+} from '../lib/calendar'
 import { rememberCalendar } from '../lib/calendarReturn'
-import { dayShort, formatDayMonth, monthOf, type IsoDate } from '../lib/dates'
+import { dayLong, dayShort, formatDayMonth, formatDayMonthLong, monthOf, type IsoDate } from '../lib/dates'
 import { prescriptionLines } from '../lib/prescription'
 import { swimLines } from '../lib/swimPlan'
 import { testsLine } from '../lib/testBattery'
@@ -47,6 +58,8 @@ export function CalendarScreen({ view = 'week', date }: Props) {
   usePeriodMotion(body, shown, periodStart(shown, anchor))
   // A session opened from here goes back to this view (Day, Week or Month).
   useEffect(() => rememberCalendar({ view: shown, date: periodStart(shown, anchor) }), [shown, anchor])
+
+  const nextTest = nextTestWeek(d.weeks, d.today)
 
   if (d.loading) return <p className="muted">Loading…</p>
   if (d.blocks.length === 0 && Object.keys(d.templates).length === 0) return <NoPlan />
@@ -103,7 +116,8 @@ export function CalendarScreen({ view = 'week', date }: Props) {
             <div className="cal-layout__main">
               <DaySessions
                 date={anchor}
-                title="Sessions"
+                title="The Day"
+                lane
                 sessions={d.sessions}
                 templates={d.templates}
                 templateExercises={d.templateExercises}
@@ -123,16 +137,32 @@ export function CalendarScreen({ view = 'week', date }: Props) {
 
         {shown === 'month' &&
           (month ? (
-            <MonthView
-              month={monthOf(anchor)}
-              today={d.today}
-              rows={month.rows}
-              weeks={d.weeks}
-              range={blockRange(d.weeks)}
-              byDate={month.byDate}
-              templates={d.templates}
-              logged={month.logged}
-            />
+            <div className="month-layout">
+              <MonthView
+                month={monthOf(anchor)}
+                today={d.today}
+                rows={month.rows}
+                weeks={d.weeks}
+                range={blockRange(d.weeks)}
+                byDate={month.byDate}
+                templates={d.templates}
+                logged={month.logged}
+              />
+              {nextTest && (
+                <a className="card link-card" href={href({ name: 'tests', weekPlanId: nextTest.week.id })}>
+                  <span className="month__bead month__bead--test link-card__bead" aria-hidden="true">
+                    T
+                  </span>
+                  <span className="link-card__text">
+                    <b>{countdownLabel(nextTest)}</b>
+                    <span>
+                      From {dayLong(nextTest.week.startDate)} {formatDayMonthLong(nextTest.week.startDate)}
+                    </span>
+                  </span>
+                  <Icon name="chevronRight" size={18} />
+                </a>
+              )}
+            </div>
           ) : (
             <p className="muted">Loading…</p>
           ))}

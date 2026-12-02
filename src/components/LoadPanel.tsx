@@ -19,35 +19,41 @@ export function LoadPanel({ weekStart, today, isCurrentWeek }: Props) {
   const w = weeklyLoad(sessions, weekStart, today)
   const max = Math.max(1, ...w.days.map((d) => d.total))
 
+  // Each kind against last week: to the same day while this week is on, else the whole week.
+  const before = isCurrentWeek ? w.lastWeekToDate : w.lastWeek
+  const kinds = [
+    { key: 'gym', label: 'Gym', now: w.thisWeek.gym, last: before.gym },
+    { key: 'swim', label: 'Swim', now: w.thisWeek.swim, last: before.swim },
+  ] as const
+
   return (
     <section className="card panel load" aria-labelledby="load-heading">
-      <h2 id="load-heading" className="label">
-        Load · sRPE
-      </h2>
-      <p className="panel__figure-row">
-        <span className="display num panel__figure">{w.thisWeek.total}</span>
-        <span className="muted">This Week</span>
-      </p>
-      <dl className="load__stats">
-        <div>
-          <dt className="label">Gym</dt>
-          <dd className="num">{w.thisWeek.gym}</dd>
-        </div>
-        <div>
-          <dt className="label">Swim</dt>
-          <dd className="num">{w.thisWeek.swim}</dd>
-        </div>
-        {isCurrentWeek && (
-          <div>
-            <dt className="label">Last Week to Date</dt>
-            <dd className="num">{w.lastWeekToDate.total}</dd>
+      <div className="card__head">
+        <h2 id="load-heading" className="card__title">
+          {isCurrentWeek ? 'Load So Far' : 'Load'}
+        </h2>
+        <span className="muted load__unit">sRPE, against last week{isCurrentWeek ? ' to date' : ''}</span>
+      </div>
+      {kinds.map((k) => {
+        const top = Math.max(1, k.now, k.last)
+        return (
+          <div key={k.key} className="load__kind">
+            <div className="load__kind-head">
+              <b>{k.label}</b>
+              <span className="lines__value">
+                {k.now.toLocaleString('en-GB')} <span className="muted">/ {k.last.toLocaleString('en-GB')}</span>
+              </span>
+            </div>
+            <div className="load__track">
+              <span className="load__last" style={{ width: `${(k.last / top) * 100}%` }} />
+              <span className={`load__now load__now--${k.key}`} style={{ width: `${(k.now / top) * 100}%` }} />
+            </div>
           </div>
-        )}
-        <div>
-          <dt className="label">All Last Week</dt>
-          <dd className="num">{w.lastWeek.total}</dd>
-        </div>
-      </dl>
+        )
+      })}
+      <p className="muted load__total">
+        {w.thisWeek.total.toLocaleString('en-GB')} this week · {w.lastWeek.total.toLocaleString('en-GB')} all last week
+      </p>
       <div className="load__bars" role="img" aria-label="Daily sRPE this week, gym and swim">
         {w.days.map((d) => (
           <div

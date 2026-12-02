@@ -4,6 +4,7 @@ import type { FatigueView } from '../hooks/useFatigue'
 import { href } from '../routes'
 
 const LEVEL_LABEL: Record<FatigueLevel, string> = { green: 'Green', amber: 'Amber', red: 'Red' }
+const LEVEL_CHIP: Record<FatigueLevel, string> = { green: 'ok', amber: 'warn', red: 'bad' }
 
 /** DASH-6: today's status with every signal and its value; the week's days below. MOB-1: open niggles. */
 export function FatiguePanel({ view }: { view: FatigueView }) {
@@ -14,15 +15,12 @@ export function FatiguePanel({ view }: { view: FatigueView }) {
 
   return (
     <section className="card panel fatigue" aria-labelledby="fatigue-heading">
-      <h2 id="fatigue-heading" className="label">
-        Fatigue
-      </h2>
-      {headline && (
-        <p className="display panel__figure fatigue__level">
-          <span className={`level-dot level-dot--${headline.level}`} aria-hidden="true" />
-          {LEVEL_LABEL[headline.level]}
-        </p>
-      )}
+      <div className="card__head">
+        <h2 id="fatigue-heading" className="card__title">
+          Fatigue
+        </h2>
+        {headline && <span className={`chip chip--${LEVEL_CHIP[headline.level]}`}>{LEVEL_LABEL[headline.level]}</span>}
+      </div>
       {today && <p className="muted fatigue__rule">Today · {LEVEL_RULE[today.level](today.types.length)}</p>}
       {today && today.signals.length > 0 && <SignalList day={today} />}
       {today?.level === 'red' && (
@@ -64,7 +62,7 @@ export function FatiguePanel({ view }: { view: FatigueView }) {
       <hr className="rule" />
       <div className="fatigue__niggles-head">
         <h3 className="label">Open Niggles</h3>
-        <a className="button button--small" href={href({ name: 'niggles' })}>
+        <a className="small-button" href={href({ name: 'niggles' })}>
           {view.openNiggles.length ? 'Niggles' : 'Flag a Niggle'}
         </a>
       </div>
@@ -94,11 +92,13 @@ function rank(level: FatigueLevel): number {
 
 function SignalList({ day }: { day: DayFatigue }) {
   return (
-    <ul className="plain-list fatigue__signals">
+    <ul className="lines fatigue__signals">
       {day.signals.map((s, i) => (
         <li key={`${s.type}-${i}`} className={s.counts ? '' : 'fatigue__signal--context'}>
-          <span className="label">{SIGNAL_LABEL[s.type]}</span> {s.text}
-          {!s.counts && <span className="muted"> (counted on the day it tripped)</span>}
+          <span>
+            <b>{SIGNAL_LABEL[s.type]}</b> {s.text}
+            {!s.counts && <span className="muted"> (counted on the day it tripped)</span>}
+          </span>
         </li>
       ))}
     </ul>

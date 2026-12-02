@@ -4,7 +4,7 @@ import { shownStatus } from '../lib/status'
 import { href } from '../routes'
 import { Icon } from './Icon'
 import { useSlotTimes } from '../hooks/useSlotTimes'
-import { KIND_ICON, KIND_LABEL } from './kinds'
+import { KIND_LABEL } from './kinds'
 import { MovePanel } from './MovePanel'
 import { StatusMark } from './StatusMark'
 
@@ -51,36 +51,36 @@ export function SessionCard({ session, template, lines = [], notes = [], logged 
   return (
     <article className={`session-card session-card--${kind}`}>
       <div className="session-card__top">
-        <span className={`kind-tile kind-tile--${kind}`}>
-          <Icon name={KIND_ICON[kind]} />
-        </span>
-        <span className="label label--ink">
-          {slots.label(session.date, session.slot)} · {KIND_LABEL[kind]}
+        <span className="kind">
+          <i className={`kind__dot kind__dot--${kind}`} aria-hidden="true" />
+          {KIND_LABEL[kind]} · {slots.time(session.date, session.slot)}
         </span>
         <StatusMark status={status} />
       </div>
-      <h3 className="display session-card__name">{template?.name ?? 'Unknown Session'}</h3>
-      {notes.map((n, i) => (
-        <p key={i} className="carry-note">
-          <Icon name="repeat" size={16} />
-          {n}
-        </p>
-      ))}
+      <h3 className="session-card__name">{template?.name ?? 'Unknown Session'}</h3>
       {lines.length === 0 ? (
         <p className="muted session-card__empty">{PLACEHOLDER[kind]}</p>
       ) : (
-        <ul className="session-card__lines">
+        <ul className="lines">
           {lines.map((l, i) => {
             const [key, value] = splitLine(l)
-            return (
-              <li key={i} className={key ? undefined : 'session-card__line--whole'}>
-                {key && <span className="label">{key}</span>}
-                <span>{value}</span>
+            return key ? (
+              <li key={i}>
+                <b>{key}</b>
+                <span className="lines__value">{value}</span>
               </li>
+            ) : (
+              <li key={i}>{value}</li>
             )
           })}
         </ul>
       )}
+      {notes.map((n, i) => (
+        <p key={i} className="carry-note">
+          <b>From Last Time · </b>
+          {n}
+        </p>
+      ))}
       {logged?.srpe !== undefined && (
         <p className="session-card__stat">
           <span className="display num">{logged.srpe}</span>
@@ -95,7 +95,7 @@ export function SessionCard({ session, template, lines = [], notes = [], logged 
             href={href({ name: 'log', plannedSessionId: session.id })}
           >
             {logLabel}
-            {logged && <Icon name="arrowRight" size={16} />}
+            <Icon name="arrowRight" size={16} />
           </a>
           {!logged && session.status === 'planned' && (
             <button className="button" onClick={() => setPlannedSkipped(session.id, true)}>

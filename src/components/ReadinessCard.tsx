@@ -1,11 +1,13 @@
 import { useLiveQuery } from 'dexie-react-hooks'
 import { db } from '../db/db'
-import { isComplete, READINESS_ITEMS, readinessId } from '../db/readiness'
+import { isComplete, readinessId } from '../db/readiness'
 import type { IsoDate } from '../lib/dates'
 import { SIGNAL_LABEL, type DayFatigue } from '../lib/fatigue'
 import { href } from '../routes'
+import { ReadinessScoreTiles } from './ReadinessPrompt'
 
 const LEVEL_LABEL = { green: 'Green', amber: 'Amber', red: 'Red' } as const
+const LEVEL_CHIP = { green: 'ok', amber: 'warn', red: 'bad' } as const
 
 interface Props {
   date: IsoDate
@@ -24,58 +26,59 @@ export function ReadinessCard({ date, today, fatigue }: Props) {
     <section className="card day-status" aria-label="Readiness and fatigue">
       {complete ? (
         <>
-          <div className="day-status__head">
-            <h2 className="label">Readiness</h2>
-            {date === today && (
-              <a className="label label--ink" href={href({ name: 'readiness' })}>
-                Edit
-              </a>
+          <div className="card__head">
+            <h2 className="card__title">Check-In</h2>
+            {fatigue ? (
+              <span className={`chip chip--${LEVEL_CHIP[fatigue.level]}`}>Fatigue {LEVEL_LABEL[fatigue.level]}</span>
+            ) : (
+              date === today && (
+                <a className="link-button" href={href({ name: 'readiness' })}>
+                  Edit
+                </a>
+              )
             )}
           </div>
-          <dl className="readiness-figures">
-            {READINESS_ITEMS.map((i) => (
-              <div key={i.key}>
-                <dt className="muted">{i.label}</dt>
-                <dd className="display num">{check![i.key]}</dd>
-              </div>
-            ))}
-          </dl>
+          <ReadinessScoreTiles check={check!} />
         </>
       ) : date === today ? (
-        <div className="day-status__prompt">
-          <span className="day-status__title">Readiness Check</span>
+        <div className="readiness-prompt">
+          <div className="readiness-prompt__text">
+            <h2 className="card__title">Morning Check-In</h2>
+            <p className="muted">Sleep, soreness, stress and motivation. Ten seconds.</p>
+          </div>
           <a className="button button--primary" href={href({ name: 'readiness' })}>
             Check In
           </a>
         </div>
       ) : (
-        <p className="muted">No readiness check that day.</p>
+        <p className="muted">No check-in that day.</p>
       )}
       {fatigue && (
-        <>
-          <hr className="rule" />
-          <div className="fatigue-line">
+        <div className="fatigue-line">
+          {!complete && (
             <p>
-              <span className={`level-dot level-dot--${fatigue.level}`} aria-hidden="true" />
-              <strong>Fatigue {LEVEL_LABEL[fatigue.level]}</strong>
-              <span className="muted">
-                {' · '}
-                {fatigue.signals.length === 0
-                  ? 'no signals'
-                  : `${fatigue.signals.length} signal${fatigue.signals.length === 1 ? '' : 's'}`}
-              </span>
+              <span className={`chip chip--${LEVEL_CHIP[fatigue.level]}`}>Fatigue {LEVEL_LABEL[fatigue.level]}</span>
             </p>
-            {fatigue.signals.length > 0 && (
-              <ul className="plain-list fatigue-line__signals">
-                {fatigue.signals.map((s, i) => (
-                  <li key={`${s.type}-${i}`}>
-                    <span className="label">{SIGNAL_LABEL[s.type]}</span> {s.text}
-                  </li>
-                ))}
-              </ul>
-            )}
-          </div>
-        </>
+          )}
+          {fatigue.signals.length === 0 ? (
+            <p className="muted">No fatigue signals.</p>
+          ) : (
+            <ul className="lines fatigue__signals">
+              {fatigue.signals.map((s, i) => (
+                <li key={`${s.type}-${i}`}>
+                  <span>
+                    <b>{SIGNAL_LABEL[s.type]}</b> {s.text}
+                  </span>
+                </li>
+              ))}
+            </ul>
+          )}
+          {complete && date === today && (
+            <a className="link-button" href={href({ name: 'readiness' })}>
+              Edit Check-In
+            </a>
+          )}
+        </div>
       )}
     </section>
   )

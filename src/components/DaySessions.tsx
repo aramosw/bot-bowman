@@ -1,3 +1,6 @@
+import { Fragment } from 'react'
+import { useSlotTimes } from '../hooks/useSlotTimes'
+import { shownStatus } from '../lib/status'
 import type { Exercise, LoggedState, PlannedSession, SessionTemplate, TemplateExercise, TemplateSwimSet, TemplateTest } from '../db/types'
 import { useCarryForward } from '../hooks/useCarryForward'
 import { dayShort, formatDayMonth, type IsoDate } from '../lib/dates'
@@ -18,10 +21,13 @@ interface Props {
   templateTests: TemplateTest[]
   exercises: Record<string, Exercise>
   logged: Record<string, LoggedState>
+  /** The Day view: the day as a lane, each session at its time on a dashed rope. */
+  lane?: boolean
 }
 
 /** One day's session cards (DASH-3), with carry-forward notes, and a line for sessions moved away. */
-export function DaySessions({ date, title, sessions, templates, templateExercises, templateSwimSets, templateTests, exercises, logged }: Props) {
+export function DaySessions({ date, title, sessions, templates, templateExercises, templateSwimSets, templateTests, exercises, logged, lane = false }: Props) {
+  const slotTimes = useSlotTimes()
   const todays = sessions.filter((s) => s.date === date).sort((a, b) => a.slot.localeCompare(b.slot))
   const movedAway = sessions.filter((s) => s.movedFromDate === date && s.date !== date)
 
@@ -37,14 +43,14 @@ export function DaySessions({ date, title, sessions, templates, templateExercise
       {todays.length === 0 ? (
         <p className="rest-card">Rest Day</p>
       ) : (
-        <div className="day-sessions__cards">
+        <div className={lane ? 'day-lane' : 'day-sessions__cards'}>
           {todays.map((s) => {
             const notes = todaysItems
               .filter((i) => i.templateId === s.templateId)
               .sort((a, b) => a.order - b.order)
               .flatMap((i) => (carry[i.exerciseId] ?? []).map((n) => `${exercises[i.exerciseId]?.name}: ${n}`))
             const kind = templates[s.templateId]?.kind
-            return (
+            const card = (
               <SessionCard
                 key={s.id}
                 session={s}
@@ -59,6 +65,17 @@ export function DaySessions({ date, title, sessions, templates, templateExercise
                 notes={notes}
                 logged={logged[s.id]}
               />
+            )
+            if (!lane) return card
+            const status = shownStatus(s, logged[s.id])
+            return (
+              <Fragment key={s.id}>
+                <div className="day-lane__when">
+                  <b>{slotTimes.time(s.date, s.slot)}</b>
+                  <i className={`float float--${kind ?? 'gym'} float--${status}`} aria-hidden="true" />
+                </div>
+                {card}
+              </Fragment>
             )
           })}
         </div>

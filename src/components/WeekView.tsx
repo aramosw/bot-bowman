@@ -34,8 +34,69 @@ export function WeekView({ week, sessions, templates, today, logged, fatigue = [
   return (
     <section aria-labelledby="week-heading">
       <h2 id="week-heading" className="section-title">
-        Week Plan
+        The Week
       </h2>
+      {/* The phone: a column a day, a bead a session. The day opens the Day view. */}
+      <div className="card week-strip">
+        <ol className="week-strip__days">
+          {Object.entries(days).map(([date, slots]) => {
+            const planned = (['am', 'pm'] as const).flatMap((slot) => slots[slot] ?? [])
+            const movedAway = sessions.filter((s) => s.movedFromDate === date && s.date !== date)
+            const level = levels.get(date)
+            return (
+              <li key={date}>
+                <a
+                  className={`week-strip__day${date === today ? ' is-today' : ''}`}
+                  href={href({ name: 'calendar', view: 'day', date })}
+                  aria-label={`${dayLong(date)} ${formatDayMonth(date)}: ${planned.length ? planned.map((s) => templates[s.templateId]?.name ?? 'Session').join(', ') : 'rest'}`}
+                >
+                  <span className="week-strip__dow">{dayShort(date)}</span>
+                  <span className="week-strip__num num">{dayOfMonth(date)}</span>
+                  <span className="week-strip__beads">
+                    {planned.map((s) => (
+                      <i key={s.id} className={`float float--${templates[s.templateId]?.kind ?? 'gym'} float--${shownStatus(s, logged[s.id])}`} />
+                    ))}
+                    {movedAway.map((s) => (
+                      <i key={`ghost-${s.id}`} className="float float--moved" />
+                    ))}
+                  </span>
+                  {level && level.signals.length > 0 && <span className={`level-dot level-dot--${level.level}`} />}
+                </a>
+              </li>
+            )
+          })}
+        </ol>
+        <ul className="week-strip__key" aria-label="Key">
+          <li>
+            <i className="float float--swim float--done" />
+            Done
+          </li>
+          <li>
+            <i className="float float--swim float--planned" />
+            Planned
+          </li>
+          <li>
+            <i className="float float--moved" />
+            Moved
+          </li>
+          <li>
+            <i className="float float--skipped" />
+            Skipped
+          </li>
+          <li>
+            <i className="float float--swim float--done" />
+            Swim
+          </li>
+          <li>
+            <i className="float float--gym float--done" />
+            Gym
+          </li>
+          <li>
+            <i className="float float--test float--done" />
+            Test
+          </li>
+        </ul>
+      </div>
       <ol className="week-view">
         {Object.entries(days).map(([date, slots]) => {
           const planned = (['am', 'pm'] as const).flatMap((slot) => slots[slot] ?? [])
