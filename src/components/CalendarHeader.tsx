@@ -113,10 +113,13 @@ export function CalendarHeader({ view, date, today, views, weeks, block, blocks,
     [...weeks]
       .sort((x, y) => x.startDate.localeCompare(y.startDate))
       .find((w) => monthOf(w.startDate) === monthOf(date) || monthOf(weekEnd(w)) === monthOf(date))
+  // Before a block, the rope shows that block with nothing on it yet.
+  const nextBlock = nextBlockAfter(blocks, date)
+  const comingWeek = nextBlock ? weeksOf(weeks, nextBlock.id)[0] : undefined
   const ropeWeek =
-    view === 'month'
+    (view === 'month'
       ? ((monthOf(today) === monthOf(date) ? weekAt(weeks, today) : undefined) ?? week ?? firstInMonth())
-      : week
+      : week) ?? comingWeek
 
   return (
     // On the water: kicker and title, the arrows either side of the period's dates, the block as a
@@ -149,7 +152,7 @@ export function CalendarHeader({ view, date, today, views, weeks, block, blocks,
             <span>{blocks.find((b) => b.id === ropeWeek.blockId)?.name ?? block?.name}</span>
             {countdown && <span>{countdownLabel(countdown)}</span>}
           </div>
-          <BlockRope weeks={weeks} shown={ropeWeek} today={today} />
+          <BlockRope weeks={weeks} blockId={ropeWeek.blockId} shown={ropeWeek === comingWeek && !week ? undefined : ropeWeek} today={today} />
         </div>
       )}
 
@@ -190,18 +193,18 @@ function TodayBanner({ blocks, today, position }: { blocks: Block[]; today: IsoD
 
 /** The shown week's block as a length of lane rope, a bead a week: weeks gone in the rope's blue, the
     week on show in yellow with its number, test weeks red, deloads white. Each links to its week. */
-function BlockRope({ weeks, shown, today }: { weeks: WeekPlan[]; shown: WeekPlan; today: IsoDate }) {
-  const sorted = weeksOf(weeks, shown.blockId)
-  const last = lastWeekNo(weeks, shown.blockId)
+function BlockRope({ weeks, blockId, shown, today }: { weeks: WeekPlan[]; blockId: string; shown?: WeekPlan; today: IsoDate }) {
+  const sorted = weeksOf(weeks, blockId)
+  const last = lastWeekNo(weeks, blockId)
   return (
     <nav className="block-rope" aria-label="Weeks of the block">
       {sorted.map((w) => {
-        const cls = ['block-rope__bead', `block-rope__bead--${w.type}`, w.id === shown.id && 'is-shown', weekEnd(w) < today && 'is-past']
+        const cls = ['block-rope__bead', `block-rope__bead--${w.type}`, w.id === shown?.id && 'is-shown', weekEnd(w) < today && 'is-past']
           .filter(Boolean)
           .join(' ')
-        const mark = w.id === shown.id ? String(w.weekNo) : w.type === 'test' ? 'T' : w.type === 'deload' ? 'D' : ''
+        const mark = w.id === shown?.id ? String(w.weekNo) : w.type === 'test' ? 'T' : w.type === 'deload' ? 'D' : ''
         return (
-          <a key={w.id} className="block-rope__week" href={link('week', w.startDate)} aria-label={weekLabel(w, last)} aria-current={w.id === shown.id ? 'true' : undefined}>
+          <a key={w.id} className="block-rope__week" href={link('week', w.startDate)} aria-label={weekLabel(w, last)} aria-current={w.id === shown?.id ? 'true' : undefined}>
             <i className={cls} aria-hidden="true">
               {mark}
             </i>
