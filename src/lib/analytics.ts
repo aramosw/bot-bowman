@@ -22,6 +22,7 @@ import { testLoad, type LoadEntry } from './load'
 import { isComplete } from '../db/readiness'
 import { TIME_PRECISION_S } from './swimTime'
 import type { TestDef } from './testBattery'
+import type { MetricDef } from './metricCatalogue'
 import { sampleSd, weekMetrics, type WeekMetrics } from './testMetrics'
 
 const round1 = (n: number) => Math.round(n * 10) / 10
@@ -134,6 +135,8 @@ export function testHistory(
   testSessions: TestSession[],
   results: TestResult[],
   defs: TestDef[],
+  /** The chosen derived metrics (TEST-6); the defaults when left out. */
+  metricDefs?: MetricDef[],
 ): TestHistory {
   const testTemplates = new Set(defs.map((d) => d.templateId))
   const sorted = [...weeks].filter((w) => w.type === 'test').sort((a, b) => a.startDate.localeCompare(b.startDate))
@@ -173,7 +176,7 @@ export function testHistory(
   return {
     weeks: perWeek.map(({ week, tests }) => ({
       week,
-      metrics: weekMetrics(tests),
+      metrics: weekMetrics(tests, metricDefs),
       entered: tests.some((t) => t.results.some((r) => r.testKey === t.def.key && hasMainValue(t.def, r))),
     })),
     rows: [...rows.values()],

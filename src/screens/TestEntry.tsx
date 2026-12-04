@@ -10,6 +10,7 @@ import { db } from '../db/db'
 import { readinessId } from '../db/readiness'
 import { finishTest, saveTestSession, testSessionIdFor } from '../db/testing'
 import type { PlannedSession, TestResult, TestSession } from '../db/types'
+import { useTestMetricDefs } from '../db/settings'
 import { useTestWeek } from '../hooks/useTestWeek'
 import { dayShort, formatDayMonth } from '../lib/dates'
 import { srpe } from '../lib/status'
@@ -24,6 +25,7 @@ export function TestEntry({ planned }: { planned: PlannedSession }) {
   const template = useLiveQuery(() => db.sessionTemplates.get(planned.templateId), [planned.templateId], null)
 
   const week = useTestWeek(planned.weekPlanId)
+  const metricDefs = useTestMetricDefs()
   const sessionDate = week?.sessions.find((s) => s.id === testSessionIdFor(planned.id))?.date ?? planned.date
   const readiness = useLiveQuery(() => db.readiness.get(readinessId(sessionDate)), [sessionDate], null)
   if (template === null || !week || readiness === null) return <p className="muted">Loading…</p>
@@ -97,7 +99,7 @@ export function TestEntry({ planned }: { planned: PlannedSession }) {
       <div className="test-entry__side">
         <Conditions planned={planned} session={session} date={date} />
         <TestLoad planned={planned} session={session} />
-        <TestMetrics metrics={weekMetrics(week.tests)} templateId={planned.templateId} />
+        <TestMetrics metrics={weekMetrics(week.tests, metricDefs)} templateId={planned.templateId} />
         <button className="button button--primary test-entry__save" onClick={save}>
           {finished ? 'Done' : 'Save Results'}
         </button>

@@ -192,6 +192,11 @@ function TestsCard({ tests }: { tests: TestHistory }) {
                 </a>
               </li>
             ))}
+            <li>
+              <a className="link-button" href={href({ name: 'plan' })}>
+                Choose Metrics <Icon name="arrowRight" size={16} />
+              </a>
+            </li>
           </ul>
         </>
       )}

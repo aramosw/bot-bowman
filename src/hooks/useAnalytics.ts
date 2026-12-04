@@ -1,7 +1,7 @@
 import { useLiveQuery } from 'dexie-react-hooks'
 import { useMemo } from 'react'
 import { db } from '../db/db'
-import { useFatigueSettings, useThresholds } from '../db/settings'
+import { useFatigueSettings, useTestMetricDefs, useThresholds } from '../db/settings'
 import type { Block, WeekPlan } from '../db/types'
 import {
   adherence,
@@ -48,6 +48,7 @@ function pickBlock(blocks: Block[], blockId: string | undefined, today: IsoDate)
 export function useAnalytics(blockId: string | undefined, today: IsoDate): AnalyticsView | undefined {
   const t = useThresholds()
   const fs = useFatigueSettings()
+  const metricDefs = useTestMetricDefs()
   const rows = useLiveQuery(async () => {
     const [
       blocks,
@@ -99,7 +100,7 @@ export function useAnalytics(blockId: string | undefined, today: IsoDate): Analy
   }, [])
 
   return useMemo(() => {
-    if (!rows || !t || !fs) return undefined
+    if (!rows || !t || !fs || !metricDefs) return undefined
     const blocks = sortBlocks(rows.blocks)
     const block = pickBlock(blocks, blockId, today)
     const weeks = block ? weeksOf(rows.weekPlans, block.id) : []
@@ -119,12 +120,12 @@ export function useAnalytics(blockId: string | undefined, today: IsoDate): Analy
       blocks,
       block,
       weeks,
-      tests: testHistory(testWeeks, rows.plannedSessions, rows.testSessions, rows.testResults, rows.templateTests),
+      tests: testHistory(testWeeks, rows.plannedSessions, rows.testSessions, rows.testResults, rows.templateTests, metricDefs),
       lifts: gymTrends(rows.sessions, rows.setLogs, rows.exercises, from, to),
       noMainLifts: !rows.exercises.some((e) => e.mainLift),
       swim,
       timeline: block && from <= to ? fatigueTimeline(weeks, from, to, { ...rows, engine, speedBests: swim.speedBests }) : undefined,
       adherence: adherence(weeks, rows.plannedSessions, today),
     }
-  }, [rows, t, fs, blockId, today])
+  }, [rows, t, fs, metricDefs, blockId, today])
 }

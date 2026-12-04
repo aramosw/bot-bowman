@@ -6,6 +6,7 @@ import { db } from '../db/db'
 import { readinessId } from '../db/readiness'
 import { hasMainValue, testSessionIdFor } from '../db/testing'
 import type { PlannedSession, Readiness, SessionTemplate, TestResult, TestSession } from '../db/types'
+import { useTestMetricDefs } from '../db/settings'
 import { useTestWeek } from '../hooks/useTestWeek'
 import { lastWeekNo } from '../lib/blocks'
 import { weekLabel } from '../lib/calendar'
@@ -25,6 +26,7 @@ export function TestWeekScreen({ weekPlanId }: { weekPlanId: string }) {
   const planned = useLiveQuery(() => db.plannedSessions.where('weekPlanId').equals(weekPlanId).sortBy('date'), [weekPlanId])
   const templates = useLiveQuery(async () => (await db.sessionTemplates.toArray()).filter((t) => t.kind === 'test'), [])
   const data = useTestWeek(weekPlanId)
+  const metricDefs = useTestMetricDefs()
   const readiness = useLiveQuery(() => db.readiness.toArray(), [])
   if (week === null || !planned || !templates || !data || !readiness) return <p className="muted">Loading…</p>
   if (!week) return <p className="banner">Week not found.</p>
@@ -65,7 +67,7 @@ export function TestWeekScreen({ weekPlanId }: { weekPlanId: string }) {
         )}
       </WaterHeader>
     <section className="test-week">
-      <TestMetrics metrics={weekMetrics(data.tests)} />
+      <TestMetrics metrics={weekMetrics(data.tests, metricDefs)} />
 
       {tests.length === 0 && <p className="muted">No tests planned this week.</p>}
       <ol className="plain-list test-week__sessions">
