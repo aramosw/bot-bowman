@@ -151,7 +151,7 @@ function NiggleForm({ today }: { today: IsoDate }) {
       </label>
       <label className="field">
         <span>Note</span>
-        <TextInput label="Niggle note" value={note} placeholder="What it feels like, what sets it off" onChange={setNote} />
+        <TextInput multiline label="Niggle note" value={note} placeholder="What it feels like, what sets it off" onChange={setNote} />
       </label>
       <button className="button button--primary" disabled={!area.trim()} onClick={submit}>
         Flag It

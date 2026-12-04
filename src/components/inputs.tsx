@@ -1,6 +1,6 @@
 // Inputs that keep their own text while typing and report parsed values on every change,
 // so values are saved immediately (a screen lock mid-entry loses nothing).
-import { useEffect, useRef, useState } from 'react'
+import { useEffect, useLayoutEffect, useRef, useState } from 'react'
 import type { ValueSource } from '../db/types'
 import { formatSwimTime, parseSwimTime, SOURCE_OPTIONS } from '../lib/swimTime'
 
@@ -51,31 +51,52 @@ interface TextProps {
   label: string
   placeholder?: string
   className?: string
+  /** A note: wraps onto new lines and grows to show all of it. */
+  multiline?: boolean
 }
 
-export function TextInput({ value, onChange, label, placeholder, className }: TextProps) {
+export function TextInput({ value, onChange, label, placeholder, className, multiline }: TextProps) {
   const [text, setText] = useState(value ?? '')
   const focused = useRef(false)
+  const area = useRef<HTMLTextAreaElement>(null)
 
   useEffect(() => {
     if (!focused.current) setText(value ?? '')
   }, [value])
 
-  return (
-    <input
-      className={`input ${className ?? ''}`}
-      type="text"
-      aria-label={label}
-      placeholder={placeholder}
-      value={text}
-      onFocus={() => (focused.current = true)}
-      onBlur={() => (focused.current = false)}
-      onChange={(e) => {
-        setText(e.target.value)
-        onChange(e.target.value.trim() === '' ? undefined : e.target.value)
-      }}
-    />
-  )
+  // Tall enough for every line, so the whole note shows; again when the width changes and lines rewrap.
+  useLayoutEffect(() => fitHeight(area.current), [text])
+  useEffect(() => {
+    const el = area.current
+    if (!el) return
+    let width = el.clientWidth
+    const observer = new ResizeObserver(() => {
+      if (el.clientWidth !== width) fitHeight(el)
+      width = el.clientWidth
+    })
+    observer.observe(el)
+    return () => observer.disconnect()
+  }, [multiline])
+
+  const props = {
+    'aria-label': label,
+    placeholder,
+    value: text,
+    onFocus: () => (focused.current = true),
+    onBlur: () => (focused.current = false),
+    onChange: (e: { target: { value: string } }) => {
+      setText(e.target.value)
+      onChange(e.target.value.trim() === '' ? undefined : e.target.value)
+    },
+  }
+  if (multiline) return <textarea ref={area} className={`input input--grow ${className ?? ''}`} rows={1} {...props} />
+  return <input className={`input ${className ?? ''}`} type="text" {...props} />
+}
+
+function fitHeight(el: HTMLTextAreaElement | null) {
+  if (!el) return
+  el.style.height = 'auto'
+  el.style.height = `${el.scrollHeight + el.offsetHeight - el.clientHeight}px`
 }
 
 interface TimeProps {

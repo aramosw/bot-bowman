@@ -395,6 +395,17 @@ textarea.input {
   font-size: 0.85rem;
 }
 
+/* A note box: one line to start, taller with every line written (TextInput multiline). */
+textarea.input--grow {
+  display: block;
+  min-height: var(--tap);
+  padding-block: calc((var(--tap) - 1.45em - 2px) / 2);
+  font: inherit;
+  line-height: 1.45;
+  resize: none;
+  overflow: hidden;
+}
+
 .field {
   display: flex;
   flex-direction: column;

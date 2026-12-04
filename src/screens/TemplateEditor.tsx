@@ -130,7 +130,7 @@ export function TemplateEditor({ templateId }: { templateId: string }) {
               </div>
               <label className="field">
                 <span>Notes</span>
-                <TextInput label="Notes" value={item.notes} onChange={(v) => set(item.id, { notes: v })} />
+                <TextInput multiline label="Notes" value={item.notes} onChange={(v) => set(item.id, { notes: v })} />
               </label>
             </li>
           )

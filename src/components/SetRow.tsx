@@ -126,7 +126,7 @@ export function SetRow({ unit, setNo, set, state = 'next', previous, onChange }:
       </div>
       {noteOpen && (
         <div className="set-row__note">
-          <TextInput label={`Set ${setNo} note`} placeholder="Note" value={set?.note} onChange={(note) => onChange({ note })} />
+          <TextInput multiline label={`Set ${setNo} note`} placeholder="Note" value={set?.note} onChange={(note) => onChange({ note })} />
           <label className="check">
             <input
               type="checkbox"

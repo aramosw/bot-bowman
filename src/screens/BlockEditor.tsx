@@ -310,6 +310,7 @@ function WeekRow({ week, onType }: { week: WeekPlan; onType: (type: WeekType) =>
       </div>
       <TextInput
         className="block-week__note"
+        multiline
         label={`Week ${week.weekNo} note`}
         placeholder="Note, e.g. Retest"
         value={week.notes}

@@ -174,7 +174,7 @@ function Conditions({ planned, session, date }: { planned: PlannedSession; sessi
       </div>
       <label className="field">
         <span>Notes (lane crowding, how it felt)</span>
-        <TextInput label="Test notes" value={session?.notes} onChange={(notes) => save({ notes })} />
+        <TextInput multiline label="Test notes" value={session?.notes} onChange={(notes) => save({ notes })} />
       </label>
     </section>
   )

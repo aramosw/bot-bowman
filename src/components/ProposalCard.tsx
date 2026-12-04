@@ -173,7 +173,7 @@ function EditFields({ change, onChange }: { change: ProposalChange; onChange: (c
         </label>
         <label className="field">
           <span>Note</span>
-          <TextInput label="Week note" value={change.notes} onChange={(notes) => onChange({ ...change, notes })} />
+          <TextInput multiline label="Week note" value={change.notes} onChange={(notes) => onChange({ ...change, notes })} />
         </label>
       </div>
     )

@@ -35,7 +35,7 @@ export function ReadinessScreen() {
               <span>
                 Note <span className="muted">Optional</span>
               </span>
-              <TextInput label="Readiness note" value={check?.note} onChange={(note) => saveReadiness(date, { note })} />
+              <TextInput multiline label="Readiness note" value={check?.note} onChange={(note) => saveReadiness(date, { note })} />
             </label>
           </div>
           {fatigue && (

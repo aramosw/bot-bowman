@@ -101,6 +101,7 @@ export function FinishPanel({ sessionKey, session, onDone, guessDuration = true,
         <span>Notes</span>
         <TextInput
           label="Session notes"
+          multiline
           value={notes}
           onChange={(v) => {
             setNotes(v)

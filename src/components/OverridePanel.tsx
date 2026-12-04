@@ -48,7 +48,7 @@ export function OverridePanel({ plannedSessionId, item, override, onClose }: Pro
       </label>
       <label className="field">
         <span>Note</span>
-        <TextInput label="Note this week" placeholder={item.notes} value={override?.note} onChange={(note) => set({ note })} />
+        <TextInput multiline label="Note this week" placeholder={item.notes} value={override?.note} onChange={(note) => set({ note })} />
       </label>
       <div className="button-row">
         <button className="small-button" onClick={() => setOverride(plannedSessionId, item.id, undefined)}>

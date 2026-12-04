@@ -165,7 +165,7 @@ export function SwimSetCard({ sessionKey, row, number }: { sessionKey: SessionKe
           )}
         </div>
       </div>
-      {noteOpen && <TextInput label={`${label} note`} placeholder="Note" value={log?.note} onChange={(note) => save({ note })} />}
+      {noteOpen && <TextInput multiline label={`${label} note`} placeholder="Note" value={log?.note} onChange={(note) => save({ note })} />}
     </li>
   )
 }
