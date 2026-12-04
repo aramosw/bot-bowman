@@ -1037,6 +1037,11 @@
   font-size: 0.9rem;
 }
 
+/* A little more room than the line's own gap, so it doesn't read as part of Move. */
+.move__line > * + .move__extra {
+  margin-left: 16px;
+}
+
 .move__picker {
   display: grid;
   gap: 8px;

@@ -1,5 +1,5 @@
 import { useLiveQuery } from 'dexie-react-hooks'
-import { useState } from 'react'
+import { useState, type ReactNode } from 'react'
 import { db } from '../db/db'
 import { moveBack, moveBlocker, moveSession } from '../db/logging'
 import type { PlannedSession, Slot } from '../db/types'
@@ -8,8 +8,11 @@ import { dayShort, formatDayMonth } from '../lib/dates'
 
 const SLOTS: Slot[] = ['am', 'pm']
 
-/** DASH-9: "Moved from …" and, until the session is started, a day / slot picker within its week. */
-export function MovePanel({ planned }: { planned: PlannedSession }) {
+/**
+ * DASH-9: "Moved from …" and, until the session is started, a day / slot picker within its week.
+ * `extra` (e.g. the logger's Print Sheet link) shares the line, and keeps it there once Move is gone.
+ */
+export function MovePanel({ planned, extra }: { planned: PlannedSession; extra?: ReactNode }) {
   const [open, setOpen] = useState(false)
   const [slot, setSlot] = useState<Slot>(planned.slot)
   const week = useLiveQuery(() => db.weekPlans.get(planned.weekPlanId), [planned.weekPlanId])
@@ -20,7 +23,7 @@ export function MovePanel({ planned }: { planned: PlannedSession }) {
   const from = moved ? `${dayShort(planned.movedFromDate!)} ${formatDayMonth(planned.movedFromDate!)} ${(planned.movedFromSlot ?? planned.slot).toUpperCase()}` : ''
   const canMove = blocker === undefined && !!week
 
-  if (!moved && !canMove) return null
+  if (!moved && !canMove && !extra) return null
 
   return (
     <div className="move">
@@ -43,6 +46,7 @@ export function MovePanel({ planned }: { planned: PlannedSession }) {
             Move Back
           </button>
         )}
+        {extra && <span className="move__extra">{extra}</span>}
       </div>
       {open && week && (
         <div className="move__picker">

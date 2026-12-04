@@ -1,7 +1,6 @@
 import { useLiveQuery } from 'dexie-react-hooks'
 import { db } from '../db/db'
 import { useSlotTimes } from '../hooks/useSlotTimes'
-import { returnSpot } from '../lib/calendarReturn'
 import { dayLong, formatDayMonthLong, yearOf } from '../lib/dates'
 import { sheetDistance, sheetRows, sheetWeekLabel } from '../lib/swimSheet'
 import { href } from '../routes'
@@ -35,7 +34,8 @@ export function SwimSheet({ plannedSessionId }: { plannedSessionId: string }) {
   }
   const { template, sets = [], week, block } = data
   const rows = sheetRows(planned, sets)
-  const back = href({ name: 'calendar', ...returnSpot(planned.date) })
+  // Back to the swim itself (its logger), wherever the sheet was opened from.
+  const back = href({ name: 'log', plannedSessionId: planned.id })
 
   return (
     <div className="swim-sheet-page">
