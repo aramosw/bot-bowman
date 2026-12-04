@@ -2,6 +2,7 @@
 import { useLiveQuery } from 'dexie-react-hooks'
 import { useMemo } from 'react'
 import { resolveThresholds, type FatigueThresholds, type ThresholdKey } from '../lib/fatigueThresholds'
+import { DEFAULT_METRICS, type MetricDef } from '../lib/metricCatalogue'
 import { DEFAULT_NIGGLE_ADVICE, DEFAULT_STROKE_COUNT_STROKES } from '../lib/niggleAdvice'
 import { db } from './db'
 import { save, transact } from './repo'
@@ -76,4 +77,19 @@ export function resolveFatigueSettings(row?: Settings | null): FatigueSettings {
 export function useFatigueSettings(): FatigueSettings | undefined {
   const row = useLiveQuery(async () => (await db.settings.get(SETTINGS_ID)) ?? null, [])
   return useMemo(() => (row === undefined ? undefined : resolveFatigueSettings(row)), [row])
+}
+
+/** The chosen test metrics (TEST-6); the defaults until the user changes the list. */
+export function resolveTestMetrics(row?: Settings | null): MetricDef[] {
+  return row?.testMetrics ?? DEFAULT_METRICS
+}
+
+/** The chosen test metrics; undefined while loading. */
+export function useTestMetricDefs(): MetricDef[] | undefined {
+  const row = useLiveQuery(async () => (await db.settings.get(SETTINGS_ID)) ?? null, [])
+  return useMemo(() => (row === undefined ? undefined : resolveTestMetrics(row)), [row])
+}
+
+export async function setTestMetrics(defs: MetricDef[]): Promise<void> {
+  await updateSettings({ testMetrics: defs })
 }

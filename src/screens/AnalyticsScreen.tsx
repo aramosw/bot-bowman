@@ -7,7 +7,9 @@ import { useAnalytics, type AnalyticsView } from '../hooks/useAnalytics'
 import type { LiftTrend, SwimTrends, TestHistory, TestRow, TestValue, WeekAdherence } from '../lib/analytics'
 import { appToday } from '../lib/clock'
 import { formatDayMonth, formatRange } from '../lib/dates'
+import { metricLabel } from '../lib/metricCatalogue'
 import { formatSwimTime } from '../lib/swimTime'
+import { derivedSummary } from '../lib/testMetrics'
 import { href } from '../routes'
 
 const kg = (v: number) => `${Math.round(v * 10) / 10} kg`
@@ -176,16 +178,9 @@ function TestsCard({ tests }: { tests: TestHistory }) {
                     ))}
                   </tr>
                 ))}
-                <DerivedRow
-                  label="CSS Pace"
-                  tests={tests}
-                  value={(w) => (w.metrics.css?.value ? `${formatSwimTime(Math.round(w.metrics.css.value.pace100S * 10) / 10)} /100` : undefined)}
-                />
-                <DerivedRow
-                  label="Breast Aerobic Index"
-                  tests={tests}
-                  value={(w) => (w.metrics.breastAerobic?.value ? w.metrics.breastAerobic.value.index.toFixed(3) : undefined)}
-                />
+                {derivedIds(tests).map((id) => (
+                  <DerivedRow key={id} id={id} tests={tests} />
+                ))}
               </tbody>
             </table>
           </div>
@@ -204,14 +199,31 @@ function TestsCard({ tests }: { tests: TestHistory }) {
   )
 }
 
-function DerivedRow({ label, tests, value }: { label: string; tests: TestHistory; value: (w: TestHistory['weeks'][number]) => string | undefined }) {
-  const values = tests.weeks.map(value)
+/** The chosen metrics any of these test weeks can give, in the order chosen. */
+function derivedIds(tests: TestHistory): string[] {
+  return [...new Set(tests.weeks.flatMap((w) => w.metrics.derived.map((d) => d.def.id)))]
+}
+
+/** One chosen metric across the test weeks: its value, or a dash. */
+function DerivedRow({ id, tests }: { id: string; tests: TestHistory }) {
+  const cells = tests.weeks.map((w) => w.metrics.derived.find((d) => d.def.id === id))
+  const def = cells.find(Boolean)!.def
+  const values = cells.map((d) => (d ? derivedSummary(d) : undefined))
   if (values.every((v) => v === undefined)) return null
   return (
     <tr className="analytics__derived">
-      <th scope="row">{label}</th>
+      <th scope="row">{metricLabel(def)}</th>
       {values.map((v, i) => (
-        <td key={tests.weeks[i].week.id}>{v ? <b className="num">{v}</b> : <span className="muted">–</span>}</td>
+        <td key={tests.weeks[i].week.id}>
+          {v ? (
+            <>
+              <b className="num">{v.short}</b>
+              {v.paceClock && <small className="muted">pace clock ±1 s</small>}
+            </>
+          ) : (
+            <span className="muted">–</span>
+          )}
+        </td>
       ))}
     </tr>
   )

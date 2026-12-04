@@ -379,6 +379,15 @@ export interface Settings extends Row {
   niggleAdvice?: NiggleAdvice[]
   /** Strokes whose aerobic blocks stroke_count_rise checks; default breaststroke. */
   strokeCountStrokes?: string[]
+  /** The derived test metrics the user chose (TEST-6); default in lib/metricCatalogue.ts. */
+  testMetrics?: TestMetricDef[]
+}
+
+/** A derived test metric for one stroke (TEST-6), e.g. the free aerobic index. */
+export interface TestMetricDef {
+  id: string
+  kind: 'css' | 'aerobicIndex'
+  stroke: string
 }
 
 export interface CoachSettings {

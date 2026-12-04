@@ -1,7 +1,8 @@
 // Derived test metrics (SPEC §8, TEST-2, TEST-5), shown beside the entry form and on the week summary.
 // Only metrics whose tests are defined show up.
+import { metricLabel } from '../lib/metricCatalogue'
 import { formatSwimTime } from '../lib/swimTime'
-import type { MetricInput, RepStats, WeekMetrics } from '../lib/testMetrics'
+import { derivedSummary, type DerivedMetric, type MetricInput, type RepStats, type WeekMetrics } from '../lib/testMetrics'
 
 const PACE_CLOCK_NOTE = 'includes pace-clock times, ±1 s'
 
@@ -42,6 +43,27 @@ function Missing({ inputs, otherwise }: { inputs: MetricInput[]; otherwise: stri
   return <span className="muted">needs {items.length ? items.join(' and ') : otherwise}</span>
 }
 
+/** One chosen metric: its value, or the times it still needs. */
+function Derived({ metric }: { metric: DerivedMetric }) {
+  const sum = derivedSummary(metric)
+  const notes = [sum?.lowerIsBetter && 'lower is better', sum?.paceClock && PACE_CLOCK_NOTE].filter(Boolean)
+  return (
+    <div className="metric">
+      <dt>{metricLabel(metric.def)}</dt>
+      <dd>
+        {sum ? (
+          <>
+            <strong>{sum.value}</strong> · {sum.detail}
+            {notes.length > 0 && <small className="muted"> ({notes.join('; ')})</small>}
+          </>
+        ) : (
+          <Missing inputs={metric.inputs} otherwise={metric.def.kind === 'css' ? 'a 400 slower than the 200' : 'both times'} />
+        )}
+      </dd>
+    </div>
+  )
+}
+
 /**
  * `templateId` narrows it to the metrics that use that test session's tests (the entry screen);
  * without it, the whole week's.
@@ -51,12 +73,8 @@ export function TestMetrics({ metrics, templateId }: { metrics: WeekMetrics; tem
     !templateId || inputs.some((t) => t?.templateId === templateId)
   const reps = metrics.reps.filter((r) => mine(r.test))
   const jumps = metrics.jumps.filter((j) => mine(j.test))
-  const css = metrics.css && mine(metrics.css.t400.test, metrics.css.t200.test) ? metrics.css : undefined
-  const aerobic =
-    metrics.breastAerobic && mine(metrics.breastAerobic.t200.test, metrics.breastAerobic.best50.test)
-      ? metrics.breastAerobic
-      : undefined
-  if (reps.length === 0 && jumps.length === 0 && !css && !aerobic) return null
+  const derived = metrics.derived.filter((d) => mine(...d.inputs.map((i) => i.test)))
+  if (reps.length === 0 && jumps.length === 0 && derived.length === 0) return null
 
   return (
     <section className="card test-metrics" aria-label="Derived metrics">
@@ -65,36 +83,9 @@ export function TestMetrics({ metrics, templateId }: { metrics: WeekMetrics; tem
         {reps.map((r, i) => (
           <Reps key={`${r.test.templateId}-${r.test.def.key}-${i}`} label={r.test.def.label} stats={r.stats} />
         ))}
-        {css && (
-          <div className="metric">
-            <dt>CSS</dt>
-            <dd>
-              {css.value ? (
-                <>
-                  <strong>{css.value.mps.toFixed(3)} m/s</strong> · {formatSwimTime(Math.round(css.value.pace100S * 10) / 10)} /100 m
-                  {css.value.paceClock && <small className="muted"> ({PACE_CLOCK_NOTE})</small>}
-                </>
-              ) : (
-                <Missing inputs={[css.t400, css.t200]} otherwise="a 400 slower than the 200" />
-              )}
-            </dd>
-          </div>
-        )}
-        {aerobic && (
-          <div className="metric">
-            <dt>Breaststroke Aerobic Index</dt>
-            <dd>
-              {aerobic.value ? (
-                <>
-                  <strong>{aerobic.value.index.toFixed(3)}</strong> · 200 at {s2(aerobic.value.per50S)} /50
-                  <small className="muted"> (lower is better{aerobic.value.paceClock ? `; ${PACE_CLOCK_NOTE}` : ''})</small>
-                </>
-              ) : (
-                <Missing inputs={[aerobic.t200, aerobic.best50]} otherwise="both times" />
-              )}
-            </dd>
-          </div>
-        )}
+        {derived.map((d) => (
+          <Derived key={d.def.id} metric={d} />
+        ))}
         {jumps.map((j, i) => (
           <div key={`${j.test.templateId}-${j.test.def.key}-${i}`} className="metric">
             <dt>{j.test.def.label}</dt>

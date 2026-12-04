@@ -2,7 +2,8 @@ import 'fake-indexeddb/auto'
 import { beforeEach, describe, expect, it } from 'vitest'
 import { resolveThresholds } from '../lib/fatigueThresholds'
 import { db } from './db'
-import { resetThresholds, setThreshold, SETTINGS_ID } from './settings'
+import { DEFAULT_METRICS } from '../lib/metricCatalogue'
+import { resetThresholds, resolveTestMetrics, setTestMetrics, setThreshold, SETTINGS_ID } from './settings'
 
 beforeEach(async () => {
   await db.delete()
@@ -27,5 +28,17 @@ describe('settings', () => {
     expect(await stored()).toEqual({ loadSpikePct: 30 })
     await resetThresholds()
     expect(await stored()).toEqual({})
+  })
+
+  it('keeps the default test metrics until the list is changed, then keeps the thresholds too', async () => {
+    expect(resolveTestMetrics(await db.settings.get(SETTINGS_ID))).toEqual(DEFAULT_METRICS)
+    await setThreshold('jumpDropPct', 7)
+    const mine = [{ id: 'aerobicIndex-free', kind: 'aerobicIndex' as const, stroke: 'free' }]
+    await setTestMetrics(mine)
+    const row = await db.settings.get(SETTINGS_ID)
+    expect(resolveTestMetrics(row)).toEqual(mine)
+    expect(row?.thresholds).toEqual({ jumpDropPct: 7 })
+    await setTestMetrics([])
+    expect(resolveTestMetrics(await db.settings.get(SETTINGS_ID))).toEqual([])
   })
 })

@@ -1,6 +1,8 @@
 // Derived test metrics (SPEC §8, TEST-2). Each metric says whether a pace-clock time (±1 s) went
 // into it, because then its last digits are noise.
 import type { TestResult, ValueSource } from '../db/types'
+import { DEFAULT_METRICS, meetsNeed, metricNeeds, type MetricDef } from './metricCatalogue'
+import { formatSwimTime } from './swimTime'
 import type { TestDef } from './testBattery'
 
 /** A measured time and where it came from. */
@@ -29,14 +31,14 @@ export function css(t400?: Timed, t200?: Timed): Css | undefined {
 }
 
 export interface AerobicIndex {
-  /** (T200 breast / 4) ÷ best 50 breast. Lower is better. */
+  /** (T200 / 4) ÷ best 50, of one stroke. Lower is better: less drop-off from sprint to aerobic pace. */
   index: number
   /** Mean 50 pace within the 200, s. */
   per50S: number
   paceClock: boolean
 }
 
-export function breastAerobicIndex(t200?: Timed, best50?: Timed): AerobicIndex | undefined {
+export function aerobicIndex(t200?: Timed, best50?: Timed): AerobicIndex | undefined {
   if (!usable(t200) || !usable(best50)) return undefined
   const per50S = t200.value / 4
   return { index: per50S / best50.value, per50S, paceClock: fromPaceClock(t200, best50) }
@@ -100,19 +102,51 @@ export interface MetricInput {
   value?: Timed
 }
 
+/** One chosen metric (TEST-6) in one test week. Listed only when the week has every test it needs. */
+export interface DerivedMetric {
+  def: MetricDef
+  /** In the order of `metricNeeds(def)`. */
+  inputs: MetricInput[]
+  /** Set when every input has a time (and, for CSS, the 400 is slower than the 200). */
+  css?: Css
+  aerobic?: AerobicIndex
+}
+
 export interface WeekMetrics {
   /** Each swim test with more than one attempt (e.g. the 15 m reps), with its stats. */
   reps: Array<{ test: TestWithResults; stats?: RepStats }>
-  /** Shown only when the week has both a free 400 and a free 200. */
-  css?: { value?: Css; t400: MetricInput; t200: MetricInput }
-  /** Shown only when the week has both a breast 200 and a breast 50. */
-  breastAerobic?: { value?: AerobicIndex; t200: MetricInput; best50: MetricInput }
+  /** The chosen metrics this week's tests can give, in the order chosen. */
+  derived: DerivedMetric[]
   /** Each jump test: height or distance (cm), with its precision. */
   jumps: Array<{ test: TestWithResults; cm?: number; precision?: number; fromFrames: boolean }>
 }
 
-const isSwim = (stroke: string, distanceM: number) => (t: TestWithResults) =>
-  t.def.kind === 'swim' && t.def.stroke === stroke && t.def.distanceM === distanceM
+export interface DerivedSummary {
+  /** "1.250", or "1.176 m/s". */
+  value: string
+  /** "200 at 45.00 /50", or "1:25.0 /100 m". */
+  detail: string
+  /** For a table cell: the index, or the CSS pace. */
+  short: string
+  lowerIsBetter?: boolean
+  paceClock: boolean
+}
+
+const s2 = (n: number) => formatSwimTime(Math.round(n * 100) / 100)
+const pace100 = (s: number) => formatSwimTime(Math.round(s * 10) / 10)
+
+/** How a metric's value reads; undefined until it has one. */
+export function derivedSummary(d: DerivedMetric): DerivedSummary | undefined {
+  if (d.css) {
+    const pace = pace100(d.css.pace100S)
+    return { value: `${d.css.mps.toFixed(3)} m/s`, detail: `${pace} /100 m`, short: `${pace} /100`, paceClock: d.css.paceClock }
+  }
+  if (d.aerobic) {
+    const index = d.aerobic.index.toFixed(3)
+    return { value: index, detail: `200 at ${s2(d.aerobic.per50S)} /50`, short: index, lowerIsBetter: true, paceClock: d.aerobic.paceClock }
+  }
+  return undefined
+}
 
 /** The best (lowest) time among a test's attempts, with its source. */
 function bestTime(test?: TestWithResults): Timed | undefined {
@@ -129,27 +163,22 @@ function input(tests: TestWithResults[], match: (t: TestWithResults) => boolean)
 }
 
 /**
- * All derived metrics from one test week's tests, whichever sessions they're in (the breaststroke
- * aerobic index can take its 50 from another day). A metric whose tests aren't defined is left out.
+ * All derived metrics from one test week's tests, whichever sessions they're in (an aerobic index can
+ * take its 50 from another day). `defs` are the chosen metrics; one whose tests aren't defined is left out.
  */
-export function weekMetrics(tests: TestWithResults[]): WeekMetrics {
-  const free400 = input(tests, isSwim('free', 400))
-  const free200 = input(tests, isSwim('free', 200))
-  const breast200 = input(tests, isSwim('breast', 200))
-  const breast50 = input(tests, isSwim('breast', 50))
+export function weekMetrics(tests: TestWithResults[], defs: MetricDef[] = DEFAULT_METRICS): WeekMetrics {
+  const derived = defs.flatMap((def): DerivedMetric[] => {
+    const inputs = metricNeeds(def).map((n) => input(tests, (t) => meetsNeed(t.def, n)))
+    if (inputs.some((i) => !i.test)) return []
+    const [a, b] = inputs.map((i) => i.value)
+    return [def.kind === 'css' ? { def, inputs, css: css(a, b) } : { def, inputs, aerobic: aerobicIndex(a, b) }]
+  })
 
   return {
     reps: tests
       .filter((t) => t.def.kind === 'swim' && t.def.attempts > 1)
       .map((test) => ({ test, stats: repStats(test.results.filter((r) => r.testKey === test.def.key)) })),
-    css:
-      free400.test && free200.test
-        ? { value: css(free400.value, free200.value), t400: free400, t200: free200 }
-        : undefined,
-    breastAerobic:
-      breast200.test && breast50.test
-        ? { value: breastAerobicIndex(breast200.value, breast50.value), t200: breast200, best50: breast50 }
-        : undefined,
+    derived,
     jumps: tests
       .filter((t) => t.def.kind === 'jump')
       .map((test) => {
