@@ -10,6 +10,8 @@ describe('metric catalogue', () => {
   it('names each metric by its stroke', () => {
     expect(metricLabel({ kind: 'css', stroke: 'free' })).toBe('CSS')
     expect(metricLabel({ kind: 'css', stroke: 'breast' })).toBe('Breast CSS')
+    expect(metricLabel({ kind: 'cssShort', stroke: 'free' })).toBe('CSS (200 + 100)')
+    expect(metricLabel({ kind: 'cssShort', stroke: 'breast' })).toBe('Breast CSS (200 + 100)')
     expect(metricLabel({ kind: 'aerobicIndex', stroke: 'free' })).toBe('Free 200 ÷ 50 Pace Ratio')
     expect(metricLabel({ kind: 'aerobicIndex', stroke: 'IM' })).toBe('IM 200 ÷ 50 Pace Ratio')
   })
@@ -17,6 +19,7 @@ describe('metric catalogue', () => {
   it('lists the swims each metric needs, in formula order', () => {
     expect(metricNeeds({ kind: 'css', stroke: 'free' }).map((n) => n.label)).toEqual(['400 Free', '200 Free'])
     expect(metricNeeds({ kind: 'aerobicIndex', stroke: 'breast' }).map((n) => n.label)).toEqual(['200 Breast', '50 Breast'])
+    expect(metricNeeds({ kind: 'cssShort', stroke: 'free' }).map((n) => n.label)).toEqual(['200 Free', '100 Free'])
     expect(DEFAULT_METRICS.map(metricLabel)).toEqual(['CSS', 'Breast 200 ÷ 50 Pace Ratio'])
   })
 

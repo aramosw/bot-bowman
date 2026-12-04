@@ -1,6 +1,6 @@
 // Derived test metrics (SPEC §8, TEST-2, TEST-5), shown beside the entry form and on the week summary.
 // Only metrics whose tests are defined show up.
-import { metricLabel } from '../lib/metricCatalogue'
+import { metricLabel, metricNeeds } from '../lib/metricCatalogue'
 import { formatSwimTime } from '../lib/swimTime'
 import { derivedSummary, type DerivedMetric, type MetricInput, type RepStats, type WeekMetrics } from '../lib/testMetrics'
 
@@ -46,6 +46,7 @@ function Missing({ inputs, otherwise }: { inputs: MetricInput[]; otherwise: stri
 /** One chosen metric: its value, or the times it still needs. */
 function Derived({ metric }: { metric: DerivedMetric }) {
   const sum = derivedSummary(metric)
+  const [long, short] = metricNeeds(metric.def)
   const notes = [sum?.lowerIsBetter && 'lower is better', sum?.paceClock && PACE_CLOCK_NOTE].filter(Boolean)
   return (
     <div className="metric">
@@ -57,7 +58,7 @@ function Derived({ metric }: { metric: DerivedMetric }) {
             {notes.length > 0 && <small className="muted"> ({notes.join('; ')})</small>}
           </>
         ) : (
-          <Missing inputs={metric.inputs} otherwise={metric.def.kind === 'css' ? 'a 400 slower than the 200' : 'both times'} />
+          <Missing inputs={metric.inputs} otherwise={metric.def.kind === 'aerobicIndex' ? 'both times' : `a ${long.distanceM} slower than the ${short.distanceM}`} />
         )}
       </dd>
     </div>

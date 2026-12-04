@@ -22,12 +22,15 @@ export interface Css {
   paceClock: boolean
 }
 
-/** CSS = 200 / (T400 − T200) m/s; pace per 100 m = 100 / CSS. */
-export function css(t400?: Timed, t200?: Timed): Css | undefined {
-  if (!usable(t400) || !usable(t200)) return undefined
-  const diff = t400.value - t200.value
+/**
+ * CSS = gap / (T long − T short) m/s; pace per 100 m = 100 / CSS. The standard pair is 400 + 200 (gap 200);
+ * 200 + 100 (gap 100) is the shorter version.
+ */
+export function css(tLong?: Timed, tShort?: Timed, gapM = 200): Css | undefined {
+  if (!usable(tLong) || !usable(tShort)) return undefined
+  const diff = tLong.value - tShort.value
   if (diff <= 0) return undefined
-  return { mps: 200 / diff, pace100S: diff / 2, paceClock: fromPaceClock(t400, t200) }
+  return { mps: gapM / diff, pace100S: (diff * 100) / gapM, paceClock: fromPaceClock(tLong, tShort) }
 }
 
 /** The 200 ÷ 50 pace ratio (named aerobic index at first, and still so in code and stored data). */
@@ -108,7 +111,7 @@ export interface DerivedMetric {
   def: MetricDef
   /** In the order of `metricNeeds(def)`. */
   inputs: MetricInput[]
-  /** Set when every input has a time (and, for CSS, the 400 is slower than the 200). */
+  /** Set when every input has a time (and, for CSS, the longer swim is slower than the shorter). */
   css?: Css
   aerobic?: AerobicIndex
 }
@@ -173,6 +176,7 @@ export function weekMetrics(tests: TestWithResults[], defs: MetricDef[] = DEFAUL
     if (inputs.some((i) => !i.test)) return []
     const [a, b] = inputs.map((i) => i.value)
     if (def.kind === 'css') return [{ def, inputs, css: css(a, b) }]
+    if (def.kind === 'cssShort') return [{ def, inputs, css: css(a, b, 100) }]
     return [{ def, inputs, aerobic: aerobicIndex(a, b) }]
   })
 

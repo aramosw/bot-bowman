@@ -12,6 +12,12 @@ describe('css', () => {
     expect(r.paceClock).toBe(false)
   })
 
+  it('is 100 / (T200 − T100) for the 200 + 100 pair', () => {
+    const r = css({ value: 150 }, { value: 68 }, 100)!
+    expect(r.mps).toBeCloseTo(1.22, 2)
+    expect(r.pace100S).toBe(82)
+  })
+
   it('flags pace-clock inputs', () => {
     expect(css({ value: 320, source: 'pace_clock' }, { value: 150, source: 'video' })?.paceClock).toBe(true)
   })
@@ -133,5 +139,16 @@ describe('weekMetrics', () => {
     expect(m.derived[0].aerobic?.paceClock).toBe(true)
     expect(m.derived[0].inputs.map((i) => i.test?.templateId)).toEqual(['tpl-T3', 'tpl-T1'])
     expect(weekMetrics(week([]), []).derived).toEqual([])
+  })
+
+  it('works out CSS (200 + 100) from a 200 and a 100 of the stroke', () => {
+    const mine: TemplateTest[] = [
+      { id: 'a', templateId: 'T3', order: 0, key: 'f200', label: '200 Free', kind: 'swim', attempts: 1, stroke: 'free', distanceM: 200 },
+      { id: 'b', templateId: 'T2', order: 0, key: 'f100', label: '100 Free', kind: 'swim', attempts: 1, stroke: 'free', distanceM: 100 },
+    ]
+    const chosen = [{ id: 'cssShort-free', kind: 'cssShort' as const, stroke: 'free' }]
+    const m = weekMetrics(week([r('f200', 150), r('f100', 68)], mine), chosen)
+    expect(m.derived[0].css?.pace100S).toBe(82)
+    expect(derivedSummary(m.derived[0])).toMatchObject({ value: '1.220 m/s', short: '1:22 /100' })
   })
 })

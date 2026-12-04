@@ -9,6 +9,7 @@ export type MetricKind = MetricDef['kind']
 export const METRIC_KINDS: Array<{ kind: MetricKind; name: string }> = [
   { kind: 'aerobicIndex', name: '200 ÷ 50 Pace Ratio' },
   { kind: 'css', name: 'CSS' },
+  { kind: 'cssShort', name: 'CSS (200 + 100)' },
 ]
 
 export const METRIC_STROKES = ['free', 'breast', 'back', 'fly', 'IM'] as const
@@ -26,9 +27,11 @@ export function strokeName(stroke: string): string {
   return stroke === 'IM' ? 'IM' : stroke.charAt(0).toUpperCase() + stroke.slice(1)
 }
 
-/** "CSS" for freestyle, "Breast CSS" otherwise; "Free 200 ÷ 50 Pace Ratio". */
+/** "CSS" for freestyle, "Breast CSS" otherwise; "CSS (200 + 100)"; "Free 200 ÷ 50 Pace Ratio". */
 export function metricLabel(def: Pick<MetricDef, 'kind' | 'stroke'>): string {
-  if (def.kind === 'css') return def.stroke === 'free' ? 'CSS' : `${strokeName(def.stroke)} CSS`
+  const prefix = def.stroke === 'free' ? '' : `${strokeName(def.stroke)} `
+  if (def.kind === 'css') return `${prefix}CSS`
+  if (def.kind === 'cssShort') return `${prefix}CSS (200 + 100)`
   // Stored as 'aerobicIndex', its first name; the ratio says what it is.
   return `${strokeName(def.stroke)} 200 ÷ 50 Pace Ratio`
 }
@@ -45,10 +48,12 @@ const need = (distanceM: number, stroke: string): MetricNeed => ({ distanceM, st
 /**
  * The swims a metric is worked out from, in the order its formula takes them.
  * - CSS = 200 / (T400 − T200).
+ * - CSS (200 + 100) = 100 / (T200 − T100): runs faster than the 400 + 200 CSS, so the two stay apart.
  * - 200 ÷ 50 pace ratio = (T200 ÷ 4) ÷ best 50.
  */
 export function metricNeeds(def: Pick<MetricDef, 'kind' | 'stroke'>): MetricNeed[] {
   if (def.kind === 'css') return [need(400, def.stroke), need(200, def.stroke)]
+  if (def.kind === 'cssShort') return [need(200, def.stroke), need(100, def.stroke)]
   return [need(200, def.stroke), need(50, def.stroke)]
 }
 
