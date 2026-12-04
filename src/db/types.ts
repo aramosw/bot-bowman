@@ -22,6 +22,13 @@ export interface LayoutEntry {
 /** Per week type; a deload week without its own layout uses the training (`normal`) one. */
 export type WeekLayouts = Partial<Record<WeekType, LayoutEntry[]>>
 
+/** An extra layout a Training week can follow instead of the Training one (PLAN-6): a phase, a step in a pattern, or one week of its own. */
+export interface NamedLayout {
+  id: string
+  name: string
+  entries: LayoutEntry[]
+}
+
 /** Clock times ("HH:MM") for the AM and PM slots. Blank: cards show just AM / PM. */
 export interface SlotTimes {
   am?: string
@@ -37,6 +44,7 @@ export interface Block extends Row {
   endDate: IsoDate
   slotTimes?: SlotTimes
   layouts?: WeekLayouts
+  namedLayouts?: NamedLayout[]
 }
 
 export interface WeekPlan extends Row {
@@ -46,6 +54,8 @@ export interface WeekPlan extends Row {
   startDate: IsoDate
   type: WeekType
   notes?: string
+  /** A named layout of the block, for a Training week; none (or one since deleted) means the Training layout. */
+  layoutId?: string
 }
 
 export interface SessionTemplate extends Row {

@@ -1,12 +1,12 @@
 // Blocks the user defines (PLAN-4–6): create, change and delete them, their weeks and their layouts.
 // Every write goes through the repository, so it syncs. Nothing touched is ever replaced: a planned
 // session that is logged, skipped, moved or changed for its week stays (lib/blocks.isTouched).
-import { blockEnd, isMonday, isTouched, layoutFor, layoutWeek, overlapsBlock, weeksOf } from '../lib/blocks'
+import { blockEnd, isMonday, isTouched, layoutForWeek, layoutWeek, overlapsBlock, patternAssignments, weeksOf } from '../lib/blocks'
 import { addDays, daysBetween, formatDayMonth, type IsoDate } from '../lib/dates'
 import { newId } from '../lib/exercises'
 import { db } from './db'
 import { patch, remove, save, saveMany, transact, type SyncedTable } from './repo'
-import type { Block, PlannedSession, SlotTimes, WeekLayouts, WeekPlan, WeekType } from './types'
+import type { Block, LayoutEntry, NamedLayout, PlannedSession, SlotTimes, WeekLayouts, WeekPlan, WeekType } from './types'
 
 const TABLES: SyncedTable[] = ['blocks', 'weekPlans', 'plannedSessions', 'sessions', 'testSessions']
 
@@ -25,6 +25,8 @@ export interface NewBlock {
   firstWeekNo?: number
   slotTimes?: SlotTimes
   layouts?: WeekLayouts
+  /** Copied from another block; the new block's weeks start on the Training layout. */
+  namedLayouts?: NamedLayout[]
   /** Type and note per week; the rest are training weeks. */
   weekTypes?: Array<{ type: WeekType; notes?: string }>
 }
@@ -51,6 +53,7 @@ export async function createBlock(input: NewBlock): Promise<string> {
     const block: Block = { id, name: input.name.trim() || 'Block', startDate: input.startDate, endDate }
     if (input.slotTimes) block.slotTimes = input.slotTimes
     if (input.layouts) block.layouts = input.layouts
+    if (input.namedLayouts?.length) block.namedLayouts = input.namedLayouts
     const first = input.firstWeekNo ?? 1
     const weekPlans: WeekPlan[] = Array.from({ length: weeks }, (_, i) => {
       const w: WeekPlan = {
@@ -66,7 +69,7 @@ export async function createBlock(input: NewBlock): Promise<string> {
     })
     await save('blocks', block)
     await saveMany('weekPlans', weekPlans)
-    await saveMany('plannedSessions', weekPlans.flatMap((w) => layoutWeek(w, layoutFor(block.layouts, w.type), plannedId)))
+    await saveMany('plannedSessions', weekPlans.flatMap((w) => layoutWeek(w, layoutForWeek(block, w), plannedId)))
   })
   return id
 }
@@ -81,7 +84,7 @@ async function relayout(block: Block, week: WeekPlan, logged: Set<string>): Prom
   const untouched = planned.filter((p) => !isTouched(p, logged))
   const kept = planned.filter((p) => isTouched(p, logged))
   // A touched session already covers its own layout entry (same template, day and slot it was planned on).
-  const fresh = layoutWeek(week, layoutFor(block.layouts, week.type), plannedId).filter(
+  const fresh = layoutWeek(week, layoutForWeek(block, week), plannedId).filter(
     (n) => !kept.some((k) => k.templateId === n.templateId && (k.movedFromDate ?? k.date) === n.date && (k.movedFromSlot ?? k.slot) === n.slot),
   )
   await remove('plannedSessions', untouched.map((p) => p.id))
@@ -97,6 +100,105 @@ export async function setWeekType(weekId: string, type: WeekType): Promise<void>
     const next = { ...week, type }
     await save('weekPlans', next)
     await relayout(block, next, await loggedIds())
+  })
+}
+
+/** Which named layout a Training week follows (`undefined`: the Training layout); re-lays out its untouched sessions. */
+export async function setWeekLayout(weekId: string, layoutId: string | undefined): Promise<void> {
+  await transact(TABLES, async () => {
+    const week = await db.weekPlans.get(weekId)
+    const block = week && (await db.blocks.get(week.blockId))
+    if (!week || !block || (week.layoutId ?? undefined) === layoutId) return
+    const next = withLayout(week, layoutId)
+    await save('weekPlans', next)
+    await relayout(block, next, await loggedIds())
+  })
+}
+
+function withLayout(week: WeekPlan, layoutId: string | undefined): WeekPlan {
+  const next: WeekPlan = { ...week }
+  if (layoutId) next.layoutId = layoutId
+  else delete next.layoutId
+  return next
+}
+
+/**
+ * Repeats `sequence` over weeks `fromNo` to `toNo` (see lib/blocks.patternAssignments) and re-lays out
+ * the untouched sessions of the weeks whose layout changed. Returns how many changed.
+ */
+export async function applyPattern(blockId: string, fromNo: number, toNo: number, sequence: Array<string | undefined>): Promise<number> {
+  return transact(TABLES, async () => {
+    const block = await db.blocks.get(blockId)
+    if (!block) return 0
+    const weeks = await db.weekPlans.where('blockId').equals(blockId).toArray()
+    const logged = await loggedIds()
+    let changed = 0
+    for (const { weekId, layoutId } of patternAssignments(weeks, fromNo, toNo, sequence)) {
+      const week = weeks.find((w) => w.id === weekId)!
+      if ((week.layoutId ?? undefined) === layoutId) continue
+      const next = withLayout(week, layoutId)
+      await save('weekPlans', next)
+      await relayout(block, next, logged)
+      changed++
+    }
+    return changed
+  })
+}
+
+/** A new named layout, a copy of `entries` (the Training layout by default). Returns its id. */
+export async function addNamedLayout(blockId: string, name: string, entries?: LayoutEntry[]): Promise<string> {
+  const id = newId('lay')
+  await transact(['blocks'], async () => {
+    const block = await db.blocks.get(blockId)
+    if (!block) throw new PlanError('Block not found.')
+    const copy = (entries ?? block.layouts?.normal ?? []).map((e) => ({ ...e }))
+    await save('blocks', { ...block, namedLayouts: [...(block.namedLayouts ?? []), { id, name: name.trim() || 'Layout', entries: copy }] })
+  })
+  return id
+}
+
+/**
+ * A layout of its own for one Training week: a copy of what it follows now, named "Week N". Its sessions
+ * stay as they are until that layout changes. Returns the new layout's id.
+ */
+export async function customiseWeek(weekId: string): Promise<string> {
+  return transact(TABLES, async () => {
+    const week = await db.weekPlans.get(weekId)
+    const block = week && (await db.blocks.get(week.blockId))
+    if (!week || !block) throw new PlanError('Week not found.')
+    if (week.type !== 'normal') throw new PlanError('Only Training weeks follow a layout of their own.')
+    const id = await addNamedLayout(block.id, `Week ${week.weekNo}`, layoutForWeek(block, week))
+    await save('weekPlans', withLayout(week, id))
+    return id
+  })
+}
+
+export async function updateNamedLayout(blockId: string, id: string, changes: { name?: string; entries?: LayoutEntry[] }): Promise<void> {
+  await transact(['blocks'], async () => {
+    const block = await db.blocks.get(blockId)
+    if (!block?.namedLayouts?.some((l) => l.id === id)) return
+    const namedLayouts = block.namedLayouts.map((l) =>
+      l.id === id ? { ...l, ...(changes.name !== undefined && { name: changes.name.trim() || l.name }), ...(changes.entries && { entries: changes.entries }) } : l,
+    )
+    await save('blocks', { ...block, namedLayouts })
+  })
+}
+
+/** Deletes a named layout; its weeks go back to the Training layout (re-laid out if they haven't started). */
+export async function deleteNamedLayout(blockId: string, id: string, today: IsoDate): Promise<void> {
+  await transact(TABLES, async () => {
+    const block = await db.blocks.get(blockId)
+    if (!block) return
+    const next: Block = { ...block, namedLayouts: (block.namedLayouts ?? []).filter((l) => l.id !== id) }
+    if (!next.namedLayouts!.length) delete next.namedLayouts
+    await save('blocks', next)
+    const weeks = (await db.weekPlans.where('blockId').equals(blockId).toArray()).filter((w) => w.layoutId === id)
+    const logged = await loggedIds()
+    for (const w of weeks) {
+      const cleared = withLayout(w, undefined)
+      await save('weekPlans', cleared)
+      if (w.startDate > today) await relayout(next, cleared, logged)
+    }
   })
 }
 
@@ -140,7 +242,7 @@ export async function addWeek(blockId: string): Promise<void> {
     await checkSpan(block.startDate, endDate, blockId)
     const week: WeekPlan = { id: newId('wk'), blockId, weekNo: last ? last.weekNo + 1 : 1, startDate, type: 'normal' }
     await save('weekPlans', week)
-    await saveMany('plannedSessions', layoutWeek(week, layoutFor(block.layouts, week.type), plannedId))
+    await saveMany('plannedSessions', layoutWeek(week, layoutForWeek(block, week), plannedId))
     await save('blocks', { ...block, endDate })
   })
 }

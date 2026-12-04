@@ -3,16 +3,20 @@ import type { Block, PlannedSession, WeekPlan } from '../db/types'
 import {
   blockAt,
   blockEnd,
+  blockWeekSummary,
   isMonday,
   isTouched,
   lastWeekNo,
   layoutFor,
+  layoutForWeek,
   layoutWeek,
   nextBlockAfter,
   overlapsBlock,
+  patternAssignments,
   previousBlockBefore,
   slotLabel,
   upcomingMonday,
+  weekRange,
 } from './blocks'
 
 const b1: Block = { id: 'b1', name: 'Block 1', startDate: '2026-11-30', endDate: '2027-01-31' }
@@ -87,5 +91,43 @@ describe('blocks', () => {
   it('gives a block’s week count as its highest week number', () => {
     const w = (id: string, blockId: string, weekNo: number): WeekPlan => ({ id, blockId, weekNo, startDate: '2026-11-30', type: 'normal' })
     expect(lastWeekNo([w('a', 'b1', 0), w('b', 'b1', 8), w('c', 'b2', 3)], 'b1')).toBe(8)
+  })
+})
+
+describe('named layouts', () => {
+  const normal = [{ day: 0, slot: 'pm' as const, templateId: 'base' }]
+  const speed = { id: 'speed', name: 'Speed Phase', entries: [{ day: 0, slot: 'pm' as const, templateId: 'fast' }] }
+  const block = { layouts: { normal, deload: [], test: [] }, namedLayouts: [speed] }
+  const week = (weekNo: number, type: WeekPlan['type'] = 'normal', layoutId?: string): WeekPlan => ({
+    id: `w${weekNo}`, blockId: 'b1', weekNo, startDate: '2026-12-07', type, ...(layoutId && { layoutId }),
+  })
+
+  it('fills a Training week from its named layout, and every other week as before', () => {
+    expect(layoutForWeek(block, week(5, 'normal', 'speed'))).toBe(speed.entries)
+    expect(layoutForWeek(block, week(5, 'normal', 'deleted'))).toBe(normal)
+    expect(layoutForWeek(block, week(4, 'deload', 'speed'))).toEqual([])
+    expect(layoutForWeek(block, week(1))).toBe(normal)
+  })
+
+  it('repeats a pattern by calendar week, skipping deload and test weeks but counting them', () => {
+    const weeks = [week(0, 'test'), week(1), week(2), week(3), week(4, 'deload'), week(5), week(6), week(7), week(8, 'test')]
+    const ids = (seq: Array<string | undefined>, from = 1, to = 7) => patternAssignments(weeks, from, to, seq).map((a) => `${a.weekId}:${a.layoutId ?? '-'}`)
+    expect(ids(['a', 'b'])).toEqual(['w1:a', 'w2:b', 'w3:a', 'w5:a', 'w6:b', 'w7:a'])
+    expect(ids([undefined, undefined, 's'])).toEqual(['w1:-', 'w2:-', 'w3:s', 'w5:-', 'w6:s', 'w7:-'])
+    expect(ids(['s'], 5, 7)).toEqual(['w5:s', 'w6:s', 'w7:s'])
+    expect(ids([])).toEqual([])
+  })
+
+  it('names week ranges and summarises a block', () => {
+    expect(weekRange([5])).toBe('Week 5')
+    expect(weekRange([7, 5, 6])).toBe('Weeks 5–7')
+    expect(weekRange([2, 4, 6])).toBe('Weeks 2, 4, 6')
+    expect(weekRange([1, 2, 3, 6])).toBe('Weeks 1–3, 6')
+    const base = { id: 'base', name: 'Base Phase', entries: normal }
+    const weeks = [week(0, 'test'), week(1, 'normal', 'base'), week(2, 'normal', 'base'), week(3, 'normal', 'base'), week(4, 'deload'), week(5, 'normal', 'speed'), week(6, 'normal', 'speed'), week(7, 'normal', 'speed'), week(8, 'test')]
+    expect(blockWeekSummary(weeks, { namedLayouts: [speed, base] })).toBe(
+      'Test in Week 0 · Base Phase in Weeks 1–3 · Deload in Week 4 · Speed Phase in Weeks 5–7 · Test in Week 8',
+    )
+    expect(blockWeekSummary([week(1), week(2)], {})).toBe('')
   })
 })

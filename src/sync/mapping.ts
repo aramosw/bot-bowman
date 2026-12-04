@@ -10,8 +10,8 @@ const b = 'boolean' as const
 
 /** Synced fields per table, besides `id` and `updatedAt`. */
 export const COLUMNS: { [K in SyncedTable]: Partial<Record<keyof SyncedRows[K], ColumnType>> } = {
-  blocks: { name: t, startDate: t, endDate: t, slotTimes: 'json', layouts: 'json' },
-  weekPlans: { blockId: t, weekNo: n, startDate: t, type: t, notes: t },
+  blocks: { name: t, startDate: t, endDate: t, slotTimes: 'json', layouts: 'json', namedLayouts: 'json' },
+  weekPlans: { blockId: t, weekNo: n, startDate: t, type: t, notes: t, layoutId: t },
   sessionTemplates: { code: t, name: t, kind: t, order: n, archived: b },
   templateExercises: {
     templateId: t, exerciseId: t, order: n, sets: n, repMin: n, repMax: n, targetRir: n, restS: n, notes: t,
