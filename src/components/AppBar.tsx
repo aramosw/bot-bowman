@@ -19,6 +19,7 @@ const SECTION: Record<Route['name'], Route['name']> = {
   home: 'home',
   calendar: 'home',
   log: 'home',
+  print: 'home',
   newLog: 'home',
   session: 'home',
   readiness: 'home',

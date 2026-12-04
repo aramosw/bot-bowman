@@ -8,6 +8,8 @@ export type Route =
   /** A day, week (keyed by its Monday) or month (keyed by its 1st) of the calendar. */
   | { name: 'calendar'; view: CalendarView; date: IsoDate }
   | { name: 'log'; plannedSessionId: string }
+  /** A planned swim as a printable sheet (SWIM-9), without the app around it. */
+  | { name: 'print'; plannedSessionId: string }
   | { name: 'newLog' }
   | { name: 'session'; sessionId: string }
   | { name: 'readiness' }
@@ -50,6 +52,8 @@ export function parseHash(hash: string): Route {
     case 'log':
       if (second === 'new') return { name: 'newLog' }
       return second ? { name: 'log', plannedSessionId: second } : { name: 'home' }
+    case 'print':
+      return second ? { name: 'print', plannedSessionId: second } : { name: 'home' }
     case 'session':
       return second ? { name: 'session', sessionId: second } : { name: 'home' }
     case 'readiness':
@@ -131,6 +135,8 @@ export function href(route: Route): string {
       return `#/${route.view}/${route.view === 'week' ? mondayOf(route.date) : route.date}`
     case 'log':
       return `#/log/${encodeURIComponent(route.plannedSessionId)}`
+    case 'print':
+      return `#/print/${encodeURIComponent(route.plannedSessionId)}`
     case 'newLog':
       return '#/log/new'
     case 'session':

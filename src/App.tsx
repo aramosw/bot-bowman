@@ -23,6 +23,7 @@ import { PlanScreen } from './screens/PlanScreen'
 import { ReadinessScreen } from './screens/ReadinessScreen'
 import { SettingsScreen } from './screens/SettingsScreen'
 import { StartScreen } from './screens/StartScreen'
+import { SwimSheet } from './screens/SwimSheet'
 import { TemplateEditor } from './screens/TemplateEditor'
 import { TestWeekScreen } from './screens/TestWeekScreen'
 import { LandingBar, WelcomeScreen } from './screens/WelcomeScreen'
@@ -57,6 +58,8 @@ export default function App() {
       </main>
     )
   }
+  // A printable sheet: just the page, no app around it.
+  if (route.name === 'print') return <SwimSheet key={route.plannedSessionId} plannedSessionId={route.plannedSessionId} />
 
   let screen
   switch (route.name) {

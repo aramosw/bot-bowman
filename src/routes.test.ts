@@ -7,6 +7,8 @@ describe('routes', () => {
     ['#/', { name: 'home' }],
     ['#/log/ps-2026-12-07-am', { name: 'log', plannedSessionId: 'ps-2026-12-07-am' }],
     ['#/log/new', { name: 'newLog' }],
+    ['#/print/ps-2026-12-09-pm', { name: 'print', plannedSessionId: 'ps-2026-12-09-pm' }],
+    ['#/print', { name: 'home' }],
     ['#/session/abc', { name: 'session', sessionId: 'abc' }],
     ['#/plan', { name: 'plan' }],
     ['#/plan/tpl-LA', { name: 'template', templateId: 'tpl-LA' }],

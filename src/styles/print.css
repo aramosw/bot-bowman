@@ -1,0 +1,112 @@
+/* SWIM-9: a swim as a sheet. Black on white in every theme, sized for A4, readable through a plastic sleeve. */
+.swim-sheet-page {
+  min-height: 100vh;
+  padding: 16px;
+  background: #fff;
+  color: #111;
+}
+
+.swim-sheet__toolbar {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px;
+  max-width: 190mm;
+  margin: 0 auto 16px;
+}
+
+.swim-sheet {
+  max-width: 190mm;
+  margin: 0 auto;
+  font-family: var(--font-sans);
+  font-size: 12pt;
+  line-height: 1.35;
+}
+
+.swim-sheet__head {
+  margin-bottom: 10px;
+  padding-bottom: 8px;
+  border-bottom: 2px solid #111;
+}
+
+.swim-sheet__title {
+  margin: 0;
+  font-size: 18pt;
+  line-height: 1.2;
+}
+
+.swim-sheet__when,
+.swim-sheet__meta {
+  margin: 4px 0 0;
+}
+
+.swim-sheet__meta {
+  color: #444;
+}
+
+/* On a phone the table scrolls sideways; on paper it fits the page. */
+.swim-sheet__scroll {
+  overflow-x: auto;
+}
+
+.swim-sheet__table {
+  width: 100%;
+  border-collapse: collapse;
+}
+
+.swim-sheet__table th,
+.swim-sheet__table td {
+  padding: 6px 8px;
+  border: 1px solid #999;
+  text-align: left;
+  vertical-align: top;
+}
+
+.swim-sheet__table th {
+  background: #eee;
+  font-size: 10pt;
+  white-space: nowrap;
+}
+
+.swim-sheet__set {
+  font-weight: 700;
+  white-space: nowrap;
+}
+
+.swim-sheet__week {
+  display: block;
+  font-size: 9pt;
+  font-weight: 700;
+}
+
+.swim-sheet__times {
+  min-width: 34mm;
+}
+
+@media print {
+  @page {
+    size: A4;
+    margin: 12mm;
+  }
+
+  html,
+  body {
+    background: #fff !important;
+  }
+
+  .swim-sheet-page {
+    min-height: 0;
+    padding: 0;
+  }
+
+  .swim-sheet__toolbar {
+    display: none;
+  }
+
+  .swim-sheet__scroll {
+    overflow: visible;
+  }
+
+  .swim-sheet__table tr {
+    break-inside: avoid;
+  }
+}

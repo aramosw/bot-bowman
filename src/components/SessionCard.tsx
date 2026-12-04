@@ -119,6 +119,11 @@ export function SessionCard({ session, template, lines = [], notes = [], logged 
               Unskip
             </button>
           )}
+          {kind === 'swim' && (
+            <a className="link-button session-card__print" href={href({ name: 'print', plannedSessionId: session.id })}>
+              Print
+            </a>
+          )}
           {!(kind === 'test' && logged) && (
             <button className="link-button session-card__remove" onClick={removeFromWeek}>
               Remove

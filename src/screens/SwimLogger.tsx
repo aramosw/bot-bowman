@@ -49,6 +49,13 @@ export function SwimLogger({ sessionKey }: { sessionKey: SessionKey }) {
       />
     <section className="logger swim-logger">
       {planned && <MovePanel planned={planned} />}
+      {planned && (
+        <p className="swim-logger__print">
+          <a className="link-button" href={href({ name: 'print', plannedSessionId: planned.id })}>
+            Print Sheet
+          </a>
+        </p>
+      )}
 
       {templateEmpty && (
         <p className="muted">
