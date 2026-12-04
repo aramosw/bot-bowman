@@ -44,7 +44,7 @@ export function TestTemplateEditor({ templateId }: { templateId: string }) {
   return (
     <>
       <TemplateHeader template={template}
-        note={`${tests.length ? `${tests.length} test${tests.length === 1 ? '' : 's'}. ` : ''}What you enter on test day follows these. CSS needs a 400 and a 200 free; the breaststroke aerobic index a 200 and a 50 breast in the same week.`}
+        note={`${tests.length ? `${tests.length} test${tests.length === 1 ? '' : 's'}. ` : ''}What you enter on test day follows these. Test metrics are worked out from these, in the same week: choose them on the Plan tab.`}
        />
     <section className="editor test-editor">
 

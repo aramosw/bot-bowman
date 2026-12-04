@@ -383,7 +383,7 @@ export interface Settings extends Row {
   testMetrics?: TestMetricDef[]
 }
 
-/** A derived test metric for one stroke (TEST-6), e.g. the free aerobic index. */
+/** A derived test metric for one stroke (TEST-6), e.g. the free 200 ÷ 50 pace ratio ('aerobicIndex', its first name). */
 export interface TestMetricDef {
   id: string
   kind: 'css' | 'aerobicIndex'

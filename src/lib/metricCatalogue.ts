@@ -7,13 +7,13 @@ export type MetricKind = MetricDef['kind']
 
 /** The kinds on offer, in the order the Add Metric select lists them. */
 export const METRIC_KINDS: Array<{ kind: MetricKind; name: string }> = [
-  { kind: 'aerobicIndex', name: 'Aerobic Index' },
+  { kind: 'aerobicIndex', name: '200 ÷ 50 Pace Ratio' },
   { kind: 'css', name: 'CSS' },
 ]
 
 export const METRIC_STROKES = ['free', 'breast', 'back', 'fly', 'IM'] as const
 
-/** What the app showed before metrics could be chosen: CSS and the breaststroke aerobic index. */
+/** What the app showed before metrics could be chosen: CSS and the breaststroke 200 ÷ 50 pace ratio. */
 export const DEFAULT_METRICS: MetricDef[] = [
   { id: 'css-free', kind: 'css', stroke: 'free' },
   { id: 'aerobicIndex-breast', kind: 'aerobicIndex', stroke: 'breast' },
@@ -26,10 +26,11 @@ export function strokeName(stroke: string): string {
   return stroke === 'IM' ? 'IM' : stroke.charAt(0).toUpperCase() + stroke.slice(1)
 }
 
-/** "CSS" for freestyle, "Breast CSS" otherwise; "Free Aerobic Index". */
+/** "CSS" for freestyle, "Breast CSS" otherwise; "Free 200 ÷ 50 Pace Ratio". */
 export function metricLabel(def: Pick<MetricDef, 'kind' | 'stroke'>): string {
   if (def.kind === 'css') return def.stroke === 'free' ? 'CSS' : `${strokeName(def.stroke)} CSS`
-  return `${strokeName(def.stroke)} Aerobic Index`
+  // Stored as 'aerobicIndex', its first name; the ratio says what it is.
+  return `${strokeName(def.stroke)} 200 ÷ 50 Pace Ratio`
 }
 
 export interface MetricNeed {
@@ -44,10 +45,11 @@ const need = (distanceM: number, stroke: string): MetricNeed => ({ distanceM, st
 /**
  * The swims a metric is worked out from, in the order its formula takes them.
  * - CSS = 200 / (T400 − T200).
- * - Aerobic index = (T200 ÷ 4) ÷ best 50.
+ * - 200 ÷ 50 pace ratio = (T200 ÷ 4) ÷ best 50.
  */
 export function metricNeeds(def: Pick<MetricDef, 'kind' | 'stroke'>): MetricNeed[] {
-  return def.kind === 'css' ? [need(400, def.stroke), need(200, def.stroke)] : [need(200, def.stroke), need(50, def.stroke)]
+  if (def.kind === 'css') return [need(400, def.stroke), need(200, def.stroke)]
+  return [need(200, def.stroke), need(50, def.stroke)]
 }
 
 /** Whether a test is the swim a metric needs: same stroke and distance, whatever it's called. */

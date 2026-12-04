@@ -10,14 +10,14 @@ describe('metric catalogue', () => {
   it('names each metric by its stroke', () => {
     expect(metricLabel({ kind: 'css', stroke: 'free' })).toBe('CSS')
     expect(metricLabel({ kind: 'css', stroke: 'breast' })).toBe('Breast CSS')
-    expect(metricLabel({ kind: 'aerobicIndex', stroke: 'free' })).toBe('Free Aerobic Index')
-    expect(metricLabel({ kind: 'aerobicIndex', stroke: 'IM' })).toBe('IM Aerobic Index')
+    expect(metricLabel({ kind: 'aerobicIndex', stroke: 'free' })).toBe('Free 200 ÷ 50 Pace Ratio')
+    expect(metricLabel({ kind: 'aerobicIndex', stroke: 'IM' })).toBe('IM 200 ÷ 50 Pace Ratio')
   })
 
   it('lists the swims each metric needs, in formula order', () => {
     expect(metricNeeds({ kind: 'css', stroke: 'free' }).map((n) => n.label)).toEqual(['400 Free', '200 Free'])
     expect(metricNeeds({ kind: 'aerobicIndex', stroke: 'breast' }).map((n) => n.label)).toEqual(['200 Breast', '50 Breast'])
-    expect(DEFAULT_METRICS.map(metricLabel)).toEqual(['CSS', 'Breast Aerobic Index'])
+    expect(DEFAULT_METRICS.map(metricLabel)).toEqual(['CSS', 'Breast 200 ÷ 50 Pace Ratio'])
   })
 
   it('finds the test sessions holding each needed swim, and what is missing', () => {

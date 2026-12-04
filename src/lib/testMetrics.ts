@@ -30,8 +30,9 @@ export function css(t400?: Timed, t200?: Timed): Css | undefined {
   return { mps: 200 / diff, pace100S: diff / 2, paceClock: fromPaceClock(t400, t200) }
 }
 
+/** The 200 ÷ 50 pace ratio (named aerobic index at first, and still so in code and stored data). */
 export interface AerobicIndex {
-  /** (T200 / 4) ÷ best 50, of one stroke. Lower is better: less drop-off from sprint to aerobic pace. */
+  /** (T200 / 4) ÷ best 50, of one stroke. Lower is better: less drop-off from the 50's pace over a 200. */
   index: number
   /** Mean 50 pace within the 200, s. */
   per50S: number
@@ -163,7 +164,7 @@ function input(tests: TestWithResults[], match: (t: TestWithResults) => boolean)
 }
 
 /**
- * All derived metrics from one test week's tests, whichever sessions they're in (an aerobic index can
+ * All derived metrics from one test week's tests, whichever sessions they're in (a pace ratio can
  * take its 50 from another day). `defs` are the chosen metrics; one whose tests aren't defined is left out.
  */
 export function weekMetrics(tests: TestWithResults[], defs: MetricDef[] = DEFAULT_METRICS): WeekMetrics {
@@ -171,7 +172,8 @@ export function weekMetrics(tests: TestWithResults[], defs: MetricDef[] = DEFAUL
     const inputs = metricNeeds(def).map((n) => input(tests, (t) => meetsNeed(t.def, n)))
     if (inputs.some((i) => !i.test)) return []
     const [a, b] = inputs.map((i) => i.value)
-    return [def.kind === 'css' ? { def, inputs, css: css(a, b) } : { def, inputs, aerobic: aerobicIndex(a, b) }]
+    if (def.kind === 'css') return [{ def, inputs, css: css(a, b) }]
+    return [{ def, inputs, aerobic: aerobicIndex(a, b) }]
   })
 
   return {
