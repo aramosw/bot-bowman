@@ -62,7 +62,10 @@ export function blockWeekSummary(weeks: WeekPlan[], block: Pick<Block, 'namedLay
   for (const w of weeks) if (w.type !== 'normal') items.push({ first: w.weekNo, text: `${WEEK_TYPE_LABEL[w.type]} in Week ${w.weekNo}` })
   for (const layout of block.namedLayouts ?? []) {
     const nos = weeks.filter((w) => namedLayoutOf(block, w)?.id === layout.id).map((w) => w.weekNo)
-    if (nos.length) items.push({ first: Math.min(...nos), text: `${layout.name} in ${weekRange(nos)}` })
+    if (!nos.length) continue
+    // A week's own layout keeps its "Week N" name: "Custom Week 2", not "Week 2 in Week 2".
+    const range = weekRange(nos)
+    items.push({ first: Math.min(...nos), text: layout.name === range ? `Custom ${range}` : `${layout.name} in ${range}` })
   }
   return items.sort((a, b) => a.first - b.first).map((i) => i.text).join(' · ')
 }

@@ -5,22 +5,38 @@ import { Icon } from '../components/Icon'
 import { NumberInput, TextInput } from '../components/inputs'
 import { WaterHeader } from '../components/pool/Water'
 import {
+  addNamedLayout,
   addWeek,
+  applyPattern,
   createBlock,
+  customiseWeek,
   deleteBlock,
+  deleteNamedLayout,
   moveBlockStart,
   PlanError,
   relayoutWeeksNotStarted,
   removeLastWeek,
+  setWeekLayout,
   setWeekNote,
   setWeekType,
   updateBlock,
+  updateNamedLayout,
   weeksNotStarted,
 } from '../db/blocks'
 import { db } from '../db/db'
 import { sortTemplates } from '../db/templates'
-import type { Block, LayoutEntry, SessionTemplate, Slot, WeekLayouts, WeekPlan, WeekType } from '../db/types'
-import { isMonday, sortBlocks, upcomingMonday, WEEK_TYPE_LABEL, WEEK_TYPES, weeksOf } from '../lib/blocks'
+import type { Block, LayoutEntry, NamedLayout, SessionTemplate, Slot, WeekLayouts, WeekPlan, WeekType } from '../db/types'
+import {
+  blockWeekSummary,
+  isMonday,
+  namedLayoutOf,
+  sortBlocks,
+  upcomingMonday,
+  WEEK_TYPE_LABEL,
+  WEEK_TYPES,
+  weekRange,
+  weeksOf,
+} from '../lib/blocks'
 import { appToday } from '../lib/clock'
 import { confirmAction } from '../lib/confirm'
 import { weekEnd } from '../lib/calendar'
@@ -56,7 +72,7 @@ const BACK = { href: href({ name: 'plan' }), label: 'Plan' }
 /** The block on the water: its dates, its name (renamed in place), and a bead a week on glass. */
 function BlockHeader({ block, weeks, today }: { block: Block; weeks: WeekPlan[]; today: IsoDate }) {
   const now = weeks.find((w) => w.startDate <= today && weekEnd(w) >= today)
-  const special = weeks.filter((w) => w.type !== 'normal').map((w) => `${WEEK_TYPE_LABEL[w.type]} in Week ${w.weekNo}`)
+  const summary = blockWeekSummary(weeks, block)
   return (
     <WaterHeader back={BACK} eyebrow={formatRange(block.startDate, block.endDate)} className="template-head">
       <h1 className="visually-hidden">{block.name}</h1>
@@ -66,7 +82,7 @@ function BlockHeader({ block, weeks, today }: { block: Block; weeks: WeekPlan[];
           <span>
             {weeks.length} week{weeks.length === 1 ? '' : 's'}
           </span>
-          {special.length > 0 && <span>{special.join(' · ')}</span>}
+          {summary && <span>{summary}</span>}
         </div>
         {weeks.length > 0 && (
           <span className="block-rope" aria-hidden="true">
@@ -120,6 +136,7 @@ function NewBlockForm({ blocks }: { blocks: Block[] }) {
         firstWeekNo,
         slotTimes: source?.slotTimes,
         layouts: source?.layouts,
+        namedLayouts: source?.namedLayouts,
       })
       navigate({ name: 'block', blockId: id })
     })
@@ -196,6 +213,8 @@ function EditBlock({ blockId }: { blockId: string }) {
   const weekRows = useLiveQuery(() => db.weekPlans.where('blockId').equals(blockId).toArray(), [blockId])
   const templates = useLiveQuery(() => db.sessionTemplates.toArray(), [])
   const [error, run] = useRunner()
+  // The Week Layouts tab: a week type, or a named layout's id.
+  const [tab, setTab] = useState<string>('normal')
   if (block === null || !weekRows || !templates) return <p className="muted">Loading…</p>
   if (!block) {
     return (
@@ -255,7 +274,19 @@ function EditBlock({ blockId }: { blockId: string }) {
       <h2 className="section-title">Weeks</h2>
       <ol className="plain-list card block-weeks">
         {weeks.map((w) => (
-          <WeekRow key={w.id} week={w} onType={(type) => run(() => setWeekType(w.id, type))} />
+          <WeekRow
+            key={w.id}
+            week={w}
+            block={block}
+            onType={(type) => run(() => setWeekType(w.id, type))}
+            onLayout={(layoutId) => run(() => setWeekLayout(w.id, layoutId))}
+            onCustomise={() =>
+              run(async () => {
+                setTab(await customiseWeek(w.id))
+                document.getElementById('week-layouts')?.scrollIntoView({ behavior: 'smooth', block: 'start' })
+              })
+            }
+          />
         ))}
       </ol>
       <div className="button-row">
@@ -267,14 +298,25 @@ function EditBlock({ blockId }: { blockId: string }) {
           Remove Last Week
         </button>
       </div>
-      <p className="muted">Changing a week&apos;s type re-plans its sessions from that type&apos;s layout; sessions already logged, skipped, moved or changed stay.</p>
+      <p className="muted">
+        Changing a week&apos;s type or layout re-plans its sessions from that layout; sessions already logged, skipped, moved or changed
+        stay.
+      </p>
 
-      <h2 className="section-title">Week Layouts</h2>
+      <Pattern block={block} weeks={weeks} onApply={(from, to, sequence) => run(() => applyPattern(blockId, from, to, sequence))} />
+
+      <h2 className="section-title" id="week-layouts">
+        Week Layouts
+      </h2>
       <Layouts
         block={block}
+        weeks={weeks}
+        tab={tab}
+        onTab={setTab}
         templates={sortTemplates(templates)}
         notStarted={weeksNotStarted(weeks, blockId, today).length}
         onApply={() => run(() => relayoutWeeksNotStarted(blockId, today))}
+        onDelete={(layout) => run(() => deleteNamedLayout(blockId, layout.id, today))}
       />
 
       <div className="editor__foot">
@@ -287,7 +329,18 @@ function EditBlock({ blockId }: { blockId: string }) {
   )
 }
 
-function WeekRow({ week, onType }: { week: WeekPlan; onType: (type: WeekType) => void }) {
+const CUSTOMISE = '__customise'
+
+interface WeekRowProps {
+  week: WeekPlan
+  block: Block
+  onType: (type: WeekType) => void
+  onLayout: (layoutId: string | undefined) => void
+  onCustomise: () => void
+}
+
+function WeekRow({ week, block, onType, onLayout, onCustomise }: WeekRowProps) {
+  const following = namedLayoutOf(block, week)
   return (
     <li className={`block-week block-week--${week.type}`}>
       <span className="block-week__name">
@@ -296,17 +349,35 @@ function WeekRow({ week, onType }: { week: WeekPlan; onType: (type: WeekType) =>
           {dayShort(week.startDate)} {formatDayMonth(week.startDate)}
         </span>
       </span>
-      <div className="segmented segmented--small" role="group" aria-label={`Week ${week.weekNo} type`}>
-        {WEEK_TYPES.map((t) => (
-          <button
-            key={t}
-            className={`segmented__button${week.type === t ? ' segmented__button--on' : ''}`}
-            aria-pressed={week.type === t}
-            onClick={() => onType(t)}
+      <div className="block-week__plan">
+        <div className="segmented segmented--small" role="group" aria-label={`Week ${week.weekNo} type`}>
+          {WEEK_TYPES.map((t) => (
+            <button
+              key={t}
+              className={`segmented__button${week.type === t ? ' segmented__button--on' : ''}`}
+              aria-pressed={week.type === t}
+              onClick={() => onType(t)}
+            >
+              {WEEK_TYPE_LABEL[t]}
+            </button>
+          ))}
+        </div>
+        {week.type === 'normal' && (
+          <select
+            className="input block-week__layout"
+            aria-label={`Week ${week.weekNo} layout`}
+            value={following?.id ?? ''}
+            onChange={(e) => (e.target.value === CUSTOMISE ? onCustomise() : onLayout(e.target.value || undefined))}
           >
-            {WEEK_TYPE_LABEL[t]}
-          </button>
-        ))}
+            <option value="">Training Layout</option>
+            {(block.namedLayouts ?? []).map((l) => (
+              <option key={l.id} value={l.id}>
+                {l.name}
+              </option>
+            ))}
+            <option value={CUSTOMISE}>Customise This Week…</option>
+          </select>
+        )}
       </div>
       <TextInput
         className="block-week__note"
@@ -320,47 +391,179 @@ function WeekRow({ week, onType }: { week: WeekPlan; onType: (type: WeekType) =>
   )
 }
 
+interface PatternProps {
+  block: Block
+  weeks: WeekPlan[]
+  onApply: (fromNo: number, toNo: number, sequence: Array<string | undefined>) => Promise<void>
+}
+
+/** Repeats a sequence of layouts over a run of weeks: a phase (one step), A / B weeks, every 3rd week… */
+function Pattern({ block, weeks, onApply }: PatternProps) {
+  const training = weeks.filter((w) => w.type === 'normal')
+  const [from, setFrom] = useState<number | undefined>(training[0]?.weekNo)
+  const [to, setTo] = useState<number | undefined>(training.at(-1)?.weekNo)
+  const [steps, setSteps] = useState<string[]>([''])
+  const [done, setDone] = useState<string>()
+  const named = block.namedLayouts ?? []
+  if (named.length === 0 || training.length === 0) return null
+  const valid = from !== undefined && to !== undefined && from <= to
+
+  return (
+    <div className="card block-pattern">
+      <h3 className="block-pattern__title">Layout Pattern</h3>
+      <div className="block-pattern__range">
+        <label className="field">
+          <span>From Week</span>
+          <NumberInput label="From week" value={from} onChange={setFrom} />
+        </label>
+        <label className="field">
+          <span>To Week</span>
+          <NumberInput label="To week" value={to} onChange={setTo} />
+        </label>
+      </div>
+      <ol className="plain-list block-pattern__steps" aria-label="Pattern">
+        {steps.map((step, i) => (
+          <li key={i} className="block-pattern__step">
+            <span className="label">{i + 1}</span>
+            <select
+              className="input"
+              aria-label={`Pattern step ${i + 1}`}
+              value={step}
+              onChange={(e) => setSteps(steps.map((x, j) => (j === i ? e.target.value : x)))}
+            >
+              <option value="">Training Layout</option>
+              {named.map((l) => (
+                <option key={l.id} value={l.id}>
+                  {l.name}
+                </option>
+              ))}
+            </select>
+            {steps.length > 1 && (
+              <button className="icon-button" aria-label={`Remove step ${i + 1}`} onClick={() => setSteps(steps.filter((_, j) => j !== i))}>
+                <Icon name="x" size={14} />
+              </button>
+            )}
+          </li>
+        ))}
+      </ol>
+      <div className="button-row">
+        <button className="button" disabled={steps.length >= 4} onClick={() => setSteps([...steps, ''])}>
+          <Icon name="plus" size={16} />
+          Add Step
+        </button>
+        <button
+          className="button button--primary"
+          disabled={!valid}
+          onClick={async () => {
+            await onApply(from!, to!, steps.map((x) => x || undefined))
+            setDone(`Weeks ${from}–${to} follow the pattern.`)
+          }}
+        >
+          Apply Pattern
+        </button>
+      </div>
+      {done && <p className="muted" role="status">{done}</p>}
+      <p className="muted">
+        The steps repeat week by week. One step makes a phase; two alternate; Training, Training, then another puts it every 3rd week.
+        Deload and Test weeks take their turn but keep their own layout.
+      </p>
+    </div>
+  )
+}
+
 interface LayoutsProps {
   block: Block
+  weeks: WeekPlan[]
+  tab: string
+  onTab: (tab: string) => void
   templates: SessionTemplate[]
   notStarted: number
   onApply: () => void
+  onDelete: (layout: NamedLayout) => Promise<void>
 }
 
-/** Which session goes on which day and slot, per week type (PLAN-6). */
-function Layouts({ block, templates, notStarted, onApply }: LayoutsProps) {
-  const [type, setType] = useState<WeekType>('normal')
+/** Which session goes on which day and slot: per week type, and in each named layout (PLAN-6). */
+function Layouts({ block, weeks, tab, onTab, templates, notStarted, onApply, onDelete }: LayoutsProps) {
   const [changed, setChanged] = useState(false)
   const layouts: WeekLayouts = block.layouts ?? {}
-  const followsTraining = type === 'deload' && !layouts.deload
-  const entries = layouts[type] ?? (type === 'deload' ? layouts.normal : undefined) ?? []
+  const named = block.namedLayouts ?? []
+  const current = named.find((l) => l.id === tab)
+  const type: WeekType = current ? 'normal' : WEEK_TYPES.includes(tab as WeekType) ? (tab as WeekType) : 'normal'
+  const followsTraining = !current && type === 'deload' && !layouts.deload
+  const entries = current?.entries ?? layouts[type] ?? (type === 'deload' ? layouts.normal : undefined) ?? []
   const byId = new Map(templates.map((t) => [t.id, t]))
   const pickable = templates.filter((t) => !t.archived)
+  const label = current?.name ?? WEEK_TYPE_LABEL[type]
+  const following = current ? weeks.filter((w) => namedLayoutOf(block, w)?.id === current.id).map((w) => w.weekNo) : []
 
   async function setEntries(next: LayoutEntry[] | undefined) {
-    const all: WeekLayouts = { ...layouts }
-    if (next) all[type] = next
-    else delete all[type]
-    await updateBlock(block.id, { layouts: all })
+    if (current) {
+      await updateNamedLayout(block.id, current.id, { entries: next ?? [] })
+    } else {
+      const all: WeekLayouts = { ...layouts }
+      if (next) all[type] = next
+      else delete all[type]
+      await updateBlock(block.id, { layouts: all })
+    }
     setChanged(true)
+  }
+
+  async function add() {
+    const names = new Set(named.map((l) => l.name))
+    let n = named.length + 1
+    while (names.has(`Layout ${n}`)) n++
+    onTab(await addNamedLayout(block.id, `Layout ${n}`))
+  }
+
+  async function remove(layout: NamedLayout) {
+    const ok = await confirmAction(`Delete ${layout.name}? Its weeks go back to the Training layout.`, { confirmLabel: 'Delete', danger: true })
+    if (!ok) return
+    await onDelete(layout)
+    onTab('normal')
   }
 
   return (
     <div className="card block-layouts">
-      <div className="segmented segmented--small" role="tablist" aria-label="Week type">
+      <div className="segmented segmented--small layout-tabs" role="tablist" aria-label="Layouts">
         {WEEK_TYPES.map((t) => (
           <button
             key={t}
             role="tab"
-            className={`segmented__button${type === t ? ' segmented__button--on' : ''}`}
-            aria-selected={type === t}
-            onClick={() => setType(t)}
+            className={`segmented__button${!current && type === t ? ' segmented__button--on' : ''}`}
+            aria-selected={!current && type === t}
+            onClick={() => onTab(t)}
           >
             {WEEK_TYPE_LABEL[t]}
           </button>
         ))}
+        {named.map((l) => (
+          <button
+            key={l.id}
+            role="tab"
+            className={`segmented__button${current?.id === l.id ? ' segmented__button--on' : ''}`}
+            aria-selected={current?.id === l.id}
+            onClick={() => onTab(l.id)}
+          >
+            {l.name}
+          </button>
+        ))}
+        <button className="segmented__button layout-tabs__add" onClick={add}>
+          <Icon name="plus" size={14} />
+          Layout
+        </button>
       </div>
-      {type === 'deload' && (
+      {current && (
+        <div className="layout-named">
+          <label className="field">
+            <span>Name</span>
+            <TextInput label="Layout name" value={current.name} onChange={(v) => v && updateNamedLayout(block.id, current.id, { name: v })} />
+          </label>
+          <p className="muted">
+            {following.length ? `Followed by ${weekRange(following)}.` : 'No weeks follow it yet: choose it for a week above, or apply a pattern.'}
+          </p>
+        </div>
+      )}
+      {!current && type === 'deload' && (
         <label className="check">
           <input
             type="checkbox"
@@ -370,7 +573,7 @@ function Layouts({ block, templates, notStarted, onApply }: LayoutsProps) {
           Same as Training
         </label>
       )}
-      <ol className="plain-list layout-grid" aria-label={`${WEEK_TYPE_LABEL[type]} week layout`}>
+      <ol className="plain-list layout-grid" aria-label={`${label} layout`}>
         {DAYS.map((day, d) => (
           <li key={day} className="layout-day">
             <span className="label layout-day__name">{day}</span>
@@ -421,10 +624,15 @@ function Layouts({ block, templates, notStarted, onApply }: LayoutsProps) {
         <button className={`button${changed ? ' button--primary' : ''}`} disabled={notStarted === 0} onClick={onApply}>
           Update {notStarted} Week{notStarted === 1 ? '' : 's'} Not Started
         </button>
+        {current && (
+          <button className="button" onClick={() => remove(current)}>
+            Delete Layout
+          </button>
+        )}
       </div>
       <p className="muted">
-        New weeks follow these layouts. Weeks already planned change only when you update them; sessions logged, skipped, moved or
-        changed stay.
+        Each Training week follows the Training layout unless you choose another for it. New weeks follow these layouts. Weeks already
+        planned change only when you update them; sessions logged, skipped, moved or changed stay.
       </p>
     </div>
   )

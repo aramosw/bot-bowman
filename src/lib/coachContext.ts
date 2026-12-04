@@ -23,7 +23,7 @@ import type {
   WeekPlan,
   Block,
 } from '../db/types'
-import { blockAt } from './blocks'
+import { blockAt, namedLayoutOf } from './blocks'
 import { addDays, type IsoDate } from './dates'
 import { LEVEL_RULE, niggleRule, type DayFatigue } from './fatigue'
 import type { FatigueThresholds } from './fatigueThresholds'
@@ -210,12 +210,14 @@ export function buildContext(input: ContextInput) {
     today,
     athlete_profile: input.profile?.trim() || undefined,
     block: block && { block_id: block.id, name: block.name, start: block.startDate, end: block.endDate },
-    week: week && { week_plan_id: week.id, week_no: week.weekNo, type: week.type, notes: week.notes, start: week.startDate },
+    week: week && {
+      week_plan_id: week.id, week_no: week.weekNo, type: week.type, layout: block && namedLayoutOf(block, week)?.name, notes: week.notes, start: week.startDate,
+    },
     weeks: block
       ? rows.weekPlans
           .filter((w) => w.blockId === block.id)
           .sort((a, b) => a.startDate.localeCompare(b.startDate))
-          .map((w) => ({ week_plan_id: w.id, week_no: w.weekNo, type: w.type, start: w.startDate, notes: w.notes }))
+          .map((w) => ({ week_plan_id: w.id, week_no: w.weekNo, type: w.type, layout: namedLayoutOf(block, w)?.name, start: w.startDate, notes: w.notes }))
       : undefined,
     planned_sessions: upcoming.map((p) => plannedSummary(rows, p)),
     session_debriefed: session && sessionSummary(rows, session),

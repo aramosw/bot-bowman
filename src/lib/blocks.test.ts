@@ -129,5 +129,6 @@ describe('named layouts', () => {
       'Test in Week 0 · Base Phase in Weeks 1–3 · Deload in Week 4 · Speed Phase in Weeks 5–7 · Test in Week 8',
     )
     expect(blockWeekSummary([week(1), week(2)], {})).toBe('')
+    expect(blockWeekSummary([week(1), week(2, 'normal', 'own')], { namedLayouts: [{ id: 'own', name: 'Week 2', entries: [] }] })).toBe('Custom Week 2')
   })
 })

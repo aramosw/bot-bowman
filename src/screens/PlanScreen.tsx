@@ -7,7 +7,7 @@ import { Icon } from '../components/Icon'
 import { WaterHeader } from '../components/pool/Water'
 import { MetricsSection } from '../components/MetricsSection'
 import { StarterCard } from '../components/NoPlan'
-import { sortBlocks, weeksOf } from '../lib/blocks'
+import { blockWeekSummary, sortBlocks, weeksOf } from '../lib/blocks'
 import { weekEnd } from '../lib/calendar'
 import { appToday } from '../lib/clock'
 import { formatRange } from '../lib/dates'
@@ -93,7 +93,7 @@ export function PlanScreen() {
             {sortBlocks(blocks).map((b) => {
               const list = weeksOf(weeks, b.id)
               const now = list.find((w) => w.startDate <= today && weekEnd(w) >= today)
-              const special = list.filter((w) => w.type !== 'normal').map((w) => `${w.type === 'test' ? 'Test' : 'Deload'} in Week ${w.weekNo}`)
+              const summary = blockWeekSummary(list, b)
               return (
                 <li key={b.id}>
                   <a className="card plan-block" href={href({ name: 'block', blockId: b.id })}>
@@ -128,7 +128,7 @@ export function PlanScreen() {
                         ))}
                       </span>
                     )}
-                    {special.length > 0 && <p className="plan-block__line">{special.join(' · ')}</p>}
+                    {summary && <p className="plan-block__line">{summary}</p>}
                   </a>
                 </li>
               )

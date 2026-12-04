@@ -1199,6 +1199,75 @@
   grid-column: 1 / -1;
 }
 
+.block-week__plan {
+  display: grid;
+  gap: 6px;
+  min-width: 0;
+}
+
+.block-week__layout {
+  min-height: 36px;
+  padding-block: 4px;
+  font-size: 14px;
+}
+
+.block-pattern {
+  display: grid;
+  gap: 12px;
+  margin-top: 12px;
+}
+
+.block-pattern__title {
+  margin: 0;
+  font-size: 16px;
+}
+
+.block-pattern__range {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 120px));
+  gap: 12px;
+}
+
+.block-pattern__steps {
+  display: grid;
+  gap: 6px;
+  margin: 0;
+}
+
+.block-pattern__step {
+  display: grid;
+  grid-template-columns: 20px minmax(0, 280px) auto;
+  gap: 8px;
+  align-items: center;
+}
+
+/* Week types, then every named layout: more tabs than fit in one row on a phone. */
+.layout-tabs {
+  display: flex;
+  flex-wrap: wrap;
+  border-radius: 18px;
+}
+
+.layout-tabs .segmented__button {
+  flex: 1 1 auto;
+}
+
+.layout-tabs__add {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 4px;
+}
+
+.layout-named {
+  display: grid;
+  gap: 6px;
+}
+
+.layout-named .field {
+  max-width: 320px;
+}
+
 @media (min-width: 700px) {
   .block-week {
     grid-template-columns: 140px minmax(0, 260px) minmax(0, 1fr);
