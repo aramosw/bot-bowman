@@ -1,7 +1,7 @@
 import type { AuthState } from '../hooks/useAuth'
 import { href, navigate } from '../routes'
 import { supabase } from '../sync/supabase'
-import { SyncStatus } from './SyncStatus'
+import { SyncNowButton, SyncStatus } from './SyncStatus'
 
 /** The account in Settings: who's signed in and the sync state, or a way to sign in (AUTH-6). */
 export function AccountPanel({ auth }: { auth: AuthState }) {
@@ -23,6 +23,7 @@ export function AccountPanel({ auth }: { auth: AuthState }) {
         </p>
         <SyncStatus />
         <div className="button-row">
+          <SyncNowButton />
           <a className="button" href={href({ name: 'reset' })}>
             Change Password
           </a>

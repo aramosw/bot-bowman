@@ -33,10 +33,17 @@ export function SyncStatus() {
         {last && <span className="muted"> · last synced {last}</span>}
       </p>
       {state.error && <p className="banner banner--error">{state.error}</p>}
-      <button className="button" onClick={requestSync} disabled={state.phase === 'syncing'}>
-        Sync Now
-      </button>
     </div>
+  )
+}
+
+/** Settings' Sync Now, in a row with the account's other buttons. */
+export function SyncNowButton() {
+  const state = useSyncState()
+  return (
+    <button className="button" onClick={requestSync} disabled={state.phase === 'syncing'}>
+      Sync Now
+    </button>
   )
 }
 

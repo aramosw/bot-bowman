@@ -724,11 +724,20 @@
 .account {
   display: grid;
   gap: 10px;
-  max-width: 420px;
 }
 
 .account p {
   margin: 0;
+  max-width: 420px;
+}
+
+/* Sync Now, Change Password and Sign Out in one row on a phone too. */
+@media (max-width: 599px) {
+  .account .button-row .button {
+    flex: 1 1 auto;
+    padding-inline: 10px;
+    font-size: 14px;
+  }
 }
 
 .sync-status {
