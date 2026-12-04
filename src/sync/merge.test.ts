@@ -32,4 +32,11 @@ describe('decide', () => {
     expect(decide({ localExists: true, localUpdatedAt: 10, remoteUpdatedAt: 20, remoteDeleted: true }).action).toBe('delete')
     expect(decide({ localExists: false, remoteUpdatedAt: 20, remoteDeleted: true }).action).toBe('skip')
   })
+
+  it('replaces a row as new as the remote one when refreshing columns', () => {
+    const row = { localExists: true, localUpdatedAt: 20, remoteUpdatedAt: 20, remoteDeleted: false, refresh: true }
+    expect(decide(row)).toEqual({ action: 'put', clearPending: false })
+    expect(decide({ ...row, localUpdatedAt: 30 }).action).toBe('skip')
+    expect(decide({ ...row, localUpdatedAt: 30, pendingAt: 30 })).toEqual({ action: 'skip', clearPending: false })
+  })
 })

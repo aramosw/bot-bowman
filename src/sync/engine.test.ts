@@ -4,6 +4,7 @@ import 'fake-indexeddb/auto'
 import { beforeEach, describe, expect, it } from 'vitest'
 import { db } from '../db/db'
 import { finishSession, keyForPlanned, saveSet, type SessionKey } from '../db/logging'
+import type { Block } from '../db/types'
 import { remove, saveMany } from '../db/repo'
 import { seedIfEmpty } from '../db/seed'
 import { syncOnce } from './engine'
@@ -102,5 +103,48 @@ describe('sync', () => {
     await freshDevice()
     await syncOnce(remote, USER)
     expect(await db.setLogs.count()).toBe(1)
+  })
+
+  describe('when the app learns new columns', () => {
+    const layouts = [{ id: 'lay-speed', name: 'Speed Phase', entries: [] }]
+
+    /**
+     * A device in the state an older app version left it in: it pulled the block when the server
+     * already had named layouts, kept the row without them, and its cursor moved past the row.
+     */
+    async function staleDevice(): Promise<Block> {
+      await syncOnce(remote, USER)
+      const block = (await db.blocks.toArray())[0]
+      await remote.upsert('blocks', [toRemote('blocks', { ...block, namedLayouts: layouts, updatedAt: block.updatedAt! + 1 } as Block, USER)])
+      await syncOnce(remote, USER)
+      expect((await db.blocks.get(block.id))?.namedLayouts).toEqual(layouts)
+      await db.blocks.update(block.id, { namedLayouts: undefined }) // dropped by the old fromRemote
+      return (await db.blocks.get(block.id))!
+    }
+
+    it('keeps rows already pulled while the columns stay the same', async () => {
+      const block = await staleDevice()
+      await syncOnce(remote, USER)
+      expect((await db.blocks.get(block.id))?.namedLayouts).toBeUndefined()
+    })
+
+    it('pulls the table again and fills in the missing columns', async () => {
+      const block = await staleDevice()
+      await db.meta.update(`sync.cursor.${USER}.blocks`, { value: '2099-01-01T00:00:00.000Z' })
+      await db.meta.delete(`sync.columns.${USER}.blocks`)
+      await syncOnce(remote, USER)
+      expect((await db.blocks.get(block.id))?.namedLayouts).toEqual(layouts)
+      expect(remote.rows('blocks').find((r) => r.id === block.id)?.named_layouts).toEqual(layouts)
+      expect(await db.outbox.count()).toBe(0)
+    })
+
+    it('keeps a newer unpushed local change', async () => {
+      const block = await staleDevice()
+      await db.meta.put({ key: `sync.columns.${USER}.blocks`, value: 'id,name' })
+      await saveMany('blocks', [{ ...block, name: 'Edited Offline' }])
+      await syncOnce(remote, USER)
+      expect((await db.blocks.get(block.id))?.name).toBe('Edited Offline')
+      expect(remote.rows('blocks').find((r) => r.id === block.id)?.name).toBe('Edited Offline')
+    })
   })
 })

@@ -9,6 +9,11 @@ export interface MergeInput {
   pendingAt?: number
   remoteUpdatedAt: number
   remoteDeleted: boolean
+  /**
+   * Re-reading rows to fill in columns this device didn't know when it first pulled them:
+   * a remote row as new as the local one replaces it (it's the same write, with every column).
+   */
+  refresh?: boolean
 }
 
 export interface MergeDecision {
@@ -27,6 +32,8 @@ export function decide(input: MergeInput): MergeDecision {
     return { action: remoteDeleted ? 'delete' : 'put', clearPending: true }
   }
   if (remoteDeleted) return { action: localExists ? 'delete' : 'skip', clearPending: false }
-  if (localExists && localAt >= remoteUpdatedAt) return { action: 'skip', clearPending: false }
+  if (localExists && (input.refresh ? localAt > remoteUpdatedAt : localAt >= remoteUpdatedAt)) {
+    return { action: 'skip', clearPending: false }
+  }
   return { action: 'put', clearPending: false }
 }
