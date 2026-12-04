@@ -55,6 +55,26 @@ export async function addTemplateTest(templateId: string, kind: TestKind): Promi
   return id
 }
 
+/** A single-attempt swim test (e.g. "50 Free") at the end of a test session, for a metric that needs it (TEST-6). */
+export async function addSwimTest(templateId: string, swim: { distanceM: number; stroke: string; label: string }): Promise<string> {
+  const id = newId('tt')
+  await transact(['templateTests'], async () => {
+    const tests = await db.templateTests.where('templateId').equals(templateId).toArray()
+    const order = tests.length ? Math.max(...tests.map((t) => t.order)) + 1 : 0
+    await save('templateTests', {
+      ...NEW_TEST.swim,
+      label: swim.label,
+      distanceM: swim.distanceM,
+      stroke: swim.stroke,
+      id,
+      templateId,
+      order,
+      key: `t-${randomUuid().slice(0, 8)}`,
+    })
+  })
+  return id
+}
+
 export async function moveTemplateTest(templateId: string, id: string, delta: number): Promise<void> {
   await transact(['templateTests'], async () => {
     const tests = sortTests(await db.templateTests.where('templateId').equals(templateId).toArray())

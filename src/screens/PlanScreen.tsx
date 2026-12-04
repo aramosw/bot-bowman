@@ -5,6 +5,7 @@ import { addTemplate, sortTemplates } from '../db/templates'
 import type { SessionKind, SessionTemplate } from '../db/types'
 import { Icon } from '../components/Icon'
 import { WaterHeader } from '../components/pool/Water'
+import { MetricsSection } from '../components/MetricsSection'
 import { StarterCard } from '../components/NoPlan'
 import { sortBlocks, weeksOf } from '../lib/blocks'
 import { weekEnd } from '../lib/calendar'
@@ -170,6 +171,7 @@ export function PlanScreen() {
             </>
           )}
         </section>
+        <MetricsSection templates={templates} tests={tests} />
       </section>
     </>
   )

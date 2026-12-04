@@ -2,7 +2,7 @@ import 'fake-indexeddb/auto'
 import { beforeEach, describe, expect, it } from 'vitest'
 import { formatLengths, parseLabels, parseLengths, parseNumberList, sortTests } from '../lib/testBattery'
 import { db } from './db'
-import { addTemplate, addTemplateTest, moveTemplateTest, setArchived } from './templates'
+import { addSwimTest, addTemplate, addTemplateTest, moveTemplateTest, setArchived } from './templates'
 
 beforeEach(async () => {
   await db.delete()
@@ -42,5 +42,14 @@ describe('templates and tests', () => {
     await moveTemplateTest(tpl, swim, -1)
     tests = sortTests(await db.templateTests.where('templateId').equals(tpl).toArray())
     expect(tests.map((t) => t.id)).toEqual([swim, lift, jump])
+  })
+
+  it('adds a named swim test for a metric at the end of the session', async () => {
+    const tpl = await addTemplate('test')
+    await addTemplateTest(tpl, 'jump')
+    const id = await addSwimTest(tpl, { distanceM: 400, stroke: 'breast', label: '400 Breast' })
+    expect(await db.templateTests.get(id)).toMatchObject({
+      templateId: tpl, kind: 'swim', label: '400 Breast', distanceM: 400, stroke: 'breast', attempts: 1, order: 1,
+    })
   })
 })
