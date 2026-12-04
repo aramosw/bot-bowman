@@ -5,6 +5,7 @@ import { setPlannedSkipped } from './logging'
 import { saveReadiness } from './readiness'
 import { seedIfEmpty } from './seed'
 import {
+  discardTestSession,
   finishTest,
   saveTestArrayValue,
   saveTestResult,
@@ -94,6 +95,29 @@ describe('test entry', () => {
     const [lift, ncm] = await db.testResults.orderBy('id').reverse().toArray()
     expect(ncm).toMatchObject({ unit: 'cm', value: 30.7, precision: 0.5, source: 'video' })
     expect(lift).toMatchObject({ unit: 'kg', weight: 100, reps: 5, rir: 1, source: 'manual' })
+  })
+})
+
+describe('discarding test results', () => {
+  it('deletes the results and conditions, puts the test back to planned and keeps readiness', async () => {
+    await saveReadiness('2026-11-30', { sleep: 4 })
+    await saveTestSession(t1, { meal: '11:30 pasta' })
+    await enterAllT1()
+    await finishTest(t1)
+    expect(await status()).toBe('done')
+    await discardTestSession(T1)
+    expect(await db.testSessions.count()).toBe(0)
+    expect(await db.testResults.count()).toBe(0)
+    expect(await status()).toBe('planned')
+    expect(await db.readiness.get('rdy-2026-11-30')).toBeDefined()
+  })
+
+  it('keeps a skipped test skipped', async () => {
+    await enterAllT1()
+    await setPlannedSkipped(T1, true)
+    await discardTestSession(T1)
+    expect(await status()).toBe('skipped')
+    expect(await db.testResults.count()).toBe(0)
   })
 })
 

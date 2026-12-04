@@ -6,7 +6,7 @@ import { srpe } from '../lib/status'
 import { TIME_PRECISION_S } from '../lib/swimTime'
 import { db } from './db'
 import { readinessId } from './readiness'
-import { patch, save, transact, type SyncedTable } from './repo'
+import { patch, remove, save, transact, type SyncedTable } from './repo'
 import type { PlannedSession, SessionStatus, TestResult, TestSession } from './types'
 
 export const testSessionIdFor = (plannedSessionId: string) => `ts-${plannedSessionId}`
@@ -167,6 +167,24 @@ export async function finishTest(planned: PlannedSession): Promise<void> {
     const session = await ensureTestSession(planned)
     if (session.finishedAt === undefined) await save('testSessions', { ...session, finishedAt: Date.now() })
     await refreshTestStatus(planned.id)
+  })
+}
+
+/**
+ * Deletes a test session's results and conditions (meal, caffeine, load, notes). The planned test goes
+ * back to planned (or moved); skipped stays skipped. Readiness belongs to the day, so it stays.
+ */
+export async function discardTestSession(plannedSessionId: string): Promise<void> {
+  await transact(TEST_TABLES, async () => {
+    const id = testSessionIdFor(plannedSessionId)
+    const results = await db.testResults.where('testSessionId').equals(id).toArray()
+    await remove('testResults', results.map((r) => r.id))
+    if (await db.testSessions.get(id)) await remove('testSessions', [id])
+    const planned = await db.plannedSessions.get(plannedSessionId)
+    if (planned && planned.status !== 'skipped') {
+      const status = planned.movedFromDate ? 'moved' : 'planned'
+      if (planned.status !== status) await patch('plannedSessions', planned.id, { status })
+    }
   })
 }
 

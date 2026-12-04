@@ -215,6 +215,29 @@ export async function reopenSession(sessionId: string): Promise<void> {
   })
 }
 
+/**
+ * Deletes a session's log, started or finished: every set, swim block and rep, RPE and notes. A planned
+ * session goes back to planned (or moved) and can be logged afresh; skipped stays skipped. An unplanned
+ * session leaves the calendar.
+ */
+export async function discardSession(sessionId: string): Promise<void> {
+  await transact([...LOG_TABLES], async () => {
+    const session = await db.sessions.get(sessionId)
+    if (!session) return
+    const ids = async (rows: Promise<Array<{ id: string }>>) => (await rows).map((r) => r.id)
+    await remove('setLogs', await ids(db.setLogs.where('sessionId').equals(sessionId).toArray()))
+    await remove('exerciseLogs', await ids(db.exerciseLogs.where('sessionId').equals(sessionId).toArray()))
+    await remove('swimReps', await ids(db.swimReps.where('sessionId').equals(sessionId).toArray()))
+    await remove('swimSetLogs', await ids(db.swimSetLogs.where('sessionId').equals(sessionId).toArray()))
+    await remove('sessions', [sessionId])
+    const planned = session.plannedSessionId ? await db.plannedSessions.get(session.plannedSessionId) : undefined
+    if (planned && planned.status !== 'skipped') {
+      const status = planned.movedFromDate ? 'moved' : 'planned'
+      if (planned.status !== status) await patch('plannedSessions', planned.id, { status })
+    }
+  })
+}
+
 /** Edits RPE / duration / notes of a session without finishing it. */
 export async function updateSessionDetails(
   key: SessionKey,

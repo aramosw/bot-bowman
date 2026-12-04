@@ -8,7 +8,7 @@ import { TestCard, YesNo } from '../components/TestCards'
 import { TestMetrics } from '../components/TestMetrics'
 import { db } from '../db/db'
 import { readinessId } from '../db/readiness'
-import { finishTest, saveTestSession, testSessionIdFor } from '../db/testing'
+import { discardTestSession, finishTest, saveTestSession, testSessionIdFor } from '../db/testing'
 import type { PlannedSession, TestResult, TestSession } from '../db/types'
 import { useTestMetricDefs } from '../db/settings'
 import { useTestWeek } from '../hooks/useTestWeek'
@@ -18,6 +18,7 @@ import { testsOf } from '../lib/testBattery'
 import { testChecklist } from '../lib/testChecklist'
 import { weekMetrics } from '../lib/testMetrics'
 import { returnSpot } from '../lib/calendarReturn'
+import { confirmAction } from '../lib/confirm'
 import { href, navigate } from '../routes'
 
 /** S5: the results template (TRAINING_PLAN §7.5) for one test session, saved as it's typed. */
@@ -47,6 +48,14 @@ export function TestEntry({ planned }: { planned: PlannedSession }) {
 
   async function save() {
     await finishTest(planned)
+    navigate({ name: 'calendar', ...returnSpot(planned.date) })
+  }
+
+  async function discard() {
+    const message =
+      'Discard these results? Every time, split, note and the meal, caffeine and load are deleted, and the test goes back to planned. Readiness stays. This can’t be undone.'
+    if (!(await confirmAction(message, { confirmLabel: 'Discard', danger: true }))) return
+    await discardTestSession(planned.id)
     navigate({ name: 'calendar', ...returnSpot(planned.date) })
   }
 
@@ -103,6 +112,11 @@ export function TestEntry({ planned }: { planned: PlannedSession }) {
         <button className="button button--primary test-entry__save" onClick={save}>
           {finished ? 'Done' : 'Save Results'}
         </button>
+        {(session || anyStarted) && (
+          <button className="button button--quiet" onClick={discard}>
+            Discard Results
+          </button>
+        )}
       </div>
     </section>
     </>

@@ -2,7 +2,7 @@ import 'fake-indexeddb/auto'
 import { beforeEach, describe, expect, it } from 'vitest'
 import { orderBlocks, plannedSwimSets, type PlannedSwimSet } from '../lib/swimPlan'
 import { db } from './db'
-import { finishSession, keyForPlanned, type SessionKey } from './logging'
+import { discardSession, finishSession, keyForPlanned, type SessionKey } from './logging'
 import { saveMany } from './repo'
 import { seedIfEmpty } from './seed'
 import {
@@ -99,6 +99,19 @@ describe('swim logging', () => {
       distanceM: 50,
       description: '12 × 50 m breast · 20 s rest',
     })
+  })
+
+  it('discards a swim log: blocks, reps and the session go, the swim is planned again', async () => {
+    const ref = { set: set('tss-speed') }
+    await saveSwimSet(key, ref, { detailLevel: 'per_rep' })
+    await saveSwimRep(key, ref, 1, { timeS: 8.4 })
+    await addSwimSet({ ...key, kind: 'swim' }, { section: 'kick', reps: 4, distanceM: 50, stroke: 'breast', description: '' })
+    await finishSession({ ...key, kind: 'swim' }, { sessionRpe: 6, durationMin: 80 })
+    await discardSession(key.sessionId)
+    expect(await db.sessions.count()).toBe(0)
+    expect(await db.swimSetLogs.count()).toBe(0)
+    expect(await db.swimReps.count()).toBe(0)
+    expect(await status()).toBe('planned')
   })
 
   it('stores reps by number and carries the set source to them (SWIM-2)', async () => {

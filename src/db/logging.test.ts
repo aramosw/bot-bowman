@@ -3,6 +3,7 @@ import { beforeEach, describe, expect, it } from 'vitest'
 import { db } from './db'
 import {
   addExercise,
+  discardSession,
   finishSession,
   keyForPlanned,
   removePlanned,
@@ -107,6 +108,38 @@ describe('gym logging', () => {
     expect(await status()).toBe('skipped')
     await setPlannedSkipped(PS, false)
     expect(await status()).toBe('planned')
+  })
+})
+
+describe('discarding a log', () => {
+  it('deletes a finished session’s log and puts the planned session back to planned', async () => {
+    await saveSet(key, squat, 1, { weight: 80, reps: 5 })
+    await addExercise(key, 'ex-press')
+    await finishSession(key, { sessionRpe: 7, durationMin: 55 })
+    expect(await status()).not.toBe('planned')
+    await discardSession(key.sessionId)
+    expect(await db.sessions.count()).toBe(0)
+    expect(await db.exerciseLogs.count()).toBe(0)
+    expect(await db.setLogs.count()).toBe(0)
+    expect(await status()).toBe('planned')
+    expect(await db.outbox.get(`sessions:${key.sessionId}`)).toMatchObject({ deleted: true })
+  })
+
+  it('keeps a skipped session skipped', async () => {
+    await saveSet(key, squat, 1, { weight: 80, reps: 5 })
+    await setPlannedSkipped(PS, true)
+    await discardSession(key.sessionId)
+    expect(await status()).toBe('skipped')
+    expect(await db.setLogs.count()).toBe(0)
+  })
+
+  it('removes an unplanned session entirely and leaves other sessions alone', async () => {
+    await saveSet(key, squat, 1, { weight: 80, reps: 5 })
+    const extra: SessionKey = { sessionId: 's-extra', date: '2026-12-12', slot: 'am' }
+    await saveSet(extra, { templateExerciseId: 'te-x', exerciseId: 'ex-press', order: 0 }, 1, { weight: 100, reps: 10 })
+    await discardSession('s-extra')
+    expect((await db.sessions.toArray()).map((s) => s.id)).toEqual([key.sessionId])
+    expect(await db.setLogs.count()).toBe(1)
   })
 })
 

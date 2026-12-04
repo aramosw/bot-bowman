@@ -1,6 +1,7 @@
 import { useEffect, useState } from 'react'
-import { finishSession, reopenSession, updateSessionDetails, type SessionKey } from '../db/logging'
+import { discardSession, finishSession, reopenSession, updateSessionDetails, type SessionKey } from '../db/logging'
 import type { Session } from '../db/types'
+import { confirmAction } from '../lib/confirm'
 import { srpe } from '../lib/status'
 import { href } from '../routes'
 import { NumberInput, RpeKeys, TextInput } from './inputs'
@@ -36,6 +37,17 @@ export function FinishPanel({ sessionKey, session, onDone, guessDuration = true,
 
   async function finish() {
     await finishSession(sessionKey, { sessionRpe: rpe, durationMin: duration ?? guess, notes })
+    onDone()
+  }
+
+  /** Deletes everything logged; a planned session goes back to planned, an unplanned one leaves the calendar. */
+  async function discard() {
+    if (!session) return
+    const message = session.plannedSessionId
+      ? 'Discard this log? Everything entered for this session is deleted, and it goes back to planned. This can’t be undone.'
+      : 'Discard this session? Everything entered is deleted and it leaves the calendar. This can’t be undone.'
+    if (!(await confirmAction(message, { confirmLabel: 'Discard', danger: true }))) return
+    await discardSession(session.id)
     onDone()
   }
 
@@ -131,6 +143,11 @@ export function FinishPanel({ sessionKey, session, onDone, guessDuration = true,
         {finished && session && (
           <button className="button button--quiet" onClick={() => reopenSession(session.id)}>
             Reopen Session
+          </button>
+        )}
+        {session && (
+          <button className="button button--quiet" onClick={discard}>
+            Discard Log
           </button>
         )}
       </div>
