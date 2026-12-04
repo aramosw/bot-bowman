@@ -1,4 +1,5 @@
 import { useLiveQuery } from 'dexie-react-hooks'
+import { Wordmark } from '../components/Wordmark'
 import { db } from '../db/db'
 import { useSlotTimes } from '../hooks/useSlotTimes'
 import { dayLong, formatDayMonthLong, yearOf } from '../lib/dates'
@@ -49,13 +50,18 @@ export function SwimSheet({ plannedSessionId }: { plannedSessionId: string }) {
       </div>
       <article className="swim-sheet">
         <header className="swim-sheet__head">
-          <h1 className="swim-sheet__title">{template?.name ?? 'Swim Session'}</h1>
-          <p className="swim-sheet__when">
-            {dayLong(planned.date)} {formatDayMonthLong(planned.date)} {yearOf(planned.date)} · {slots.time(planned.date, planned.slot)}
-          </p>
-          <p className="swim-sheet__meta">
-            {[sheetWeekLabel(block, week), `≈ ${sheetDistance(planned, sets).toLocaleString('en-GB')} m`].filter(Boolean).join(' · ')}
-          </p>
+          <span className="swim-sheet__logo">
+            <Wordmark />
+          </span>
+          <div>
+            <h1 className="swim-sheet__title">{template?.name ?? 'Swim Session'}</h1>
+            <p className="swim-sheet__when">
+              {dayLong(planned.date)} {formatDayMonthLong(planned.date)} {yearOf(planned.date)} · {slots.time(planned.date, planned.slot)}
+            </p>
+            <p className="swim-sheet__meta">
+              {[sheetWeekLabel(block, week), `≈ ${sheetDistance(planned, sets).toLocaleString('en-GB')} m`].filter(Boolean).join(' · ')}
+            </p>
+          </div>
         </header>
         {rows.length === 0 ? (
           <p>No sets planned.</p>

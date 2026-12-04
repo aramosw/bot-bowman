@@ -23,9 +23,31 @@
 }
 
 .swim-sheet__head {
+  display: flex;
+  flex-direction: row-reverse;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  align-items: flex-start;
+  gap: 8px 24px;
   margin-bottom: 10px;
   padding-bottom: 8px;
   border-bottom: 2px solid #111;
+}
+
+.swim-sheet__head > div {
+  flex: 1 1 240px;
+}
+
+/* The logo, top right; on a narrow screen it sits above the title. */
+.swim-sheet__logo {
+  color: #111;
+  font-size: 18pt;
+}
+
+/* The beads are backgrounds, which browsers leave out when printing unless asked. */
+.swim-sheet__logo .rope-amp__float {
+  -webkit-print-color-adjust: exact;
+  print-color-adjust: exact;
 }
 
 .swim-sheet__title {
