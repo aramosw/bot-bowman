@@ -66,7 +66,6 @@ export function ConversationScreen({ conversationId }: { conversationId: string 
     setError(undefined)
     try {
       await sendTurn(conv, mode, message)
-      setText('')
     } catch (e) {
       setError(e instanceof CoachError ? e.message : 'The coach couldn’t answer. Try again.')
     } finally {
@@ -172,7 +171,11 @@ export function ConversationScreen({ conversationId }: { conversationId: string 
             <ChatComposer
               value={text}
               onChange={setText}
-              onSubmit={() => turn(conversation, mode, text)}
+              onSubmit={() => {
+                // Out of the box as soon as it's sent: it shows in the thread straight away, saved before the coach is asked.
+                setText('')
+                void turn(conversation, mode, text)
+              }}
               label={stage === 'answer' ? 'Your Answers' : 'Message'}
               placeholder={stage === 'answer' ? 'Answer any of the questions, in a line or two.' : 'Reply to the coach…'}
               disabled={busy || !canCall}
