@@ -93,7 +93,7 @@ export function PlanScreen() {
             {sortBlocks(blocks).map((b) => {
               const list = weeksOf(weeks, b.id)
               const now = list.find((w) => w.startDate <= today && weekEnd(w) >= today)
-              const special = list.filter((w) => w.type !== 'normal').map((w) => `${w.type === 'test' ? 'test' : 'deload'} in week ${w.weekNo}`)
+              const special = list.filter((w) => w.type !== 'normal').map((w) => `${w.type === 'test' ? 'Test' : 'Deload'} in Week ${w.weekNo}`)
               return (
                 <li key={b.id}>
                   <a className="card plan-block" href={href({ name: 'block', blockId: b.id })}>

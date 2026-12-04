@@ -56,7 +56,7 @@ const BACK = { href: href({ name: 'plan' }), label: 'Plan' }
 /** The block on the water: its dates, its name (renamed in place), and a bead a week on glass. */
 function BlockHeader({ block, weeks, today }: { block: Block; weeks: WeekPlan[]; today: IsoDate }) {
   const now = weeks.find((w) => w.startDate <= today && weekEnd(w) >= today)
-  const special = weeks.filter((w) => w.type !== 'normal').map((w) => `${WEEK_TYPE_LABEL[w.type].toLowerCase()} in week ${w.weekNo}`)
+  const special = weeks.filter((w) => w.type !== 'normal').map((w) => `${WEEK_TYPE_LABEL[w.type]} in Week ${w.weekNo}`)
   return (
     <WaterHeader back={BACK} eyebrow={formatRange(block.startDate, block.endDate)} className="template-head">
       <h1 className="visually-hidden">{block.name}</h1>

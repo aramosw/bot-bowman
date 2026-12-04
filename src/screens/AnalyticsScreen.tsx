@@ -167,8 +167,8 @@ function TestsCard({ tests }: { tests: TestHistory }) {
                         {c.value ? (
                           <>
                             <b className="num">{formatValue(c.value)}</b>
-                            {c.value.sd !== undefined && <small className="muted">noise ±{c.value.sd.toFixed(2)} s</small>}
-                            {c.value.source === 'pace_clock' && <small className="muted">pace clock ±1 s</small>}
+                            {c.value.sd !== undefined && <small className="muted">Noise ±{c.value.sd.toFixed(2)} s</small>}
+                            {c.value.source === 'pace_clock' && <small className="muted">Pace Clock ±1 s</small>}
                             {c.change !== undefined && <Change row={row} change={c.change} unit={c.value.unit} within={c.withinNoise} />}
                           </>
                         ) : (
@@ -223,7 +223,7 @@ function DerivedRow({ id, tests }: { id: string; tests: TestHistory }) {
           {v ? (
             <>
               <b className="num">{v.short}</b>
-              {v.paceClock && <small className="muted">pace clock ±1 s</small>}
+              {v.paceClock && <small className="muted">Pace Clock ±1 s</small>}
             </>
           ) : (
             <span className="muted">–</span>
@@ -306,7 +306,7 @@ function SwimCard({ swim }: { swim: SwimTrends }) {
             colour="var(--chart-swim)"
             format={secs}
             invert
-            points={g.points.map((p) => ({ date: p.date, value: p.value, hollow: p.paceClock, detail: p.paceClock ? 'pace clock ±1 s' : undefined }))}
+            points={g.points.map((p) => ({ date: p.date, value: p.value, hollow: p.paceClock, detail: p.paceClock ? 'Pace Clock ±1 s' : undefined }))}
           />
         </div>
       ))}
@@ -322,7 +322,7 @@ function SwimCard({ swim }: { swim: SwimTrends }) {
               date: p.date,
               value: p.pace100S,
               hollow: p.paceClock,
-              detail: [p.strokeCount !== undefined ? `SC ${p.strokeCount}` : '', p.paceClock ? 'pace clock ±1 s' : ''].filter(Boolean).join(' · ') || undefined,
+              detail: [p.strokeCount !== undefined ? `SC ${p.strokeCount}` : '', p.paceClock ? 'Pace Clock ±1 s' : ''].filter(Boolean).join(' · ') || undefined,
             }))}
           />
         </div>
