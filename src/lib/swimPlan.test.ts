@@ -36,6 +36,10 @@ describe('formatting', () => {
     expect(formatSwimSet(sets[1])).toBe('300 m free')
   })
 
+  it('shows a set with no distance (timed, like vertical kick) by its reps', () => {
+    expect(formatSwimSet({ reps: 4, distanceM: 0, stroke: '', restS: 40, target: '20 s each' })).toBe('4 reps · 40 s rest · 20 s each')
+  })
+
   it('gives card lines for the timed blocks, then the other types', () => {
     expect(swimLines({ templateId: 'tpl-S2' }, sets)).toEqual([
       'Speed: 6 × 15 m breast',

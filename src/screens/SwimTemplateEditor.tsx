@@ -86,7 +86,11 @@ export function SwimTemplateEditor({ templateId }: { templateId: string }) {
               </label>
               <label className="field">
                 <span>Distance (m)</span>
-                <NumberInput label="Distance in metres" value={b.distanceM} onChange={(v) => v && set(b.id, { distanceM: v })} />
+                <NumberInput
+                  label="Distance in metres"
+                  value={b.distanceM}
+                  onChange={(v) => v !== undefined && set(b.id, { distanceM: v })}
+                />
               </label>
               <label className="field">
                 <span>Stroke</span>
@@ -112,14 +116,14 @@ export function SwimTemplateEditor({ templateId }: { templateId: string }) {
               <span>Description</span>
               <TextInput
                 label="Description"
-                placeholder="e.g. 25 side kick / 25 swim, snorkel"
+                placeholder="e.g. Side kick / swim · snorkel · six-beat"
                 value={b.description}
                 onChange={(v) => set(b.id, { description: v ?? '' })}
               />
             </label>
             <label className="field">
               <span>Target</span>
-              <TextInput label="Target" placeholder="e.g. RPE 6–7, hold SC ±1" value={b.target} onChange={(v) => set(b.id, { target: v })} />
+              <TextInput label="Target" placeholder="e.g. ≤ 17 s, 36–37 s, 9–10 strokes" value={b.target} onChange={(v) => set(b.id, { target: v })} />
             </label>
           </li>
         ))}

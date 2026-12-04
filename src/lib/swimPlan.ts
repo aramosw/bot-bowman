@@ -80,9 +80,10 @@ export function plannedSwimSets(
     .map((s) => effectiveSwimSet(s, planned.swimOverrides?.[s.id]))
 }
 
-/** "12 × 50 m breast", "300 m free" */
+/** "12 × 50 m breast", "300 m free"; a set with no distance (timed, like vertical kick): "4 reps". */
 export function formatVolume(set: Pick<TemplateSwimSet, 'reps' | 'distanceM' | 'stroke'>): string {
   const stroke = set.stroke ? ` ${set.stroke}` : ''
+  if (!set.distanceM) return `${set.reps} rep${set.reps === 1 ? '' : 's'}${stroke}`
   return set.reps > 1 ? `${set.reps} × ${set.distanceM} m${stroke}` : `${set.distanceM} m${stroke}`
 }
 
