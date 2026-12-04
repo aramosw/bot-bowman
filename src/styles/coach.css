@@ -115,6 +115,8 @@
   position: relative;
   display: flex;
   align-items: center;
+  /* The ⋯ button sits inside the row, as far from its edge as from its top and bottom. */
+  padding-right: 12px;
   border-radius: 10px;
 }
 
@@ -651,7 +653,7 @@
 
   .coach-layout--home .chat-list__row {
     min-height: 56px;
-    padding: 0 8px 0 16px;
+    padding: 0 12px 0 16px;
     border-radius: 0;
   }
 
