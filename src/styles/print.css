@@ -105,19 +105,24 @@
 }
 
 @media print {
+  /* No page margin leaves the browser nowhere to put its own header and footer (date, title, URL,
+     page numbers); the sheet keeps its 12 mm margin itself, repeated on every page. */
   @page {
     size: A4;
-    margin: 12mm;
+    margin: 0;
   }
 
   html,
   body {
+    margin: 0;
     background: #fff !important;
   }
 
   .swim-sheet-page {
     min-height: 0;
-    padding: 0;
+    padding: 12mm;
+    -webkit-box-decoration-break: clone;
+    box-decoration-break: clone;
   }
 
   .swim-sheet__toolbar {
